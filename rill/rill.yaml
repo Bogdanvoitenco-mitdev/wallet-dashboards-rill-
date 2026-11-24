@@ -1,0 +1,3 @@
+compiler: rillv1
+display_name: Wallet E2E
+olap_connector: duckdb

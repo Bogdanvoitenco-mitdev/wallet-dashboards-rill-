@@ -74,6 +74,19 @@ def test_exit_code_and_evidence_file(tmp_path):
     assert ev2.finish() == 1
 
 
+def test_header_names_journey_and_run_not_last_scenario(tmp_path):
+    ev = make(tmp_path)
+    ev.scenario_id = "AUT-01"
+    ev.check("1 a", True)
+    ev.scenario_id = "AUT-02"
+    ev.check("2 b", True)
+    ev.finish()
+    lines = (tmp_path / "ev" / "r1.md").read_text().splitlines()
+    assert lines[0] == f"# {ev.journey} -- run r1"
+    assert "- scenarios: AUT-01, AUT-02" in lines
+    assert "AUT-02" not in lines[0]
+
+
 def test_crash_is_fail_journey_aborted(tmp_path):
     ev = make(tmp_path)
     ev.crash(RuntimeError("boom"))

@@ -1,0 +1,3 @@
+type: model
+connector: duckdb
+sql: select * from read_json_auto('../results/*.jsonl', union_by_name = true)

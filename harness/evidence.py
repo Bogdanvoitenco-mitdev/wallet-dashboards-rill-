@@ -146,9 +146,12 @@ class Evidence:
             for s in ("PASS", "FAIL", "KNOWN", "FIXED", "NOTE")
         }
         self.evidence_dir.mkdir(parents=True, exist_ok=True)
+        # JO-03: the header names the journey and the run; scenarios come from the rows, not the last one set.
+        scenarios = list(dict.fromkeys(r["scenario_id"] for r in self.rows))
         lines = [
-            f"# {self.scenario_id} {self.journey} -- run {self.run_id}",
+            f"# {self.journey} -- run {self.run_id}",
             "",
+            f"- scenarios: {', '.join(scenarios) or self.scenario_id}",
             f"- started_at: {self.started_at}",
             f"- wallet_commit: {self.wallet_commit}",
             f"- category: {self.category}",
