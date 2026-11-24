@@ -4,7 +4,7 @@ adds Idempotency-Key to every mutation, and asserts nothing: it returns the raw 
 
 import json
 import uuid
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import httpx
 
@@ -280,6 +280,93 @@ class Client:
             f"/api/v1/gameplay{path}",
             headers=self._games_headers(player_id, operations, provider_id, environment),
         )
+
+    # withdrawals: R2 wallet commands, legacy admin and player routes, dispatch claims, fence activations
+    def r2_command(self, player, op_id, kind, net, fee, *, key=None, policy=None):
+        """One `r2.wallet.commands.v1` body (reserve: net payout and fee in decimal strings or Decimals; release and settle carry
+        no amounts). `key` replaces the default command id and idempotency key `payment-r2:<op>:<kind>`."""
+        key = key or f"payment-r2:{op_id}:{kind}"
+        context = {
+            "operationId": op_id,
+            "tenantId": self.cfg.tenant_id,
+            "brandId": self.cfg.brand_id,
+            "playerId": player,
+            "liabilityOwnerId": "e2e-operator",
+            "policyVersion": policy or auth.WITHDRAWAL_POLICY,
+        }
+
+        def units(v):
+            # money is a decimal string, Decimal or int, never a float (the same rule as amount_str)
+            if isinstance(v, bool) or not isinstance(v, str | Decimal | int):
+                raise TypeError(f"money amount must be str, Decimal or int, not {type(v).__name__}: {v!r}")
+            with localcontext() as ctx:
+                ctx.prec = 100  # the default 28 digits would round 1000000000000.000000000000000001
+                u = Decimal(v).scaleb(18)
+                if not u.is_finite() or u != u.to_integral_value():
+                    raise ValueError(f"money amount {v!r} has more than 18 decimals or is not finite")
+                return int(u)
+
+        def amount(u):
+            with localcontext() as ctx:
+                ctx.prec = 100
+                return {"baseUnits18": str(u), "currency": "USDT", "value": format(Decimal(u).scaleb(-18).normalize(), "f")}
+
+        if kind == "withdrawal_reserve":
+            n, f = units(net), units(fee)
+            payload = {
+                "amount": amount(n + f),
+                "provider": {"paymentProviderId": "e2e-payment-provider", "providerId": "e2e-provider", "providerAccountId": None, "providerCode": "e2e-provider-code"},
+                "wallet": {"reason": "withdrawal_reserve", "reference": f"withdrawal:{op_id}"},
+                "withdrawal": {"id": op_id, "grossDebit": amount(n + f), "netPayout": amount(n), "playerFee": amount(f), "payoutCurrency": "USDT",
+                               "payoutNetwork": None, "feeMode": "FIXED", "quoteId": f"quote-{op_id}", "quoteExpiresAt": "2099-01-01T00:00:00.000Z",
+                               "referenceCurrency": "USD", "roundingRule": "ceil_18dp_base_units"},
+            }
+        else:
+            payload = {
+                "amount": None,
+                "wallet": {"lockId": f"withdrawal:{op_id}", "reference": f"withdrawal:{op_id}"},
+                "withdrawal": {"id": op_id, "grossDebit": None, "netPayout": None, "playerFee": None, "payoutCurrency": "USDT", "payoutNetwork": None,
+                               "quoteId": f"quote-{op_id}", "providerReference": f"payout-reference-{op_id}"},
+            }
+        return {"contract_version": "r2.wallet.commands.v1", "command_id": key, "tenant_id": self.cfg.tenant_id, "brand_id": self.cfg.brand_id,
+                "player_id": player, "command_kind": kind, "business_operation_id": op_id, "idempotency_key": key,
+                "payload_fingerprint": auth.wire_fingerprint(payload), "financial_context": context, "operation_data": {}, "payload": payload}
+
+    def wallet_command(self, command, *, claims=None, header_key=None):
+        """POST /api/v1/wallet-commands by matrix-payment with the command-bound claims; `claims` overrides single claims and
+        `header_key` the Idempotency-Key header (negative probes only)."""
+        extra = auth.withdrawal_command_claims(command, **(claims or {}))
+        token = auth.service_token("matrix-payment", self.cfg.tenant_id, self.cfg.brand_id, **extra)
+        return self.http.post("/api/v1/wallet-commands", content=dumps_body(command),
+                              headers={"authorization": f"Bearer {token}", "idempotency-key": header_key or command["idempotency_key"],
+                                       "content-type": "application/json"})
+
+    def admin_withdrawals(self, sub="matrix-api"):
+        return self.request("GET", "/api/v1/admin/withdrawals", sub=sub)
+
+    def admin_withdrawal_action(self, wid, action, body=None, sub="matrix-api"):
+        return self.request("POST", f"/api/v1/admin/withdrawals/{wid}/{action}", sub=sub, body=body if body is not None else {})
+
+    def cancel_withdrawal(self, user_id, wid, sub="matrix-payment"):
+        return self.request("DELETE", f"/api/v1/wallets/{user_id}/withdrawals/{wid}", sub=sub)
+
+    def withdrawal_debit(self, user_id, body, sub="matrix-payment"):
+        return self.request("POST", f"/api/v1/wallets/{user_id}/withdrawal-debit", sub=sub, body=body)
+
+    def dispatch_claim(self, body, idem, sub="matrix-payment"):
+        return self.request("POST", "/api/v1/withdrawal-dispatch-claims", sub=sub, body=body, idem=idem)
+
+    def release_outcome(self, op_id, params, sub="matrix-payment"):
+        return self.request("GET", f"/api/v1/withdrawal-release-outcomes/by-business-key/{op_id}", sub=sub, params=params)
+
+    def fence_activation_create(self, body, idem, sub="matrix-api"):
+        return self.request("POST", "/api/v1/admin/withdrawal-dispatch-fence/activations", sub=sub, body=body, idem=idem)
+
+    def fence_activations(self, params=None, sub="matrix-api"):
+        return self.request("GET", "/api/v1/admin/withdrawal-dispatch-fence/activations", sub=sub, params=params)
+
+    def fence_activation_revoke(self, attestation_id, body, idem, sub="matrix-api"):
+        return self.request("POST", f"/api/v1/admin/withdrawal-dispatch-fence/activations/{attestation_id}/revoke", sub=sub, body=body, idem=idem)
 
     # provider credentials (admin API, matrix-api): register the public key a signed callback is verified with
     def register_provider(self, provider_id, public_key_pem, ip_whitelist, **kw):

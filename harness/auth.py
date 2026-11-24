@@ -4,6 +4,8 @@ A token is minted per call and never cached.
 """
 
 import base64
+import hashlib
+import json
 import time
 import uuid
 
@@ -98,3 +100,39 @@ def sign_callback(raw_body: bytes, private_pem: bytes) -> str:
     return base64.b64encode(
         key.sign(raw_body, padding.PKCS1v15(), hashes.SHA256())
     ).decode()
+
+
+# -- withdrawal commands (POST /api/v1/wallet-commands): the command-bound claims, as the wallet verifies them ----------
+WITHDRAWAL_POLICY = "matrix-payment-e2e-policy-v1"  # lab setting WALLET_WITHDRAWAL_AUTHORIZATION_POLICY_VERSION
+
+
+def canonical_wire(v) -> str:
+    """The wallet's canonical JSON for fingerprints: sorted keys, no spaces, integers and strings, never floats."""
+    if isinstance(v, dict):
+        return "{" + ",".join(json.dumps(k) + ":" + canonical_wire(v[k]) for k in sorted(v)) + "}"
+    if isinstance(v, list):
+        return "[" + ",".join(canonical_wire(x) for x in v) + "]"
+    if isinstance(v, bool) or v is None or isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, int):
+        return str(v)
+    raise TypeError(f"unsupported fingerprint value {v!r}")
+
+
+def wire_fingerprint(v) -> str:
+    return "sha256:" + hashlib.sha256(canonical_wire(v).encode()).hexdigest()
+
+
+def withdrawal_command_claims(command: dict, **override) -> dict:
+    """The extra token claims of one command: capability, player, command kind, business operation, payload fingerprint,
+    authorization context and policy version. `override` replaces single claims (negative probes only)."""
+    claims = {
+        "capability": "wallet." + command["command_kind"].replace("_", ".", 1),
+        "player_id": command["player_id"],
+        "command_kind": command["command_kind"],
+        "business_operation_id": command["business_operation_id"],
+        "payload_fingerprint": command["payload_fingerprint"],
+        "authorization_context_id": wire_fingerprint(command["financial_context"]),
+        "authorization_policy_version": WITHDRAWAL_POLICY,
+    }
+    return {**claims, **override}
