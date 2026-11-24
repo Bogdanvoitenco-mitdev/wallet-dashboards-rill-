@@ -28,7 +28,7 @@ os.environ.setdefault(
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from harness import auth, db, ledger, settings
+from harness import auth, db, ledger, model_totals, settings
 from harness.client import Client, dumps_body
 from harness.evidence import Evidence
 
@@ -222,6 +222,8 @@ class Journey:
         self.chk(sc, "database: the reverse row's metadata original_event_id is the id of the b2 debit row", bool(b2 and rev and rev[1] == "reverse" and (rev[8] or {}).get("original_event_id") == b2[0]),
                  f"b2={b2[0] if b2 else None} reverse_metadata={rev[8] if rev else None}")
 
+        model_totals.record_rows(self.ev, user, "USDT", rows)
+
     # -- CBK-02 ----------------------------------------------------------------------------------
     def cbk02(self):
         sc = "CBK-02"
@@ -251,6 +253,8 @@ class Journey:
                  len(j) == 3 and [x[1:3] for x in j] == [("credit", "deposit"), ("debit", "bet"), ("credit", "win")] and j[1][0] == "gameplay_debit" and "win" in j[2][0]
                  and all(x[4] == x[5] == x[3] and x[6] >= 2 for x in j), f"journals={got}")
 
+        model_totals.record_rows(self.ev, user, "USDT", rows)
+
     # -- CBK-03 ----------------------------------------------------------------------------------
     def cbk03(self):
         sc = "CBK-03"
@@ -266,6 +270,8 @@ class Journey:
         self.answer(sc, "(c) b1 again with round R9, amount 10", r, 200, exact={"status": "error", "code": "idempotency_replay_conflict"})
         self.three(sc, "after (c)", user, 90, rows)
         self.chk(sc, "database: exactly one event row for the key b1, a debit of 10", len([e for e in self.events(user)[1:] if "b1" in e[7]]) == 1, f"keys={[e[7] for e in self.events(user)]}")
+
+        model_totals.record_rows(self.ev, user, "USDT", rows)
 
     # -- CBK-04 ----------------------------------------------------------------------------------
     def sec(self):
@@ -306,6 +312,8 @@ class Journey:
             leaks = sum(1 for v in new if (secret and secret in v[2]) or "BEGIN" in v[2] or sig in v[2] or wrong in v[2])
             self.chk(sc, f"{text[:3]} no signature or key in the new event rows", leaks == 0, f"{len(new)} new row(s) inspected, {leaks} containing a signature or key")
 
+        model_totals.record_rows(self.ev, user, "USDT", rows)
+
     # -- CBK-05 ----------------------------------------------------------------------------------
     def cbk05(self):
         sc = "CBK-05"
@@ -327,6 +335,8 @@ class Journey:
         self.n += 1
         self.ev.known(f"{sc} {self.n} database: exactly one journal for the reverse row, balanced (10 = 10)", not ok,
                       f"reverse journals={[tuple(map(str, x)) for x in rj]} all journals={[tuple(map(str, x)) for x in j]} -- confirmed by Bogdan Voitenco, 2026-11-24, control/s2/ANSWER-4.md")
+
+        model_totals.record_rows(self.ev, user, "USDT", rows)
 
     def run(self):
         ro = self.conn.execute("show default_transaction_read_only").fetchone()[0] if self.conn is not None else None

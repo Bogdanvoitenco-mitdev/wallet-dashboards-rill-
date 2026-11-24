@@ -26,7 +26,7 @@ os.environ.setdefault(
     "/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab",
 )
 
-from harness import db, keys, ledger, settings
+from harness import db, keys, ledger, model_totals, settings
 from harness.client import Client
 from harness.evidence import Evidence
 
@@ -284,6 +284,8 @@ class Journey:
         self.session_row(sc, "database: still one session row, active", user, status="active", provider_session_id="PS", launch_attempt_id=L)
         self.three(sc, "after the last launch", user, 100, rows, sid=sid, nops=0)
 
+        model_totals.record_rows(self.ev, user, "USDT", rows)
+
     # -- GPL-03 ----------------------------------------------------------------------------------
     def gpl03(self):
         sc = "GPL-03"
@@ -293,6 +295,8 @@ class Journey:
             r = self.cmd(user, sid, "bets", f"bet-{i}", round_id=f"r{i}", provider_transaction_id=f"ptx-{i}", amount=amount)
             self.refusal(sc, f"bet {label}", r, 422, code)
             self.three(sc, f"after bet {label}", user, 50, rows, sid=sid, nops=0)
+
+        model_totals.record_rows(self.ev, user, "USDT", rows)
 
     # -- GPL-04 ----------------------------------------------------------------------------------
     def outcomes(self, sc, text, user, expected):
@@ -327,6 +331,8 @@ class Journey:
         self.three(sc, "after the bet on the cancelled transaction", user, 100, rows, sid=sid)
         self.outcomes(sc, "database: outcome rows unchanged after the refused bet", user, [("refund", "settled", "ptx-b1"), ("refund", "cancelled", "ptx-unknown")])
 
+        model_totals.record_rows(self.ev, user, "USDT", rows)
+
     # -- GPL-05 ----------------------------------------------------------------------------------
     def gpl05(self):
         sc = "GPL-05"
@@ -346,6 +352,8 @@ class Journey:
         self.three(sc, "after the reused provider transaction", user, 95, rows, sid=sid, nops=1)
         n = self.dbrows("select count(*) from wallet_operations where player_id=%s and tenant_id=%s and brand_id=%s and command_id=%s", (user, self.tenant, self.brand, "C1"))
         self.chk(sc, "database: exactly one wallet_operations row for command C1", n is not None and n[0][0] == 1, f"rows={n}")
+
+        model_totals.record_rows(self.ev, user, "USDT", rows)
 
     # -- GPL-06 ----------------------------------------------------------------------------------
     def gpl06(self):
@@ -374,6 +382,8 @@ class Journey:
         self.answer(sc, "second close with C-close-2 and reason game_switch keeps the first reason", r, 200, exact=closed)
         self.session_row(sc, "database: session still closed with reason player_exit and command C-close", user, status="closed", close_reason="player_exit", closed_by="games", close_command_id="C-close", closed=True)
         self.three(sc, "after the second close", user, 115, rows, nops=2)
+
+        model_totals.record_rows(self.ev, user, "USDT", rows)
 
     # -- GPL-07 ----------------------------------------------------------------------------------
     def gpl07(self):
@@ -404,6 +414,8 @@ class Journey:
             by[x["reference"]] = by.get(x["reference"], D(0)) + ledger.dec(x["amount"])
         self.chk(sc, "ledger rows summed by reference equal the counters: bet 17.5, win + refund 32.5",
                  by.get("bet") == D("17.5") and by.get("win", D(0)) + by.get("refund", D(0)) == D("32.5"), f"sums={ {k: str(v) for k, v in by.items()} }")
+
+        model_totals.record_rows(self.ev, user, "USDT", rows)
 
     def run(self):
         if self.conn is None:

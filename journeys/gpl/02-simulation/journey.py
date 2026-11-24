@@ -33,7 +33,7 @@ os.environ.setdefault(
     "/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab",
 )
 
-from harness import db, keys, ledger, settings
+from harness import db, keys, ledger, model_totals, settings
 from harness.client import Client
 from harness.evidence import Evidence
 
@@ -300,6 +300,7 @@ def main() -> int:
         sim.setup()
         sim.run_rounds()
         sim.final()
+        model_totals.record_rows(ev, sim.user, "USDT", sim.rows)
     except Exception as exc:  # noqa: BLE001  rule 8: a crash is a FAIL, never a silent exit
         ev.crash(exc)
     finally:

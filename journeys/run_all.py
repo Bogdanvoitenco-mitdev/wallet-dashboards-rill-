@@ -7,6 +7,12 @@ and `results/<run-id>.summary.md`, which names the wallet commit. A journey proc
 without a FAIL row (crash, kill, import error) gets a `FAIL journey aborted` row from here; rows it wrote
 earlier are kept.
 
+Every invocation, with or without `--category`, ends with the INV journey (journeys/inv, run once and last, even when
+`inv` is named in the list): INV-01..INV-04 over the whole lab database and INV-05 over the model totals of the
+journeys of that same run (design.md:276; D-W19, ANSWER-7). INV rows are additional to the category's own counts and are
+reported on their own line. A run of categories that write no model totals (e.g. `--category hlt`) skips INV-05 with a
+NOTE; INV-05 run on its own, with no run, FAILS.
+
 Environment is passed through to the journeys. The AUT journey needs
 `export E2E_DATABASE_URL=<url of the lab database>` (no default; without it its database checks FAIL).
 Optional: E2E_EVIDENCE_ROOT (evidence under <root>/<category>/<journey>/evidence), E2E_RESULTS_DIR.
@@ -37,8 +43,14 @@ from harness.evidence import Evidence
 JOURNEYS = ROOT / "journeys"
 
 
+def ordered(cats: list[str]) -> list[str]:
+    """Each category once, in the given order, then INV exactly once and last (it checks the whole database and reads the
+    model files of the other journeys of the run), whether or not the list names it."""
+    return [c for c in dict.fromkeys(cats) if c != "inv"] + ["inv"]
+
+
 def discover(categories: list[str] | None) -> list[Path]:
-    cats = categories or sorted(p.name for p in JOURNEYS.iterdir() if p.is_dir())
+    cats = ordered(categories or sorted(p.name for p in JOURNEYS.iterdir() if p.is_dir() and not p.name.startswith(("_", "."))))
     found = []
     for cat in cats:
         scripts = (
@@ -98,7 +110,8 @@ def record_abort(
 def run(scripts: list[Path], results_dir: Path) -> tuple[int, str]:
     run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
     commit = settings.wallet_commit()
-    env = {**os.environ, "E2E_RUN_ID": run_id, "E2E_RESULTS_DIR": str(results_dir)}
+    ran = ",".join(dict.fromkeys(s.parent.parent.name for s in scripts))
+    env = {**os.environ, "E2E_RUN_ID": run_id, "E2E_RESULTS_DIR": str(results_dir), "E2E_RUN_CATEGORIES": ran}
     results_path = results_dir / f"{run_id}.jsonl"
     print(f"run {run_id} wallet_commit {commit}: {len(scripts)} journeys", flush=True)
 
@@ -122,6 +135,11 @@ def run(scripts: list[Path], results_dir: Path) -> tuple[int, str]:
             for s in ("PASS", "FAIL", "KNOWN", "FIXED", "NOTE")
         )
     )
+    by_cat = {}
+    for r in read_rows(results_path):
+        by_cat.setdefault(r["category"], Counter())[r["status"]] += 1
+    for cat, c in by_cat.items():
+        print(f"{'INV' if cat == 'INV' else 'CATEGORY ' + cat}: " + ", ".join(f"{c.get(s, 0)} {s}" for s in ("PASS", "KNOWN", "FIXED", "FAIL")), flush=True)
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / f"{run_id}.summary.md").write_text(
         f"# Run {run_id}\n\n- wallet_commit: {commit}\n- journeys: {len(scripts)}\n"
@@ -158,6 +176,9 @@ def selfcheck() -> int:
             (d / "journey.py").write_text(
                 FAKE.format(root=str(ROOT), name=name, tail=tail)
             )
+        d = JOURNEYS / "inv" / "01-fake-inv"  # every run ends with the INV journey, exactly once, last
+        d.mkdir(parents=True)
+        (d / "journey.py").write_text(FAKE.format(root=str(ROOT), name="01-fake-inv", tail="sys.exit(ev.finish())"))
         os.environ["E2E_EVIDENCE_ROOT"] = str(tmp / "ev")
         try:
             code, run_id = run(discover(["zzz"]), tmp / "results")
@@ -170,6 +191,8 @@ def selfcheck() -> int:
             for j in cases
         }
         assert code == 1, f"exit {code}"
+        order = [r["journey"] for r in rows]
+        assert order[-1] == "01-fake-inv" and order.count("01-fake-inv") == 1 and order.index("01-fake-inv") > order.index("02-failed-itself"), order
         assert by["01-killed"] == [
             ("PASS", "1 first check passes"),
             ("FAIL", "journey aborted"),
@@ -183,8 +206,13 @@ def selfcheck() -> int:
         ).read_text()
         assert "PASS 1 first check passes" in md and "FAIL journey aborted" in md, md
         assert "FAIL=2" in (tmp / "results" / f"{run_id}.summary.md").read_text()
+    # INV-05 precision and logic, cause matching: throw-away data, no wallet needed (run as its own process)
+    subprocess.run([sys.executable, str(ROOT / "journeys" / "inv" / "01-invariants" / "journey.py"), "--selftest"], check=True)
+    assert ordered(["inv", "wal", "inv", "cbk", "wal"]) == ["wal", "cbk", "inv"], "inv is not last and once"
+    assert ordered(["aut", "inv"]) == ["aut", "inv"] and ordered(["inv"]) == ["inv"], "inv named alone or last is run once"
+    assert ordered(["gpl"]) == ["gpl", "inv"] and ordered(["inv", "wal"]) == ["wal", "inv"], "inv is added to every run, once, last"
     print(
-        "selfcheck ok: kill after a PASS records FAIL journey aborted, keeps earlier rows, writes evidence"
+        "selfcheck ok: kill after a PASS records FAIL journey aborted, keeps earlier rows, writes evidence; inv runs last and once"
     )
     return 0
 

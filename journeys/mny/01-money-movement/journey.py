@@ -29,7 +29,7 @@ os.environ.setdefault(
     "/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab",
 )
 
-from harness import auth, db, ledger, settings
+from harness import auth, db, ledger, model_totals, settings
 from harness.client import Client
 from harness.evidence import Evidence
 
@@ -242,6 +242,8 @@ class Journey:
         eid = self.rawrows(user)[0]["id"]
         self.journals(sc, "exactly one source_allocation journal for the credit, debit and credit totals 200 x 10^18", user, [("source_allocation", eid, 200)])
 
+        model_totals.record(self.ev, user, "USDT", D=200)
+
     # -- MNY-02 ----------------------------------------------------------------------------------
     def mny02(self):
         sc, user, k = "MNY-02", self.u("2"), self.key("replay")
@@ -261,6 +263,8 @@ class Journey:
         e = (self.body(lk) or {}).get("event") or {}
         self.chk(sc, "lookup of key K still returns the one credit 200", lk.status_code == 200 and e.get("id") == eid and self.num(e, "amount") == 200, f"HTTP {lk.status_code}")
 
+        model_totals.record(self.ev, user, "USDT", D=200)
+
     # -- MNY-03 ----------------------------------------------------------------------------------
     def mny03(self):
         sc, user = "MNY-03", self.u("3")
@@ -271,6 +275,8 @@ class Journey:
             r = self.post(user, "credit", {"amount": amount, "currency": "USDT"})
             self.answer(sc, f"credit {label}", r, 422, {"error": "invalid_amount"})
             self.three(sc, f"after {label}", user, 100, rows)
+
+        model_totals.record(self.ev, user, "USDT", D=100)
 
     # -- MNY-04 ----------------------------------------------------------------------------------
     def mny04(self):
@@ -289,6 +295,8 @@ class Journey:
                       user, [("source_allocation", ids[0], 200), ("gameplay_debit", ids[1], 200)])
         w = self.dbrows("select total_wagered from wallets where user_id=%s and tenant_id=%s and brand_id=%s and currency='USDT'", (user, self.tenant, self.brand))
         self.chk(sc, "database total_wagered is 200 x 10^18", w is not None and len(w) == 1 and w[0][0] == 200 * SCALE, f"rows={w}")
+
+        model_totals.record(self.ev, user, "USDT", D=200, S=200)
 
     # -- MNY-05 ----------------------------------------------------------------------------------
     def mny05(self):
@@ -340,6 +348,8 @@ class Journey:
         lk = self.c.lookup_by_idempotency_key(kc, player_id=user)
         self.answer(sc, "lookup of key K-c after its reversal", lk, 409, {"error": "transaction_reversed"})
         self.three(sc, "at the end", user, 0, rows)
+
+        model_totals.record(self.ev, user, "USDT", D=250, S=30, X=220)
 
     # -- MNY-06 ----------------------------------------------------------------------------------
     def r2_reserve(self, user, op, net, fee):
@@ -393,6 +403,9 @@ class Journey:
         self.answer(sc, "release amount 0 on wallet _6", self.post(user, "release", {"amount": "0", "currency": "USDT"}), 422, {"error": "invalid_amount"})
         self.three(sc, "after release amount 0", user, 100, rows)
 
+        model_totals.record(self.ev, user, "USDT", D=100)
+        model_totals.record(self.ev, hold, "USDT", D=300)  # the R2 hold locks funds, real_balance is unchanged
+
     # -- MNY-07 ----------------------------------------------------------------------------------
     def mny07(self):
         sc, user = "MNY-07", self.u("7")
@@ -411,6 +424,8 @@ class Journey:
                  q is not None and len(q) >= 1 and all(v % 10**12 == 0 for row in q for v in row) and q[0][0] == 1123456 * 10**12,
                  f"rows={q}")
         self.known_ref = None
+
+        model_totals.record(self.ev, user, "USDT", D="1.123456")  # the card: the 7-decimal credit is refused
 
     # -- MNY-08 ----------------------------------------------------------------------------------
     def mny08(self):
@@ -440,6 +455,8 @@ class Journey:
         q = self.dbrows("select min(balance_after) from transaction_events e join wallets w on w.id = e.wallet_id "
                         "where w.user_id=%s and w.tenant_id=%s and w.brand_id=%s", (user, self.tenant, self.brand))
         self.chk(sc, p + "database: no balance_after below 0", q is not None and q[0][0] >= 0, f"min={q}")
+
+        model_totals.record(self.ev, user, "USDT", D=10, S=10)
 
     def run(self):
         if self.conn is None:

@@ -25,7 +25,7 @@ os.environ.setdefault(
     "/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab",
 )
 
-from harness import auth, db, ledger, settings
+from harness import auth, db, ledger, model_totals, settings
 from harness.client import Client, dumps_body
 from harness.evidence import Evidence
 
@@ -255,6 +255,8 @@ class Journey:
             lambda rows: rows[0][0] == 0 and rows[0][1] == 0,
         )
 
+        model_totals.record(self.ev, a, "USDT")  # INV-05 model: created, never funded
+
     # -- WAL-02 ----------------------------------------------------------------------------------
     def wal02(self):
         sc = "WAL-02"
@@ -288,6 +290,8 @@ class Journey:
             (user, self.tenant, self.brand) * 3,
             lambda rows: rows[0][0] == 0 and rows[0][1] == 0 and rows[0][2] == 50 * 10**18,
         )
+
+        model_totals.record(self.ev, user, "USDT", D=50)
 
     # -- WAL-03 ----------------------------------------------------------------------------------
     def wal03(self):
@@ -364,6 +368,9 @@ class Journey:
             and all(x[4] == 6 * 10**18 for x in rows),
         )
 
+        model_totals.record(self.ev, user, "USDT", D=6)
+        model_totals.record(self.ev, user, "USDC", D=5)
+
     # -- WAL-04 ----------------------------------------------------------------------------------
     def wal04(self):
         sc = "WAL-04"
@@ -437,6 +444,9 @@ class Journey:
             lambda rows: sorted(rows[0][0] or []) == sorted([k1, k2]) and rows[0][1] == "completed",
         )
 
+        model_totals.record(self.ev, k1, "USDT", D=110, X=7)
+        model_totals.record(self.ev, k2, "USDT", D=4)
+
     # -- WAL-05 ----------------------------------------------------------------------------------
     def wal05(self):
         sc = "WAL-05"
@@ -492,6 +502,8 @@ class Journey:
                  "select w.real_balance, count(e.id) from wallets w join transaction_events e on e.wallet_id = w.id "
                  "where w.user_id=%s and w.tenant_id=%s and w.brand_id=%s and w.currency='USDT' group by w.real_balance",
                  (user, self.tenant, self.brand), lambda rows: len(rows) == 1 and rows[0][0] == D("30.01") * SCALE and rows[0][1] == 6)
+
+        model_totals.record(self.ev, user, "USDT", D=100, S="69.99")
 
     def run(self):
         self.sc = "WAL-01"
