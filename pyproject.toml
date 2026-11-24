@@ -1,0 +1,16 @@
+[project]
+name = "dragoon-wallet-e2e"
+version = "0.1.0"
+description = "Local end-to-end journeys for the Dragoon wallet (lab only)"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx",
+    "pyjwt[crypto]",
+    "psycopg[binary]",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false
