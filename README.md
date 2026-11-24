@@ -14,18 +14,39 @@ wallet on localhost; nothing here may point at a shared or real environment.
 
 ## Start the lab
 
-TODO (later task): `stack/` compose files layered on the wallet's own compose.
-Two modes: **lab** (data kept between runs) and **clean run** (fresh database, removed after).
+    stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys
+    stack/lab.sh status
+    uv run python stack/smoke.py
+
+Details, ports and the database URL for the journeys: [docs/LAB.md](docs/LAB.md). Clean-run mode (fresh database
+per run) comes in a later task.
 
 ## Run journeys
 
-TODO (later task):
-
-    python journeys/run_all.py                 # all journeys
-    python journeys/run_all.py <category>      # one category
-    python journeys/<category>/<nn>-<slug>/journey.py   # one journey
+    export E2E_DATABASE_URL='postgresql://<POSTGRES_USER>:<POSTGRES_PASSWORD>@127.0.0.1:5433/casino_wallet_prod'   # lab only, see docs/LAB.md
+    uv run python journeys/run_all.py --category hlt,aut          # one or several categories
+    uv run python journeys/aut/01-hostile-callers/journey.py      # one journey
 
 Results go to `results/<run-id>.jsonl` (git-ignored); text evidence to each journey's `evidence/`.
+Scenario cards: [journeys/CATALOG.md](journeys/CATALOG.md), template [docs/SCENARIO-CARD.md](docs/SCENARIO-CARD.md).
+
+## Guards
+
+    tools/check_all.sh              # all guards pass on the tree (no lab, no E2E_DATABASE_URL needed)
+    tools/check_all.sh --self-test  # every guard catches a violation it plants itself
+
+`check_all.sh` runs, and reports every step even after a failure:
+
+- `tools/check_imports.py`: a journey never imports a journey, the harness never imports a journey, nothing
+  imports the earlier suite (`wallet_e2e`).
+- `tools/check_money_types.py`: no `float(` and no float literals in money files of `harness/` and `journeys/`.
+- `tools/scan_secrets.py evidence results journeys/*/*/evidence`: no JWT-shaped string, PEM block or
+  unredacted `Authorization` / Bearer value. The task paths `evidence` and `results` are scanned when they exist
+  (a missing one is skipped); committed journey evidence lives under `journeys/*/*/evidence/`, so those folders
+  are scanned as well.
+- `tools/check_catalog.py --require-approved`, `ruff check`, and `pytest -q tests/harness`.
+
+Each guard also runs alone, e.g. `uv run python tools/check_imports.py --self-test`.
 
 ## Where things are
 

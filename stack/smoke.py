@@ -1,4 +1,6 @@
-"""Lab smoke: one authenticated read per caller (200) and one untrusted-key call (401, exact code).
+"""Lab smoke, read-only: matrix-api and matrix-payment read a wallet (200); matrix-payment and matrix-games
+look up an unused idempotency key (404 transaction_not_found: authenticated, nothing written); a token
+signed by an untrusted key is refused (401 unknown_jwt_kid). It never moves money.
 
 Exit 0 only if everything matches. Tokens and keys are never printed.
 """
@@ -51,40 +53,30 @@ def main() -> int:
             results.append(
                 (f"{sub} GET wallet", r.status_code == 200, r.status_code, "")
             )
-        # matrix-games has no plain read route; its only read is the recovery lookup by
-        # idempotency key, so a credit made by matrix-payment first gives it a 200.
-        key = f"e2e_smoke_{uuid.uuid4().hex}"
-        pay = token(
-            "matrix-payment",
-            keys.KIDS["matrix-payment"],
-            keys.private_key_pem("matrix-payment"),
-        )
-        cr = c.post(
-            BASE + "/api/v1/wallets/user-001/credit",
-            headers={"Authorization": f"Bearer {pay}", "Idempotency-Key": key},
-            json={"amount": "0.01", "currency": "USDT", "reference": "deposit"},
-        )
-        results.append(
-            (
-                "matrix-payment POST credit (seeds games read)",
-                cr.status_code == 200,
-                cr.status_code,
-                "",
+        # The recovery lookup by idempotency key is the only read open to matrix-payment and matrix-games
+        # besides the wallet read. A key that was never used cannot match a row: 404 transaction_not_found
+        # proves authentication passed and nothing was written (decision BR-01 = B, no money moves).
+        for sub in ("matrix-payment", "matrix-games"):
+            key = f"e2e_smoke_{uuid.uuid4().hex}"
+            tok = token(sub, keys.KIDS[sub], keys.private_key_pem(sub))
+            r = get(
+                c,
+                f"/api/v1/transactions/by-idempotency-key/{key}?player_id=user-001",
+                tok,
             )
-        )
-        games = token(
-            "matrix-games",
-            keys.KIDS["matrix-games"],
-            keys.private_key_pem("matrix-games"),
-        )
-        r = get(
-            c,
-            f"/api/v1/transactions/by-idempotency-key/{key}?player_id=user-001",
-            games,
-        )
-        results.append(
-            ("matrix-games GET lookup", r.status_code == 200, r.status_code, "")
-        )
+            code = (
+                r.json().get("error")
+                if r.headers.get("content-type", "").startswith("application/json")
+                else None
+            )
+            results.append(
+                (
+                    f"{sub} GET lookup of an unused key",
+                    r.status_code == 404 and code == "transaction_not_found",
+                    r.status_code,
+                    code,
+                )
+            )
 
         rogue = rsa.generate_private_key(
             public_exponent=65537, key_size=2048
