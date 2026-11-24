@@ -8,7 +8,7 @@ from decimal import Decimal
 
 import httpx
 
-from harness import auth, settings
+from harness import auth, keys, settings
 
 
 def _idem() -> str:
@@ -185,6 +185,83 @@ class Client:
             sub="matrix-payment",
             body=body,
             **kw,
+        )
+
+    # seamless gameplay sessions: matrix-games token with the signed session claim (docs/contracts/gameplay-api-v1.md)
+    def _games_headers(self, player_id, operations, provider_id, environment=None):
+        claim = auth.gameplay_session_claim(
+            player_id, operations, provider_id, environment or keys.ENVIRONMENT
+        )
+        tok = auth.service_token(
+            "matrix-games",
+            self.cfg.tenant_id,
+            self.cfg.brand_id,
+            wallet_gameplay_session=claim,
+        )
+        return {"authorization": f"Bearer {tok}"}
+
+    def gameplay_sources(
+        self, user_id, game_id, provider_id, environment, currency=None
+    ):
+        """matrix-api read: policy_version and policy_hash for launch, and the candidate wallets."""
+        params = {
+            "game_id": game_id,
+            "provider_id": provider_id,
+            "provider_environment": environment,
+            "accepted_currencies": currency or self.cfg.currency,
+        }
+        return self.request(
+            "GET",
+            f"/api/v1/wallets/{user_id}/gameplay-sources",
+            sub="matrix-api",
+            params=params,
+        )
+
+    def launch_session(
+        self,
+        player_id,
+        source_wallet_id,
+        game_id,
+        provider_id,
+        policy_version,
+        policy_hash,
+        launch_attempt_id,
+        environment=None,
+        currency=None,
+        operations=("launch_session",),
+    ):
+        """Creates one pending session (no money). Idempotency-Key must equal launch_attempt_id."""
+        env = environment or keys.ENVIRONMENT
+        body = {
+            "launch_attempt_id": launch_attempt_id,
+            "source_wallet_id": source_wallet_id,
+            "game_id": game_id,
+            "provider_id": provider_id,
+            "provider_environment": env,
+            "accepted_currencies": [currency or self.cfg.currency],
+            "policy_version": str(policy_version),
+            "policy_hash": policy_hash,
+        }
+        return self.request(
+            "POST",
+            "/api/v1/gameplay/sessions",
+            headers=self._games_headers(player_id, operations, provider_id, env),
+            body=body,
+            idem=launch_attempt_id,
+        )
+
+    def session_balance(
+        self,
+        session_id,
+        player_id,
+        provider_id,
+        environment=None,
+        operations=("read_session_balance",),
+    ):
+        return self.request(
+            "GET",
+            f"/api/v1/gameplay/sessions/{session_id}/balance",
+            headers=self._games_headers(player_id, operations, provider_id, environment),
         )
 
     # signed provider callbacks: /api/wallet/{bet,win,rollback}; signature over the exact raw body

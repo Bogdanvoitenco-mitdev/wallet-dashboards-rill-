@@ -55,6 +55,43 @@ def service_token(
     )
 
 
+GAMEPLAY_OPERATIONS = (  # lib/casino_wallet_web/authentication/service_auth/seamless_gameplay_claims.ex:17
+    "launch_session",
+    "bind_session",
+    "read_session_balance",
+    "place_bet",
+    "record_win",
+    "refund_bet",
+    "close_session",
+    "close_player_sessions",
+)
+
+
+def gameplay_session_claim(
+    player_id: str,
+    operations,
+    provider_id: str,
+    environment: str = keys.ENVIRONMENT,
+) -> dict:
+    """The signed `wallet_gameplay_session` claim of a matrix-games token, exactly as the wallet selects it
+    (seamless_gameplay_claims.ex:15-75): the five fields `version`, `player_id`, `allowed_operations` (non-empty,
+    unique, a subset of GAMEPLAY_OPERATIONS), `origin_provider_id` and `origin_environment`, which must equal the
+    token `env`. Pass it as `service_token("matrix-games", ..., wallet_gameplay_session=claim)`."""
+    ops = list(operations)
+    if not ops or len(set(ops)) != len(ops) or not set(ops) <= set(GAMEPLAY_OPERATIONS):
+        raise ValueError(f"allowed_operations must be non-empty, unique and within {GAMEPLAY_OPERATIONS}")
+    for name, value in (("player_id", player_id), ("origin_provider_id", provider_id), ("origin_environment", environment)):
+        if not isinstance(value, str) or value != value.strip() or not 1 <= len(value.encode()) <= 200:
+            raise ValueError(f"{name} must be a trimmed string of 1 to 200 bytes")
+    return {
+        "version": "gameplay-auth-v1",
+        "player_id": player_id,
+        "allowed_operations": ops,
+        "origin_provider_id": provider_id,
+        "origin_environment": environment,
+    }
+
+
 def sign_callback(raw_body: bytes, private_pem: bytes) -> str:
     """Base64 RSA-SHA256 (PKCS#1 v1.5) over the exact raw body: value of `x-provider-signature`."""
     key = serialization.load_pem_private_key(private_pem, password=None)

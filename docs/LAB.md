@@ -21,7 +21,7 @@ An unknown subject in the trust list invalidates every key: keep exactly three.
     uv run python -m harness.keys generate   # new throwaway keys + trust list (restart the lab afterwards)
     uv run python -m harness.keys selfcheck  # private keys are created 0600 even under umask 022
     stack/lab.sh up                          # generates keys if missing, builds, starts, waits for healthy
-    uv run python stack/smoke.py             # read-only: 2 x 200, 2 x 404 transaction_not_found, 1 x 401 unknown_jwt_kid
+    uv run python stack/smoke.py             # 3 x 200 (one read per caller), 1 x 401 unknown_jwt_kid; no money moves; needs the gameplay policy
     stack/lab.sh status                      # containers and ports; fails if a port is not on 127.0.0.1
     stack/lab.sh down                        # stops and removes this lab's containers, keeps volumes
     stack/lab.sh down --wipe                 # also deletes this lab's volume (lab data); only on purpose
@@ -30,16 +30,47 @@ An unknown subject in the trust list invalidates every key: keep exactly three.
 
 ## Smoke notes
 
-`stack/smoke.py` never moves money (decision BR-01 = B). It checks, with one throwaway token per call:
+`stack/smoke.py` never moves money (QC-ENV-02: one authenticated read per caller answers 200, an untrusted key is refused).
+It needs the gameplay policy (see "Gameplay policy" below). Per run, with one throwaway token per call:
 
 - `matrix-api` and `matrix-payment` read `user-001`'s wallet: `200`.
-- `matrix-payment` and `matrix-games` look up an idempotency key that was never used (the recovery lookup is
-  the only read open to `matrix-games`): exactly `404 transaction_not_found`. That answer means authentication
-  passed and no row exists, so nothing was written.
+- `matrix-games` reads the balance of its own smoke session: `GET /api/v1/gameplay/sessions/:id/balance` answers exactly
+  `200` (`balance` 0, `currency` USDT, `rate_source` `identity`). To have a session, smoke creates the player
+  `e2e_smoke_games` and its USDT wallet once (balance 0, no transaction), reads `policy_version` and `policy_hash` from
+  `gameplay-sources` (matrix-api) and launches one session with `POST /api/v1/gameplay/sessions` (201).
+  **Every run leaves one new `pending` session row for `e2e_smoke_games`** (no money, no operation, no journal;
+  the session is never closed).
 - A token signed by an untrusted key is refused: `401 unknown_jwt_kid`.
+- Before and after, every wallet of `user-001` and of `e2e_smoke_games` is compared (balance, locked balance,
+  transaction count); any difference fails the run.
+- Setup is validated: the smoke wallet answers 201 (or already exists) and is empty (balance 0, locked 0, 0
+  transactions) and the session balance is exactly 0. A wallet listing or transaction count that is not HTTP 200,
+  is malformed or lists no wallets (for `user-001` or `e2e_smoke_games`) fails the run with a message.
+- `uv run python stack/smoke.py --self-test` runs the smoke against mocked wallets (no lab needed; it uses the keys in
+  `stack/keys/`): the healthy mock must pass and each broken variant (failing or malformed seed listing, a creation that
+  credits, a hidden credit, a session balance of 5, a transaction appearing during the run) must fail.
 
-Running smoke twice leaves every `user-001` balance and its transaction count unchanged (checked on the lab
-before and after both runs: USDT 100.03 with 3 transactions, USDC 250, ETH 0.5, SOL 12.5, 0 transactions each).
+Route and claim rules (wallet code at the lab commit): the balance route is in the scope that requires the
+`matrix-games` subject and the signed session claim (`router.ex:163-167`; launch `:149-152`). The token carries the claim
+`wallet_gameplay_session` with exactly `version` `gameplay-auth-v1`, `player_id`, `allowed_operations` (here
+`read_session_balance`, `launch_session`), `origin_provider_id` and `origin_environment`, which must equal the token
+`env` (`lib/casino_wallet_web/authentication/service_auth/seamless_gameplay_claims.ex:15-75`, selected by
+`jwt_verifier.ex:62-69`). The route's operation must be in the claim, the player comes only from the claim, and a
+`provider_id` or `provider_environment` that differs from the claim is refused (`gameplay_session_auth.ex:36-145`). The
+read is limited to sessions of the claim's provider and refused only when the session is closed
+(`lib/casino_wallet/gameplay/use_cases/read_session_balance.ex:41-52, 97-102`); a pending session is readable. The harness
+builds the claim in `harness/auth.py` (`gameplay_session_claim`) and the calls in `harness/client.py`
+(`gameplay_sources`, `launch_session`, `session_balance`).
+
+Observed on the lab on 2026-11-24 (negative proofs): a claim for another provider, or another player, or an unknown
+session answers `404 session_not_found`; a claim without `read_session_balance`, a claim with another environment, or a
+games token with no session claim answers `403 invalid_gameplay_authorization`; a games token on the wallet read answers
+`403 service_subject_forbidden`; a launch with a wrong policy hash answers `409 policy_mismatch` and writes no session.
+
+Running smoke twice leaves every balance and transaction count unchanged (checked before and after each run through the
+API and the read-only database: `user-001` USDT 100.03 with 3 transactions, USDC 250, ETH 0.5, SOL 12.5, 0
+transactions each; `e2e_smoke_games` USDT 0 with 0 transactions, 0 operations, 0 journals); only the pending session
+count of `e2e_smoke_games` grows by one per run.
 
 ## Database for the journeys: E2E_DATABASE_URL
 
