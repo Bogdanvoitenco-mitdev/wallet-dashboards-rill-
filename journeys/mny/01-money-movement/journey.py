@@ -88,14 +88,21 @@ class Journey:
     def key(self, tag):
         return f"e2e-mny-{self.rid}-{tag}"
 
-    def chk(self, sc, text, cond, obs=""):
+    def chk(self, sc, text, cond, obs="", defect=False):
         if sc != self.sc:
             self.sc, self.n = sc, 0
         self.ev.scenario_id = sc
         self.n += 1
         if self.known_ref:
-            # confirmed defect: KNOWN while the card's expectation is not met, FIXED once it is (design rule 7)
-            self.ev.known(f"{sc} {self.n} {text}", not cond, f"{obs} -- {self.known_ref}")
+            # confirmed defect (D-W19, JS-01): FIXED once the card's expectation is met, KNOWN only while the wallet shows EXACTLY the confirmed
+            # defect (`defect`), FAIL for every other observation
+            name = f"{sc} {self.n} {text}"
+            if cond:
+                self.ev.known(name, False, f"{obs} -- {self.known_ref}")
+            elif defect:
+                self.ev.known(name, True, f"{obs} -- {self.known_ref}")
+            else:
+                self.ev.check(name, False, obs)
             return bool(cond)
         return self.ev.check(f"{sc} {self.n} {text}", cond, obs)
 
@@ -117,17 +124,20 @@ class Journey:
         except (KeyError, TypeError, ValueError, ArithmeticError):
             return None
 
-    def answer(self, sc, text, r, status, body=None, replayed=False):
-        """Exact status and, when given, the exact body; the replay header only when replayed."""
+    def answer(self, sc, text, r, status, body=None, replayed=False, alt=None):
+        """Exact status and, when given, the exact body; the replay header only when replayed.
+        alt = (status, body): the exact answer of a confirmed wallet defect (used only while a KNOWN reference is set)."""
         got = self.body(r)
         ok = r.status_code == status and r.headers.get("x-idempotent-replayed") == ("true" if replayed else None)
         if body is not None:
             ok = ok and got == body
+        defect = alt is not None and r.status_code == alt[0] and r.headers.get("x-idempotent-replayed") is None and got == alt[1]
         return self.chk(
             sc,
             f"{text} -> {status}" + (" replayed" if replayed else ""),
             ok,
             f"HTTP {r.status_code} replayed={r.headers.get('x-idempotent-replayed')} body={r.text[:240]}",
+            defect=defect,
         )
 
     def rawrows(self, user, cur="USDT"):
@@ -146,11 +156,12 @@ class Journey:
     def dbrows(self, sql, params):
         return self.conn.execute(sql, params).fetchall() if self.conn is not None else None
 
-    def three(self, sc, text, user, bal, rows, locked=0, cur="USDT", counters=None, ordered=True):
+    def three(self, sc, text, user, bal, rows, locked=0, cur="USDT", counters=None, ordered=True, alt=None):
         """API read-back, transaction list and database row (x 10^18) after a step or a refusal.
 
         rows: expected ledger rows oldest first as (type, amount, before, after, reference).
         counters: expected extra API wallet fields, e.g. {"total_deposited": 200}.
+        alt = (balance, rows): the exact state of a confirmed wallet defect (used only while a KNOWN reference is set).
         """
         bal, locked = D(bal), D(locked)
         r = self.c.get_wallet(user, cur)
@@ -161,16 +172,18 @@ class Journey:
             and self.num(w, "locked_balance") == locked
             and all(self.num(w, k) == D(v) for k, v in (counters or {}).items())
         )
+        dok = alt is not None and w is not None and self.num(w, "real_balance") == D(alt[0]) and self.num(w, "locked_balance") == locked
         self.chk(sc, f"{text}: API balance {bal} locked {locked}" + (f" {counters}" if counters else ""), ok,
-                 f"HTTP {r.status_code} real={self.num(w, 'real_balance') if w else None} locked={self.num(w, 'locked_balance') if w else None}")
+                 f"HTTP {r.status_code} real={self.num(w, 'real_balance') if w else None} locked={self.num(w, 'locked_balance') if w else None}", defect=dok)
         exp = [(t, D(a), D(b), D(c), ref) for t, a, b, c, ref in rows]
         got = [(x["type"], ledger.dec(x["amount"]), ledger.dec(x["balance_before"]), ledger.dec(x["balance_after"]), x["reference"])
                for x in self.rawrows(user, cur)]
         full = all(x["status"] == "completed" and x["currency"] == cur for x in self.rawrows(user, cur))
+        aexp = [(t, D(a), D(b), D(c), ref) for t, a, b, c, ref in alt[1]] if alt is not None else None
         if not ordered:
             exp, got = sorted(exp, key=lambda t: (t[2], t[3])), sorted(got, key=lambda t: (t[2], t[3]))
         self.chk(sc, f"{text}: ledger holds exactly {len(exp)} row(s) as expected", got == exp and full,
-                 str([(t, str(a), str(b), str(c), ref) for t, a, b, c, ref in got]))
+                 str([(t, str(a), str(b), str(c), ref) for t, a, b, c, ref in got]), defect=aexp is not None and got == aexp and full)
         if self.conn is None:
             return self.chk(sc, f"{text}: database row x 10^18", False, "E2E_DATABASE_URL is not set: export it as in docs/LAB.md")
         wrow = self.dbrows(
@@ -191,8 +204,12 @@ class Journey:
             and dgot == exp
             and all(e[5] == "completed" for e in erows)
         )
+        dokdb = (
+            alt is not None and len(wrow) == 1 and wrow[0][0] == int(D(alt[0]) * SCALE) and wrow[0][1] == int(locked * SCALE)
+            and dgot == aexp and all(e[5] == "completed" for e in erows)
+        )
         return self.chk(sc, f"{text}: database real_balance {bal} x 10^18 and {len(exp)} event row(s)", okdb,
-                        f"wallet={[(str(a), str(b)) for a, b in wrow]} events={[(t, str(a), str(b), str(c), r_) for t, a, b, c, r_ in dgot]}")
+                        f"wallet={[(str(a), str(b)) for a, b in wrow]} events={[(t, str(a), str(b), str(c), r_) for t, a, b, c, r_ in dgot]}", defect=dokdb)
 
     def journals(self, sc, text, user, expected, cur="USDT"):
         """expected: [(journal_type, source_event_id, amount)]; each journal has equal debit and credit totals."""
@@ -412,17 +429,22 @@ class Journey:
         self.fund(sc, user, None)
         # confirmed wallet defect (D-W19): the checks that fail because of it are KNOWN, FIXED once the wallet refuses 7 decimals
         self.known_ref = "confirmed by Bogdan Voitenco, 2026-11-24, control/s2/ANSWER-2.md"
-        self.answer(sc, "credit 1.1234567 (7 decimals) on USDT", self.c.credit(user, "1.1234567"), 422, {"error": "invalid_amount"})
-        self.three(sc, "after the 7-decimal credit", user, 0, [])
+        # JS-01: KNOWN only for the exact confirmed signature (the 7-decimal credit answers 200 and is stored as exactly 1.1234567); anything else FAILs
+        ok7 = {"status": "ok", "balance": "1.1234567", "currency": "USDT", "user_id": user, "balance_type": "auto"}
+        state7 = [("credit", "1.1234567", 0, "1.1234567", "deposit")]
+        self.answer(sc, "credit 1.1234567 (7 decimals) on USDT", self.c.credit(user, "1.1234567"), 422, {"error": "invalid_amount"}, alt=(200, ok7))
+        self.three(sc, "after the 7-decimal credit", user, 0, [], alt=("1.1234567", state7))
         r = self.c.credit(user, "1.123456")
         self.answer(sc, "credit 1.123456 (6 decimals)", r, 200,
-                    {"status": "ok", "balance": "1.123456", "currency": "USDT", "user_id": user, "balance_type": "auto"})
-        self.three(sc, "after the 6-decimal credit", user, "1.123456", [("credit", "1.123456", 0, "1.123456", "deposit")])
+                    {"status": "ok", "balance": "1.123456", "currency": "USDT", "user_id": user, "balance_type": "auto"}, alt=(200, {**ok7, "balance": "2.2469127"}))
+        self.three(sc, "after the 6-decimal credit", user, "1.123456", [("credit", "1.123456", 0, "1.123456", "deposit")],
+                   alt=("2.2469127", [*state7, ("credit", "1.123456", "1.1234567", "2.2469127", "deposit")]))
         q = self.dbrows("select e.amount, e.balance_after, w.real_balance from transaction_events e join wallets w on w.id = e.wallet_id "
                         "where w.user_id=%s and w.tenant_id=%s and w.brand_id=%s and w.currency='USDT'", (user, self.tenant, self.brand))
+        stored = sorted([(11234567 * 10**11, 11234567 * 10**11, 22469127 * 10**11), (1123456 * 10**12, 22469127 * 10**11, 22469127 * 10**11)])
         self.chk(sc, "database: every stored amount and balance of the wallet is a multiple of 10^12 (at most 6 decimals)",
                  q is not None and len(q) >= 1 and all(v % 10**12 == 0 for row in q for v in row) and q[0][0] == 1123456 * 10**12,
-                 f"rows={q}")
+                 f"rows={q}", defect=q is not None and sorted(tuple(int(v) for v in row) for row in q) == stored)
         self.known_ref = None
 
         model_totals.record(self.ev, user, "USDT", D="1.123456")  # the card: the 7-decimal credit is refused

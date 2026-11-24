@@ -73,14 +73,21 @@ class Journey:
     def u(self, tag):
         return f"e2e_gpl_{self.rid}_{tag}"
 
-    def chk(self, sc, text, cond, obs=""):
+    def chk(self, sc, text, cond, obs="", defect=False):
         if sc != self.sc:
             self.sc, self.n = sc, 0
         self.ev.scenario_id = sc
         self.n += 1
         if self.known_ref:
-            # confirmed defect: KNOWN while the card's expectation is not met, FIXED once it is (design rule 7)
-            self.ev.known(f"{sc} {self.n} {text}", not cond, f"{obs} -- {self.known_ref}")
+            # confirmed defect (D-W19, JS-01): FIXED once the card's expectation is met, KNOWN only while the wallet shows EXACTLY the confirmed
+            # defect (`defect`: HTTP 200 and both lifetime counters exactly 0), FAIL for every other observation
+            name = f"{sc} {self.n} {text}"
+            if cond:
+                self.ev.known(name, False, f"{obs} -- {self.known_ref}")
+            elif defect:
+                self.ev.known(name, True, f"{obs} -- {self.known_ref}")
+            else:
+                self.ev.check(name, False, obs)
             return bool(cond)
         return self.ev.check(f"{sc} {self.n} {text}", cond, obs)
 
@@ -187,9 +194,10 @@ class Journey:
         w = self.body(r) or {}
         q = self.dbrows("select total_wagered, total_won from wallets where user_id=%s and tenant_id=%s and brand_id=%s and currency='USDT'", (user, self.tenant, self.brand))
         self.chk(sc, f"{text}: API total_wagered {wagered} total_won {won}", r.status_code == 200 and self.num(w, "total_wagered") == D(wagered) and self.num(w, "total_won") == D(won),
-                 f"total_wagered={w.get('total_wagered')} total_won={w.get('total_won')}")
+                 f"total_wagered={w.get('total_wagered')} total_won={w.get('total_won')}",
+                 defect=r.status_code == 200 and self.num(w, "total_wagered") == 0 and self.num(w, "total_won") == 0)
         self.chk(sc, f"{text}: database total_wagered {wagered} x 10^18, total_won {won} x 10^18", q is not None and len(q) == 1 and q[0][0] == int(D(wagered) * SCALE) and q[0][1] == int(D(won) * SCALE),
-                 f"rows={q}")
+                 f"rows={q}", defect=q is not None and len(q) == 1 and q[0][0] == 0 and q[0][1] == 0)
 
     def start(self, sc, tag, amount, bind=True):
         """Wallet (201, then credit 200), policy read, launch (201) and bind (200), every answer asserted and verified."""
@@ -407,7 +415,8 @@ class Journey:
         w = self.body(r) or {}
         self.known_ref = KNOWN_REF
         self.chk(sc, "final wallet read: real_balance 115, total_wagered 17.5, total_won 32.5 (win 25 + refund 7.5)",
-                 r.status_code == 200 and self.num(w, "real_balance") == 115 and self.num(w, "total_wagered") == D("17.5") and self.num(w, "total_won") == D("32.5"), f"HTTP {r.status_code} wallet={w}")
+                 r.status_code == 200 and self.num(w, "real_balance") == 115 and self.num(w, "total_wagered") == D("17.5") and self.num(w, "total_won") == D("32.5"), f"HTTP {r.status_code} wallet={w}",
+                 defect=r.status_code == 200 and self.num(w, "real_balance") == 115 and self.num(w, "total_wagered") == 0 and self.num(w, "total_won") == 0)
         self.known_ref = None
         by = {}
         for x in self.rawrows(user):

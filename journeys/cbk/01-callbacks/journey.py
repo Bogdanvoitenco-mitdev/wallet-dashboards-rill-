@@ -315,15 +315,28 @@ class Journey:
         model_totals.record_rows(self.ev, user, "USDT", rows)
 
     # -- CBK-05 ----------------------------------------------------------------------------------
+    def cbk05_known(self, sc, ok, defect, obs):
+        self.n += 1
+        name = f"{sc} {self.n} database: exactly one journal for the reverse row, balanced (10 = 10)"
+        ref = "confirmed by Bogdan Voitenco, 2026-11-24, control/s2/ANSWER-4.md"
+        if ok:
+            self.ev.known(name, False, f"{obs} -- {ref}")
+        elif defect:
+            self.ev.known(name, True, f"{obs} -- {ref}")
+        else:
+            self.ev.check(name, False, obs)
+
     def cbk05(self):
         sc = "CBK-05"
         user, rows = self.start(sc, "5")
         _b, r = self.cb("bet", user, "b1", "R1", "10")
         self.ok_answer(sc, "(a) bet R1 b1 10", r, 90)
+        bet_status, bet_balance = r.status_code, self.num(self.body(r) or {}, "balance")
         rows = rows + [("debit", "10", "100", "90", "bet")]
         self.three(sc, "after (a)", user, 90, rows)
         _b, r = self.cb("rollback", user, "rb1", "R1")
         self.ok_answer(sc, "(b) rollback R1 rb1", r, 100)
+        rollback_status, rollback_balance = r.status_code, self.num(self.body(r) or {}, "balance")
         rows = rows + [("reverse", "10", "90", "100", "rollback")]
         self.three(sc, "after (b)", user, 100, rows)
         j = self.journals(user)
@@ -332,9 +345,17 @@ class Journey:
         self.chk(sc, "database: exactly one gameplay_debit journal for the debit row, balanced (10 = 10)", len(dj) == 1 and dj[0][0] == "gameplay_debit" and dj[0][4] == dj[0][5] == dj[0][3] == D(10) * SCALE and dj[0][6] >= 2, f"debit journals={[tuple(map(str, x)) for x in dj]}")
         # confirmed wallet defect (D-W19, ANSWER-4): KNOWN while the reverse row has no journal, FIXED once it has one
         ok = len(rj) == 1 and rj[0][4] == rj[0][5] == rj[0][3] == D(10) * SCALE and rj[0][6] >= 2
-        self.n += 1
-        self.ev.known(f"{sc} {self.n} database: exactly one journal for the reverse row, balanced (10 = 10)", not ok,
-                      f"reverse journals={[tuple(map(str, x)) for x in rj]} all journals={[tuple(map(str, x)) for x in j]} -- confirmed by Bogdan Voitenco, 2026-11-24, control/s2/ANSWER-4.md")
+        # JS-01: KNOWN only for the exact confirmed signature (HTTP 200 bet and rollback, balance restored, the reverse row present, NO journal for it);
+        # a reverse journal with a wrong total or count, or any other observation, is a FAIL; FIXED once the card's expectation is met
+        wr = self.c.get_wallet(user, "USDT")
+        wallet_status, w = wr.status_code, self.body(wr) or {}
+        reverse_row = any(e[1] == "reverse" and e[5] == "rollback" for e in self.events(user))
+        # both the KNOWN and the FIXED outcome need the signature's answers: bet and rollback HTTP 200 with balances 90 and 100 (exact Decimal)
+        answers = bet_status == 200 and bet_balance == 90 and rollback_status == 200 and rollback_balance == 100 and wallet_status == 200 and self.num(w, "real_balance") == 100
+        defect = answers and reverse_row and rj == []
+        self.cbk05_known(sc, ok and answers, defect,
+                         f"bet HTTP {bet_status} balance {bet_balance}; rollback HTTP {rollback_status} balance {rollback_balance}; wallet read HTTP {wallet_status} real_balance {self.num(w, 'real_balance')}; "
+                         f"reverse journals={[tuple(map(str, x)) for x in rj]} all journals={[tuple(map(str, x)) for x in j]}")
 
         model_totals.record_rows(self.ev, user, "USDT", rows)
 
