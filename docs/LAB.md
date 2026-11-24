@@ -62,3 +62,57 @@ opened by `harness/db.py` are read-only (`default_transaction_read_only = on`).
     uv run python journeys/run_all.py --category hlt,aut
 
 Each passing AUT run leaves one `e2e_aut_*` wallet holding 100 USDT in the lab (the wallet history is append-only).
+
+## Gameplay policy: `stack/publish_policy.py`
+
+Seamless gameplay (GPL) needs an active gameplay policy for the lab tenant and brand. Matrix sends it as a
+`gameplay.policy.published` event; the lab does the same with one command:
+
+    uv run python stack/publish_policy.py                       # policyVersion 1
+    uv run python stack/publish_policy.py --policy-version 2    # supersedes the active policy
+
+The command publishes through the RabbitMQ management HTTP API on the lab port (`127.0.0.1:15673`) to the default
+exchange of vhost `/dragoon` with routing key `gameplay-policy-events` (the queue the wallet consumes), prints the
+version and the hash, then checks that the wallet applied it. It exits 0 only if all of these hold, and 1 otherwise:
+
+- the event was routed to the queue;
+- `GET /ready` answered HTTP 200 with `policy.state` `ready` and the lab scope's `active_version` (found by its
+  `scope_hash`, the first 16 hex of sha256 of `tenant:brand`; this is not the policy hash) equals the published version;
+- the wallet's own read `gameplay-sources` (matrix-api, read only) returns the published `policy_version` and
+  `policy_hash`. `/ready` does not expose the policy hash, so this read is what confirms the hash.
+
+A version below the active one is dropped by the wallet as `stale_policy` and dead-lettered: the command prints
+"stale: ..." and exits 1 without changing the lab. A duplicate of the active version (same version, same hash) is a
+success. `--no-wait` only checks that RabbitMQ routed the event.
+RabbitMQ credentials are never stored in the repository: export `E2E_RABBITMQ_USER` and `E2E_RABBITMQ_PASSWORD`
+(`<RABBITMQ_USER>` and `<RABBITMQ_PASS>`, the `RABBITMQ_USER` and `RABBITMQ_PASS` values of the wallet service in its own
+`docker-compose.yml`), or leave them unset and they are read at run time from the environment of the running lab wallet
+container (`wallet-e2e-lab-s1-wallet-1` only).
+
+Required scope: `stack/compose.lab.yml` sets `GAMEPLAY_POLICY_REQUIRED_SCOPES` to
+`115ae229-4868-4726-8fbc-94c0b551750f:dev-brand` (lab tenant and brand). From that restart on `/ready` is `503` with
+`policy.state` `not_ready` (failure class `missing`) until a policy is published, then `200` with `policy.state` `ready`.
+`/health` is unaffected (the container health check uses it).
+
+Event (envelope `{"message_id", "event_type": "gameplay.policy.published", "tenant_id", "brand_id", "data": <policy
+publication> + "eventId"}`, AMQP properties `message_id`, `content_type` `application/json`, `delivery_mode` 2):
+
+| Field | Value |
+| --- | --- |
+| `schemaVersion` | `r1.gameplay-policy.v1` |
+| `tenantId`, `brandId` | the lab tenant and brand (`harness/settings.py`) |
+| `policyVersion` | the `--policy-version` argument, a positive integer (default 1) |
+| `policyHash` | sha256, lower-case hex, of the canonical JSON (sorted keys, no whitespace) of `{schemaVersion, tenantId, brandId, policy, resolvedFrom}` (`Policy.Public.canonical_hash/1`, `hash_content/2`) |
+| `publishedAt` | the publish instant, ISO 8601 UTC (not part of the hash) |
+| `resolvedFrom` | platform, tenant and brand overlays: fixed ids, `overlayVersion` = the policy version |
+| `policy.rateProtection` | `{"enabled": false}` |
+| `policy.sourceCash` | `contractVersion` `source-cash-v1`, `fundingMode` `cash_only`, `enabled` true, `gameplayCurrencies` `[{"currency": "USDT", "enabled": true}]`, `sourceToGameplayPairs` `[]` (a crypto-direct session needs no pair), `providerCurrencySupport` one entry: game `e2e-game-1`, provider `e2e-provider`, environment `development`, currency `USDT`, `supported` true, `revision` `e2e-lab-support-1`, `observedAt` `2026-01-01T00:00:00Z`, `expiresAt` `2036-01-01T00:00:00Z` |
+| other `policy` keys | `currencyPolicy` (USDT), `concurrentSlots` (finite, 100), `sessionLifecycle`, `betLimits` (0.000001 to 1000000.00), `rtpOverlay`, `emergencyAdmissionDeny` (disabled): the shape of the wallet's test fixtures; the wallet reads only `rateProtection` and `sourceCash` |
+
+The instants and the overlay ids are fixed, so one version always has one hash. Behaviour (wallet code
+`lib/casino_wallet/policy/public.ex`, `lib/casino_wallet/policy/synchronization/delivery.ex`): the same version with the
+same hash again is a duplicate (accepted, no new projection); a higher version supersedes the active one; a lower
+version, or the same version with another hash, is `stale_policy` and is dead-lettered; a wrong hash, schema version,
+scope or a version below 1 is refused and never becomes the policy of the required scope. Every other brand published
+this way gets its own projection, so publish only the lab scope. Use `--game-id`, `--provider-id` and `--environment`
+for the provider that the GPL sessions claim (their claim `origin_environment` equals the token `env`, `development`).
