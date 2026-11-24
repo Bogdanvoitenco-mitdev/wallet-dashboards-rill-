@@ -164,6 +164,29 @@ class Client:
             **kw,
         )
 
+    def set_bet_limit(self, user_id, limit, currency=None, sub="matrix-api", **kw):
+        """limit=None clears the bet limit."""
+        body = {
+            "currency": currency or self.cfg.currency,
+            "limit": None if limit is None else amount_str(limit),
+        }
+        return self.request(
+            "POST", f"/api/v1/wallets/{user_id}/bet-limit", sub=sub, body=body, **kw
+        )
+
+    def reverse(self, user_id, original_event_id, currency=None, **kw):
+        body = {
+            "currency": currency or self.cfg.currency,
+            "original_event_id": original_event_id,
+        }
+        return self.request(
+            "POST",
+            f"/api/v1/wallets/{user_id}/reverse",
+            sub="matrix-payment",
+            body=body,
+            **kw,
+        )
+
     # signed provider callbacks: /api/wallet/{bet,win,rollback}; signature over the exact raw body
     def provider_callback(
         self,
