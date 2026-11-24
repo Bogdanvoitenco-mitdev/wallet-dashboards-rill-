@@ -264,6 +264,23 @@ class Client:
             headers=self._games_headers(player_id, operations, provider_id, environment),
         )
 
+    def gameplay_post(self, path, player_id, provider_id, operations, body, idem, environment=None):
+        """Any POST under /api/v1/gameplay (bind, bets, wins, refunds, close) with a matrix-games session token."""
+        return self.request(
+            "POST",
+            f"/api/v1/gameplay{path}",
+            headers=self._games_headers(player_id, operations, provider_id, environment),
+            body=body,
+            idem=idem,
+        )
+
+    def gameplay_get(self, path, player_id, provider_id, operations, environment=None):
+        return self.request(
+            "GET",
+            f"/api/v1/gameplay{path}",
+            headers=self._games_headers(player_id, operations, provider_id, environment),
+        )
+
     # signed provider callbacks: /api/wallet/{bet,win,rollback}; signature over the exact raw body
     def provider_callback(
         self,
