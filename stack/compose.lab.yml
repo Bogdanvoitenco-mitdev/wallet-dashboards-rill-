@@ -1,0 +1,21 @@
+# Lab overlay on the wallet's own docker-compose.yml (see stack/lab.sh).
+# - trust list: only the three throwaway caller keys from stack/keys/trust.env (loaded after the
+#   wallet's own env files, so it wins)
+# - every published port bound to 127.0.0.1 (!override replaces the wallet's port lists)
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5433:5432"
+  redis:
+    ports: !override
+      - "127.0.0.1:6380:6379"
+  rabbitmq:
+    ports: !override
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15673:15672"
+  wallet:
+    ports: !override
+      - "127.0.0.1:4001:4000"
+      - "127.0.0.1:9568:9568"
+    env_file:
+      - path: ${LAB_KEYS_DIR}/trust.env
