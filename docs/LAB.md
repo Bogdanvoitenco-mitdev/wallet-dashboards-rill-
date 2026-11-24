@@ -147,3 +147,10 @@ version, or the same version with another hash, is `stale_policy` and is dead-le
 scope or a version below 1 is refused and never becomes the policy of the required scope. Every other brand published
 this way gets its own projection, so publish only the lab scope. Use `--game-id`, `--provider-id` and `--environment`
 for the provider that the GPL sessions claim (their claim `origin_environment` equals the token `env`, `development`).
+
+## Signed provider callbacks (CBK journey)
+
+- `stack/compose.lab.yml` declares exactly one provider scope in `WALLET_PROVIDER_INGRESS_JSON`: tenant `115ae229-4868-4726-8fbc-94c0b551750f`, provider `e2e-cbk-provider`, mode `direct`. Every other provider answers 403 `provider_ingress_scope_unknown`. Changing it needs `stack/lab.sh down` then `stack/lab.sh up` (volumes kept, never `--wipe`).
+- The journey `journeys/cbk/01-callbacks/journey.py` registers the provider's credential itself through the admin API (matrix-api): deactivate, then register again (the wallet answers 409 `CREDENTIAL_EXISTS` for an active credential and reactivates an inactive one).
+- The provider private key is generated once as `stack/keys/provider-e2e-cbk-provider.pem` (git-ignored, mode 0600) and is never printed, committed or written to evidence. If that file is deleted the journey generates a new key and re-registers it.
+- The credential whitelist is the private ranges `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` (the wallet sees the docker gateway, `172.24.0.1`, as the source address).

@@ -281,6 +281,31 @@ class Client:
             headers=self._games_headers(player_id, operations, provider_id, environment),
         )
 
+    # provider credentials (admin API, matrix-api): register the public key a signed callback is verified with
+    def register_provider(self, provider_id, public_key_pem, ip_whitelist, **kw):
+        body = {"public_key_pem": public_key_pem, "ip_whitelist": list(ip_whitelist)}
+        return self.request(
+            "POST",
+            f"/api/v1/admin/providers/{provider_id}/credentials",
+            sub="matrix-api",
+            body=body,
+            **kw,
+        )
+
+    def deactivate_provider(self, provider_id, **kw):
+        return self.request(
+            "POST",
+            f"/api/v1/admin/providers/{provider_id}/credentials/deactivate",
+            sub="matrix-api",
+            body={"reason": "e2e lab reset"},
+            **kw,
+        )
+
+    def provider_credentials(self):
+        return self.request(
+            "GET", "/api/v1/admin/providers/credentials", sub="matrix-api"
+        )
+
     # signed provider callbacks: /api/wallet/{bet,win,rollback}; signature over the exact raw body
     def provider_callback(
         self,
