@@ -28,6 +28,7 @@ per run) comes in a later task.
     uv run python journeys/aut/01-hostile-callers/journey.py      # one journey
 
 Results go to `results/<run-id>.jsonl` (git-ignored); text evidence to each journey's `evidence/`.
+Every `run_all.py` invocation, with or without `--category`, ends with the INV journey (INV-01..04 over the whole lab database, INV-05 over the model totals of that run's categories), reported in its own `INV:` summary line.
 Scenario cards: [journeys/CATALOG.md](journeys/CATALOG.md), template [docs/SCENARIO-CARD.md](docs/SCENARIO-CARD.md).
 
 ## Guards

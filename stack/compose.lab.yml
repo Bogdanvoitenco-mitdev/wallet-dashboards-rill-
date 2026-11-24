@@ -2,6 +2,8 @@
 # - trust list: only the three throwaway caller keys from stack/keys/trust.env (loaded after the
 #   wallet's own env files, so it wins)
 # - every published port bound to 127.0.0.1 (!override replaces the wallet's port lists)
+# - WALLET_PROVIDER_INGRESS_JSON: exactly one test provider scope (direct callbacks of the CBK journey); no other provider is served
+# - GAMEPLAY_POLICY_REQUIRED_SCOPES: the lab tenant:brand needs an active gameplay policy for /ready (stack/publish_policy.py)
 services:
   postgres:
     ports: !override
@@ -19,3 +21,6 @@ services:
       - "127.0.0.1:9568:9568"
     env_file:
       - path: ${LAB_KEYS_DIR}/trust.env
+    environment:
+      GAMEPLAY_POLICY_REQUIRED_SCOPES: "115ae229-4868-4726-8fbc-94c0b551750f:dev-brand"
+      WALLET_PROVIDER_INGRESS_JSON: '[{"tenant_id":"115ae229-4868-4726-8fbc-94c0b551750f","provider_id":"e2e-cbk-provider","mode":"direct"}]'

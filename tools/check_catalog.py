@@ -45,6 +45,19 @@ FIELDS = [
     "Approval date",
 ]
 REQUIRED_CARDS = ["HLT-01", "HLT-02"] + [f"AUT-{n:02d}" for n in range(1, 11)]
+# S2/T1 (approval amendment C): every card of the P1 catalogue is pinned so that a deleted card fails
+REQUIRED_CARDS += [
+    f"{cat}-{n:02d}"
+    for cat, count in (
+        ("WAL", 5),
+        ("MNY", 8),
+        ("GPL", 7),
+        ("CBK", 5),
+        ("WDR", 14),
+        ("INV", 5),
+    )
+    for n in range(1, count + 1)
+]
 ID_RE = re.compile(r"^([A-Z]{3})-(\d{2})$")
 HEAD_RE = re.compile(r"^### (\S+) (.+)$")
 # a value not yet known must not stay in a place where a journey would read an expected value
