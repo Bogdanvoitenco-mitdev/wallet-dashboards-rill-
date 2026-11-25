@@ -1,0 +1,2 @@
+run_id,snapshot_at,run_id,status,check_name,checks
+20261125T080525Z-97eb3a,2026-11-25 08:05:32,20261125T080525Z-97eb3a,FAIL,HLT-01.1 GET /health answers 200,1

@@ -1,0 +1,14 @@
+before,ledger_accounts|5337
+before,ledger_journals|114974
+before,ledger_postings|230040
+before,security_events|398
+before,transaction_events|115003
+before,wallet_source_cash_sessions|419
+before,wallets|2103
+after,ledger_accounts|5337
+after,ledger_journals|114974
+after,ledger_postings|230040
+after,security_events|398
+after,transaction_events|115003
+after,wallet_source_cash_sessions|419
+after,wallets|2103

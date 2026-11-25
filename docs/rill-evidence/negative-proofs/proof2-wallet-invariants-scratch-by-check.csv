@@ -1,0 +1,7 @@
+run_id,snapshot_at,check_id,title,expectation,violations
+20261125T072741Z-05796a,2026-11-25 08:06:05,INV-01,wallet balances negative or locked above real,zero,0
+20261125T072741Z-05796a,2026-11-25 08:06:05,INV-03,event does not start where the previous ended: NO confirmed cause,zero,0
+20261125T072741Z-05796a,2026-11-25 08:06:05,INV-01,events with a negative balance,zero,0
+20261125T072741Z-05796a,2026-11-25 08:06:05,INV-04,journal with unequal debit and credit totals,zero,1
+20261125T072741Z-05796a,2026-11-25 08:06:05,INV-04,journal without postings,zero,0
+20261125T072741Z-05796a,2026-11-25 08:06:05,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,0

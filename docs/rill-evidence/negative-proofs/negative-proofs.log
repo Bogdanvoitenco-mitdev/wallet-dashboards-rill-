@@ -1,0 +1,43 @@
+negative proofs 20261125T080525Z (scratch database e2e_scratch_89600_cafb0d0aae67)
+lab counts before:
+ledger_accounts|5337
+ledger_journals|114974
+ledger_postings|230040
+security_events|398
+transaction_events|115003
+wallet_source_cash_sessions|419
+wallets|2103
+== proof 1: a forced failure in E2E runs
+clean run copied for comparison: 20261125T072741Z-05796a
+forced journey exit code: 1 (expected 1)
+forced run id: 20261125T080525Z-97eb3a
+the forced FAIL row:
+run_id,snapshot_at,check_name,status,observed
+20261125T080525Z-97eb3a,2026-11-25 08:05:33,HLT-01.1 GET /health answers 200,FAIL,forced failure (--force-fail 1); real condition was True
+e2e_runs latest run:
+run_id,snapshot_at,latest_run_id,latest_run_checks,latest_run_fail
+20261125T080525Z-97eb3a,2026-11-25 08:05:28,20261125T080525Z-97eb3a,11,1
+e2e_runs FAIL rows:
+run_id,snapshot_at,run_id,status,check_name,checks
+20261125T080525Z-97eb3a,2026-11-25 08:05:32,20261125T080525Z-97eb3a,FAIL,HLT-01.1 GET /health answers 200,1
+PROOF 1 OBSERVED: the forced failure shows FAIL in E2E runs (latest run 20261125T080525Z-97eb3a, 1 FAIL); results/ untouched
+== proof 2: an unbalanced journal in a scratch copy
+scratch copy holds 114974 journals (lab: 114974)
+baseline on the scratch copy (rows with violations that must be 0, their sum): 0 0
+scratch: 1 unbalanced journal inserted (debit 100, credit 99); lab has 0
+wallet_invariants on the SCRATCH copy:
+run_id,snapshot_at,latest_run_id,unexpected_violations,known_gap_violations
+20261125T072741Z-05796a,2026-11-25 08:05:54,20261125T072741Z-05796a,1,306
+run_id,snapshot_at,check_id,title,expectation,violations
+20261125T072741Z-05796a,2026-11-25 08:06:05,INV-04,journal with unequal debit and credit totals,zero,1
+scratch database present after the drop: 0 (expected 0)
+lab counts after:
+ledger_accounts|5337
+ledger_journals|114974
+ledger_postings|230040
+security_events|398
+transaction_events|115003
+wallet_source_cash_sessions|419
+wallets|2103
+PROOF 2 OBSERVED: one unbalanced journal in the scratch copy = 1 violation in Wallet invariants; scratch removed; lab counts equal
+NEGATIVE PROOFS OK
