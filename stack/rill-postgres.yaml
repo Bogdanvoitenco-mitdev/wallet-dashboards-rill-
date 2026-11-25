@@ -1,0 +1,10 @@
+type: connector
+driver: postgres
+# Same connector as rill/connectors/postgres.yaml, but for Rill inside its container (stack/rill.sh mounts this file over that one):
+# the lab database is the host's 127.0.0.1:5433, which the container reaches as host.docker.internal. Role and password are unchanged.
+host: host.docker.internal
+port: 5433
+dbname: casino_wallet_prod
+user: rill_reader
+password: "{{ .env.connector.postgres.password }}"
+sslmode: disable

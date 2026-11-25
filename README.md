@@ -12,7 +12,7 @@ wallet on localhost; nothing here may point at a shared or real environment.
 
 - macOS or Linux with Docker (Compose v2) running, `git`, `openssl`, `curl`, and [`uv`](https://docs.astral.sh/uv/) (it installs Python >= 3.12 and the locked dependencies).
 - A checkout of the wallet repository (it is built and run here, never edited). Free localhost ports: 4001 (wallet), 9568, 5433 (postgres), 6380, 5673, 15673.
-- Optional, for the dashboards: the pinned Rill binary in `.tools/` ([docs/RILL.md](docs/RILL.md) has the download command and the SHA256).
+- Optional, for the dashboards: the localhost-only Rill start (`stack/rill.sh up`) supports **macOS on Apple silicon with Docker Desktop only** (it refuses elsewhere; free ports 9009 and 49009); the bare `.tools/rill start` is not localhost-only. The pinned Rill binaries go in `.tools/`; [docs/RILL.md](docs/RILL.md) has the download commands, the SHA256 and what to do on another platform.
 
 ## Setup
 
@@ -59,8 +59,8 @@ NOTE lines are informational: they are not counted as PASS, KNOWN, FIXED or FAIL
 
 4. Run: `uv run python journeys/run_all.py` (all categories; INV always runs last) or `--category mny,gpl`; one journey: `uv run python journeys/mny/01-money-movement/journey.py`.
    For a fresh database use `stack/clean_run.sh` instead (step 2 and 3 are done for you).
-5. Open Rill: `.tools/rill start rill --no-open`, then open http://localhost:9009 : dashboards E2E runs, Coverage, Wallet invariants, Money flow, Gameplay, Refusals
-   (`stack/lab.sh up` also creates the read-only role `rill_reader` and `rill/.env`, see [stack/RILL_ROLE.md](stack/RILL_ROLE.md)). Stop it with Ctrl-C.
+5. Open Rill: `stack/rill.sh up` (localhost only; the bare `.tools/rill start` listens on all interfaces, do not use it, see [docs/RILL.md](docs/RILL.md)), then open http://127.0.0.1:9009 : dashboards E2E runs, Coverage, Wallet invariants, Money flow, Gameplay, Refusals
+   (`stack/lab.sh up` also creates the read-only role `rill_reader` and `rill/.env`, see [stack/RILL_ROLE.md](stack/RILL_ROLE.md)). Stop it with `stack/rill.sh down`.
 
 Journeys only ever target the lab or the clean-run stack built from your checkout, on 127.0.0.1 (journey rule 10). A different wallet commit may legitimately give different
 counts: the approved scenario cards describe the commit named in the report, and a card is never edited to make a journey pass.

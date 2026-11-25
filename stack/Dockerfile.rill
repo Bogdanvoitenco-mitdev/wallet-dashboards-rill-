@@ -1,0 +1,4 @@
+# Base for stack/rill.sh: pinned debian bookworm-slim (arm64) plus CA certificates (DuckDB downloads its extensions over HTTPS on first use).
+# The Rill binary is not in the image: stack/rill.sh mounts the pinned, SHA256-checked .tools/linux/rill.
+FROM debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
