@@ -8,3 +8,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+# evidence policy (S3/T5, D-W33): git keeps exactly ONE evidence file per journey, from the final clean run; the files of every other run stay untracked.
+# A file to keep is added on purpose: git add -f journeys/<category>/<journey>/evidence/<run-id>.md
+journeys/*/*/evidence/*.md

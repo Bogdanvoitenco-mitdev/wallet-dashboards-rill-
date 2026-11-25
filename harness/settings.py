@@ -45,18 +45,27 @@ def load(env: dict[str, str] | None = None) -> Settings:
     )
 
 
+def wallet_dir(env: dict[str, str] | None = None) -> str:
+    """The wallet checkout under test: WALLET_DIR, required. There is no default path (D-W34): you check YOUR checkout."""
+    env = os.environ if env is None else env
+    path = env.get("WALLET_DIR", "").strip()
+    if not path:
+        raise SettingsError("WALLET_DIR is not set: export WALLET_DIR=<path of your wallet checkout> (the folder with its docker-compose.yml)")
+    return path
+
+
 def wallet_commit(env: dict[str, str] | None = None) -> str:
-    """E2E_WALLET_COMMIT, else `git rev-parse HEAD` in WALLET_DIR, else 'unknown'."""
+    """E2E_WALLET_COMMIT if set, else `git rev-parse HEAD` of WALLET_DIR, plus `-dirty` when that checkout has uncommitted changes
+    (modified, staged or untracked files that are not ignored). WALLET_DIR unset, or not a git checkout, is an error, never 'unknown'."""
     env = os.environ if env is None else env
     if env.get("E2E_WALLET_COMMIT"):
         return env["E2E_WALLET_COMMIT"]
-    if env.get("WALLET_DIR"):
-        r = subprocess.run(
-            ["git", "-C", env["WALLET_DIR"], "rev-parse", "HEAD"],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        if r.returncode == 0:
-            return r.stdout.strip()
-    return "unknown"
+    path = wallet_dir(env)
+
+    def git(*args):
+        return subprocess.run(["git", "-C", path, *args], check=False, capture_output=True, text=True)
+
+    head, status = git("rev-parse", "HEAD"), git("status", "--porcelain")
+    if head.returncode != 0 or status.returncode != 0:
+        raise SettingsError(f"WALLET_DIR {path!r} is not a git checkout: cannot record the wallet commit")
+    return head.stdout.strip() + ("-dirty" if status.stdout.strip() else "")

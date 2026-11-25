@@ -6,7 +6,8 @@
 set -eu
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
-WALLET_DIR=${WALLET_DIR:-/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab}
+# WALLET_DIR is required: the wallet checkout you want to check (no default path)
+: "${WALLET_DIR:?WALLET_DIR is not set: export WALLET_DIR=<path of your wallet checkout>}"
 LAB_PROJECT=${LAB_PROJECT:-wallet-e2e-lab-s1}
 LAB_KEYS_DIR=${LAB_KEYS_DIR:-$ROOT/stack/keys}
 export LAB_KEYS_DIR

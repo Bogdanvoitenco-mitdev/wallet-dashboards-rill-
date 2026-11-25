@@ -8,28 +8,80 @@ here, never edited.
 **Local only.** There is no remote and no CI. Every target is a lab or clean-run
 wallet on localhost; nothing here may point at a shared or real environment.
 
+## Prerequisites
+
+- macOS or Linux with Docker (Compose v2) running, `git`, `openssl`, `curl`, and [`uv`](https://docs.astral.sh/uv/) (it installs Python >= 3.12 and the locked dependencies).
+- A checkout of the wallet repository (it is built and run here, never edited). Free localhost ports: 4001 (wallet), 9568, 5433 (postgres), 6380, 5673, 15673.
+- Optional, for the dashboards: the pinned Rill binary in `.tools/` ([docs/RILL.md](docs/RILL.md) has the download command and the SHA256).
+
 ## Setup
 
-    uv sync --locked          # Python >= 3.12, locked dependencies
+    uv sync --locked
+    export WALLET_DIR=<path of your wallet checkout>     # required: the folder with the wallet's docker-compose.yml; there is no default
+
+`stack/lab.sh`, `stack/clean_run.sh` and the harness refuse to run without `WALLET_DIR`. The wallet commit recorded in every result and evidence file is
+`git -C $WALLET_DIR rev-parse HEAD`, with a `-dirty` suffix when that checkout has uncommitted changes.
+
+## One command: a fresh-database run
+
+    stack/clean_run.sh
+
+It records the lab's data counts, stops the lab **without deleting its data**, builds a fresh stack from your checkout (own compose project and volume, empty database),
+publishes the gameplay policy, runs every journey and INV, prints the per-category summary (also saved to `results/clean-run-<run-id>.counts`), removes only
+what it created and starts the lab again; the lab counts must be equal before and after. It takes about two minutes after the first image build and exits 0 only when
+everything holds. Without a lab running it simply skips the stop and the restore. `stack/clean_run.sh --selftest` proves the restore discipline on stubs (no stack touched).
+
+Expected counts for the wallet at commit `bc8b4a05770b1367e023ccaec0c8dba8d3ce5b29` (two consecutive clean runs gave exactly these; the GPL simulation runs 500 rounds):
+
+| Category | PASS | KNOWN | FAIL |
+| --- | --- | --- | --- |
+| AUT | 74 | 0 | 0 |
+| CBK | 137 | 1 | 0 |
+| GPL | 285 | 9 | 0 |
+| HLT | 11 | 0 | 0 |
+| MNY | 256 | 9 | 0 |
+| WAL | 98 | 0 | 0 |
+| WDR | 536 | 0 | 0 |
+| INV | 11 | 4 | 0 |
+| total | 1408 | 23 | 0 (NOTE 11) |
+
+KNOWN rows are confirmed wallet defects (MNY-07, GPL-07, CBK-05) and the consequences INV-02, INV-03, INV-05; see [docs/REPORT.md](docs/REPORT.md). The same counts come out of a full run on the lab.
+
+## Check your own wallet
+
+1. `export WALLET_DIR=<your wallet checkout>` and `uv sync --locked`.
+2. Start the lab from that checkout: `stack/lab.sh up` (generates throwaway keys on first use, builds, starts, waits for healthy; ports are fixed and bound to 127.0.0.1).
+   Then `uv run python stack/publish_policy.py` once (the gameplay policy; see [docs/LAB.md](docs/LAB.md)).
+3. Point the journeys at the lab database without writing a secret anywhere (the values come from the running postgres container):
+
+       export E2E_DATABASE_URL="postgresql://$(docker exec wallet-e2e-lab-s1-postgres-1 printenv POSTGRES_USER):$(docker exec wallet-e2e-lab-s1-postgres-1 printenv POSTGRES_PASSWORD)@127.0.0.1:5433/casino_wallet_prod"
+
+4. Run: `uv run python journeys/run_all.py` (all categories; INV always runs last) or `--category mny,gpl`; one journey: `uv run python journeys/mny/01-money-movement/journey.py`.
+   For a fresh database use `stack/clean_run.sh` instead (step 2 and 3 are done for you).
+5. Open Rill: `.tools/rill start rill --no-open`, then open http://localhost:9009 : dashboards E2E runs, Coverage, Wallet invariants, Money flow, Gameplay, Refusals
+   (`stack/lab.sh up` also creates the read-only role `rill_reader` and `rill/.env`, see [stack/RILL_ROLE.md](stack/RILL_ROLE.md)). Stop it with Ctrl-C.
+
+Journeys only ever target the lab or the clean-run stack built from your checkout, on 127.0.0.1 (journey rule 10). A different wallet commit may legitimately give different
+counts: the approved scenario cards describe the commit named in the report, and a card is never edited to make a journey pass.
 
 ## Start the lab
 
-    stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys
+    stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys, the read-only role rill_reader
     stack/lab.sh status
     uv run python stack/smoke.py
+    stack/lab.sh down          # stops the lab, keeps its data (down --wipe deletes it, only on purpose)
 
-Details, ports and the database URL for the journeys: [docs/LAB.md](docs/LAB.md). Clean-run mode (fresh database
-per run) comes in a later task.
+Details, ports and the database URL for the journeys: [docs/LAB.md](docs/LAB.md).
 
 ## Run journeys
 
-    export E2E_DATABASE_URL='postgresql://<POSTGRES_USER>:<POSTGRES_PASSWORD>@127.0.0.1:5433/casino_wallet_prod'   # lab only, see docs/LAB.md
-    uv run python journeys/run_all.py --category hlt,aut          # one or several categories
-    uv run python journeys/aut/01-hostile-callers/journey.py      # one journey
+    uv run python journeys/run_all.py --category hlt,aut          # one or several categories (needs E2E_DATABASE_URL, see above)
 
 Results go to `results/<run-id>.jsonl` (git-ignored); text evidence to each journey's `evidence/`.
-Every `run_all.py` invocation, with or without `--category`, ends with the INV journey (INV-01..04 over the whole lab database, INV-05 over the model totals of that run's categories), reported in its own `INV:` summary line.
-Scenario cards: [journeys/CATALOG.md](journeys/CATALOG.md), template [docs/SCENARIO-CARD.md](docs/SCENARIO-CARD.md).
+Git keeps exactly one evidence file per journey, from the final clean run; the evidence files of other runs are git-ignored (`.gitignore`), a file to keep is added with `git add -f`.
+Every `run_all.py` invocation, with or without `--category`, ends with the INV journey (INV-01..04 over the whole database, INV-05 over the model totals of that run's categories), reported in its own `INV:` summary line.
+Scenario cards: [journeys/CATALOG.md](journeys/CATALOG.md), template [docs/SCENARIO-CARD.md](docs/SCENARIO-CARD.md). Dashboard and negative-proof evidence: [docs/rill-evidence/](docs/rill-evidence/).
+The final report: [docs/REPORT.md](docs/REPORT.md).
 
 ## Guards
 

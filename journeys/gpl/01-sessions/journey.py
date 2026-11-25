@@ -22,10 +22,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault(
-    "WALLET_DIR",
-    "/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab",
-)
 
 from harness import db, keys, ledger, model_totals, settings
 from harness.client import Client

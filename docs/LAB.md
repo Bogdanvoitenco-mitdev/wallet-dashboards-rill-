@@ -1,6 +1,6 @@
 # Lab stack
 
-The wallet from `WALLET_DIR` (default: the `qa-wallet-e2e-lab` worktree, see `docs/WALLET-START.md`)
+The wallet checkout in `WALLET_DIR` (required, no default; on the machine of the S1 to S3 sprints it was the `qa-wallet-e2e-lab` worktree, see `docs/WALLET-START.md`)
 started with its own `docker-compose.yml` plus the overlay `stack/compose.lab.yml`. Nothing in the
 wallet folder is changed.
 

@@ -2,7 +2,7 @@
 
 Recorded 2026-11-24. The wallet is run only, never edited.
 
-- Worktree: `/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab`
+- Worktree used for the S1 to S3 sprints on that machine (an example value of `WALLET_DIR`, not a default): `/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab`
 - `git -C <worktree> rev-parse HEAD` -> `bc8b4a05770b1367e023ccaec0c8dba8d3ce5b29` (exit 0)
 - Compose project: `qa-wallet-e2e-lab` (derived from the folder name; the Makefile sets no project name)
 

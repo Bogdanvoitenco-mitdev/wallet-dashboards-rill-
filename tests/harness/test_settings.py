@@ -64,3 +64,50 @@ def test_unnamed_database_never_reaches_psycopg(monkeypatch, url):
 def test_keyword_style_named_database_is_accepted(monkeypatch):
     monkeypatch.setattr(db.psycopg, "connect", lambda *a, **k: "conn")
     assert db.connect("host=127.0.0.1 port=5433 dbname=lab user=r") == "conn"
+
+
+def _git(path, *args):
+    import subprocess
+
+    subprocess.run(["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True)
+
+
+@pytest.fixture
+def wallet_repo(tmp_path):
+    repo = tmp_path / "wallet"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "mix.exs").write_text("a")
+    _git(repo, "add", "mix.exs")
+    _git(repo, "commit", "-q", "-m", "x")
+    return repo
+
+
+def test_wallet_dir_is_required_without_a_default():
+    for env in ({}, {"WALLET_DIR": ""}, {"WALLET_DIR": "  "}):
+        with pytest.raises(settings.SettingsError, match="WALLET_DIR is not set"):
+            settings.wallet_dir(env)
+        with pytest.raises(settings.SettingsError, match="WALLET_DIR is not set"):
+            settings.wallet_commit(env)
+
+
+def test_wallet_commit_clean_and_dirty(wallet_repo):
+    import subprocess
+
+    head = subprocess.run(["git", "-C", str(wallet_repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    env = {"WALLET_DIR": str(wallet_repo)}
+    assert settings.wallet_commit(env) == head
+    (wallet_repo / "mix.exs").write_text("changed")  # modified tracked file
+    assert settings.wallet_commit(env) == head + "-dirty"
+    _git(wallet_repo, "checkout", "mix.exs")
+    assert settings.wallet_commit(env) == head
+    (wallet_repo / "new.ex").write_text("x")  # untracked file that is not ignored
+    assert settings.wallet_commit(env) == head + "-dirty"
+    (wallet_repo / ".gitignore").write_text("new.ex\n.gitignore\n")  # an ignored file is not a change
+    assert settings.wallet_commit(env) == head
+
+
+def test_wallet_commit_not_a_checkout_and_override(tmp_path):
+    with pytest.raises(settings.SettingsError, match="not a git checkout"):
+        settings.wallet_commit({"WALLET_DIR": str(tmp_path)})
+    assert settings.wallet_commit({"E2E_WALLET_COMMIT": "abc123"}) == "abc123"

@@ -14,11 +14,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
-# the wallet checkout whose commit is recorded in every result row (same default as stack/lab.sh)
-os.environ.setdefault(
-    "WALLET_DIR",
-    "/Users/bogdanmitdev/Developer/dragoon-cto-2/worktrees/dragon/dragoon-wallet/qa-wallet-e2e-lab",
-)
 
 from harness.client import Client
 from harness.evidence import Evidence
