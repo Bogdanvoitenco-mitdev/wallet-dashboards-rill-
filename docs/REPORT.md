@@ -17,14 +17,16 @@ Two consecutive clean runs (`stack/clean_run.sh`, fresh database each time, GPL 
 size of the INV-02/INV-03 violation lists (fresh: 3 and 4 violating rows; lab with history: 92 and 214 at the same run), because those lists grow with every run (`bet_limit_change` events and R2 settles), which is why
 the checks never pin a count.
 
-**OPEN OBSERVATION: an intermittent FAIL in CBK-04.** In a verification run of the script after its API and database ports were pinned (clean run `20261125T083643Z-f93733`, not part of the evidence set) one check failed:
-`CBK-04 34 after (e): API wallet balance 100 -- HTTP 400 real=None` (a wallet read right after the refused callback (e) answered 400 instead of 200; the ledger and database checks of the same step passed). The next clean run (`20261125T084013Z-32a9ee`)
-and four consecutive `--category cbk` runs on the lab were clean (137 PASS + 1 KNOWN, 0 FAIL), as were all earlier runs.
+**RESOLVED in S4/T3 (ANSWER-2, owner decision "C", 2026-11-25): the intermittent FAIL in CBK-04.** In a verification run (`20261125T083643Z-f93733`, not part of the evidence set) `CBK-04 34 after (e): API wallet balance 100 -- HTTP 400 real=None`
+failed: a wallet read right after the refused callback (e) answered 400 instead of 200 (the ledger and database checks of the same step passed). That run's FAIL row stays FAIL in its own results.
 
-- **Cause unknown:** it may be the wallet or the harness (connection reuse); the journey records the status but not the response body, and that stack was already removed. It is **not** a confirmed wallet defect and **not** KNOWN (KNOWN needs the owner's confirmation).
-- **The FAIL row stays FAIL** in its own run's results and evidence. Nothing was changed to hide it, and there is no code change in S3. The evidence set of this report is run `20261125T082935Z-6b2605` (0 FAIL), accepted by the owner decision of 2026-11-25 (`control/s3/ANSWER-3.md`).
-- **A second person may see this CBK-04 FAIL in about 1 of 7 runs** until follow-up B is done. Follow-up B is the first item of the QA wave and comes BEFORE the human "second person / second machine" check: add diagnostics to CBK-04 (response body, connection reuse state), repeat CBK many times,
-  and classify the result (a wallet defect becomes a QUESTION for KNOWN; a harness problem is fixed).
+- **Diagnosis:** diagnostics were added to CBK-04 (on a non-200 wallet read: body, headers, HTTP version, the connection of this and of the previous request); the FAIL was caught once in 46 `--category cbk` runs (`20261125T110239Z-ed6944`: HTTP 400, empty body).
+  The wallet log at each failure holds `Bandit.HTTPError Request line HTTP error: "flate\r\n"` after the `Sent 401` of the refused callback (Bandit 1.14.1). Reproduced outside the journey: when the body of a refused callback follows its headers in a separate write (what httpx/h11 does),
+  the wallet answers 401 from the headers alone, does not read the body and keeps the connection open, so the next request on that connection answers `400 Bad Request` with an empty body (raw socket: 300 of 300; headers and body in one write: 0 of 300; httpx: a few percent, about 1 in 46 journey runs). **Cause: the wallet's HTTP server, not the check.**
+- **Resolution: the harness isolates refused callbacks; the wallet defect is recorded as CBK-06 KNOWN.** CBK-04 sends each refused callback (a) to (f) through its own throwaway connection, so the wallet reads that follow never share a connection with an unread refused body; no assertion of CBK-04 changed.
+  30 consecutive `--category cbk` runs afterwards: 0 FAIL, identical counts (CBK 151 PASS + 2 KNOWN). The new approved card **CBK-06** (Bogdan Voitenco, 2026-11-25) tests the defect deterministically (raw socket, one keep-alive connection, two writes): KNOWN only for exactly 401 followed by a 400 with an empty body on the same connection,
+  FIXED when the read answers 200 or the connection is closed cleanly, FAIL for anything else.
+- **Counts with CBK-06 (S4/T3):** two consecutive full runs `20261125T113526Z-1b2e9e` and `20261125T113715Z-c781c8` (GPL 500 rounds): 1422 PASS, 24 KNOWN (23 + CBK-06), 0 FAIL, 0 FIXED, 11 NOTE, both. The 1408 / 23 counts of the sections above are the S3 evidence run; the tracked evidence set is still that run (it has no CBK-06 rows).
 
 Lab protection (D-W35): each clean run stopped the lab with `stack/lab.sh down` (no `--wipe`), built its own project `wallet-e2e-clean-<pid>-<random>` with its own volume, removed that project's containers, volume and image
 and started the lab again. Lab row counts before and after were equal both times: wallets 2103, transaction_events 115003, ledger_journals 114974, ledger_postings 230040, ledger_accounts 5337,
@@ -32,7 +34,7 @@ wallet_source_cash_sessions 419, security_events 398. `stack/clean_run.sh --self
 
 ## 2. Coverage per category
 
-From the catalogue export (`tools/export_catalog.py`) and the latest results; the Coverage dashboard shows the same (`docs/rill-evidence/2-coverage-*.csv`). 56 cards: 48 covered, 8 blocked, 0 not covered; every P1 category is covered.
+From the catalogue export (`tools/export_catalog.py`) and the latest results; the Coverage dashboard shows the same (`docs/rill-evidence/2-coverage-*.csv`). 56 cards: 48 covered, 8 blocked, 0 not covered; every P1 category is covered (S4/T3 added CBK-06, now 57 cards and 49 covered; the Coverage dashboard shows it once `rill/data/catalog_cards.csv` is re-exported).
 
 | Category | Priority | Cards | Covered | Blocked | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -41,7 +43,7 @@ From the catalogue export (`tools/export_catalog.py`) and the latest results; th
 | WAL | P1 | 5 | 5 | 0 | |
 | MNY | P1 | 8 | 7 | 1 | MNY-06 positive path blocked (section 4); MNY-07 KNOWN |
 | GPL | P1 | 7 | 7 | 0 | GPL-07 KNOWN; GPL-02 simulation 500 rounds |
-| CBK | P1 | 5 | 5 | 0 | CBK-05 KNOWN |
+| CBK | P1 | 6 | 6 | 0 | CBK-05 KNOWN; CBK-06 KNOWN (S4/T3) |
 | WDR | P1 | 14 | 7 | 7 | WDR-05..10 and WDR-12 blocked (section 4) |
 | INV | P1 | 5 | 5 | 0 | INV-02, INV-03, INV-05 KNOWN |
 
@@ -49,7 +51,7 @@ From the catalogue export (`tools/export_catalog.py`) and the latest results; th
 
 ## 3. Confirmed wallet defects (for the wallet owner)
 
-All confirmed by Bogdan Voitenco on 2026-11-24 (central session) and recorded as KNOWN with that reference (design rule 7, D-W19). They show FIXED once the wallet is corrected, and FAIL for any observation that is not exactly the confirmed signature (S3/T0, section 8).
+All confirmed by Bogdan Voitenco on 2026-11-24 (central session; CBK-06 on 2026-11-25) and recorded as KNOWN with that reference (design rule 7, D-W19). They show FIXED once the wallet is corrected, and FAIL for any observation that is not exactly the confirmed signature (S3/T0, section 8).
 Evidence files are the final clean run's, `journeys/<category>/<journey>/evidence/20261125T082935Z-6b2605.md`.
 
 | ID | Defect | Signature observed | Evidence | Confirmation |
@@ -57,6 +59,7 @@ Evidence files are the final clean run's, `journeys/<category>/<journey>/evidenc
 | MNY-07 | the wallet accepts a USDT amount with 7 decimals although the currency catalogue gives USDT 6 | credit `1.1234567` answers HTTP 200 and is stored as exactly 1123456700000000000 in API, ledger and database | `journeys/mny/01-money-movement/evidence/20261125T082935Z-6b2605.md` (9 KNOWN rows, `MNY-07 5..13`) | `control/s2/ANSWER-2.md` |
 | GPL-07 | seamless gameplay bets, wins and refunds do not update `total_wagered` / `total_won` | both stay exactly 0 in API and database while balances and ledger are right | `journeys/gpl/01-sessions/evidence/20261125T082935Z-6b2605.md` (9 KNOWN rows) | `control/s2/ANSWER-3.md` |
 | CBK-05 | a signed provider rollback restores the balance and writes the `reverse` row, but no ledger journal for it | bet and rollback HTTP 200, balances 90 then 100, reverse row present, no reverse journal | `journeys/cbk/01-callbacks/evidence/20261125T082935Z-6b2605.md` (1 KNOWN row) | `control/s2/ANSWER-4.md` |
+| CBK-06 | a refused callback leaves its keep-alive connection unusable: the wallet (Bandit 1.14.1) answers the 401 from the headers alone, does not read the request body and does not close the connection, so the next valid request on it answers 400 with an empty body | `POST /api/wallet/bet` with `x-provider-signature: not-base64!` (headers and body in two writes) answers 401 `INVALID_SIGNATURE_ENCODING`; the next valid `GET` wallet read on the same connection answers 400, empty body; wallet log `Bandit.HTTPError Request line HTTP error` after `Sent 401`; probe 300 of 300 | CBK evidence of the S4 runs, row `CBK-06 15` (e.g. `journeys/cbk/01-callbacks/evidence/20261125T113715Z-c781c8.md`, git-ignored: the tracked CBK evidence is still the S3 run) | `control/s4/ANSWER-2.md` |
 | INV-02, INV-03 | wallet behaviour against the design's literal invariants: `bet_limit_change` events carry limit values in the balance columns, and an R2 withdrawal settle moves `real_balance` with no event row | violating rows all have a confirmed cause; any row without one is a FAIL | `journeys/inv/01-invariants/evidence/20261125T082935Z-6b2605.md` | `control/s2/ANSWER-6.md`: the owner decides whether the wallet or the invariant changes |
 | INV-05 | follows MNY-07: per wallet `D - balance` differs from `S - W - F + X + T` by exactly the 1.1234567 the wallet wrongly accepted | KNOWN only for the MNY-07 wallet and exactly that difference | same INV evidence file (INV-05 5 and 6) | `control/s2/ANSWER-2.md`, `ANSWER-6.md` |
 

@@ -725,6 +725,24 @@ CBK setup (named once, used by CBK-01 to CBK-05; each card still names its own u
 | Approved by | Bogdan Voitenco (D-W04, T1-cards-approval.md, approved with changes A to C; D to G accepted as recommended) |
 | Approval date | 2026-11-24 |
 
+### CBK-06 A refused callback leaves the connection usable (wallet reads or discards the refused body, or closes the connection)
+
+| Field | Content |
+| --- | --- |
+| ID and title | CBK-06 A refused callback leaves the connection usable (wallet reads or discards the refused body, or closes the connection) |
+| Priority | P1 |
+| Preconditions | CBK setup for provider `<P>`; user `e2e_cbk_<run>_6` with a USDT wallet holding 100 |
+| Caller | none valid: a wrong signature header, never the signed provider `<P>` for a valid body |
+| Input | on ONE keep-alive connection, `POST /api/wallet/bet` (valid bet body `R1`, `G`, `u1`, amount `"10"`, provider `<P>`) with `x-provider-signature: not-base64!` where the headers and the body are written in two separate writes (as httpx/h11 does), then a valid `GET` wallet read on the same connection |
+| Expected response | the refusal (401, exact code as CBK-04 (e): `{"status":"error","code":"INVALID_SIGNATURE_ENCODING"}`) and then the read answers 200 with the right balance (100); or the server closes the connection after the refusal (the client then sees a clean close, never a 400 on the next request) |
+| Expected state | balance 100 and one row (the setup credit); one `security_events` row of type `signature_rejected`, reason `invalid_signature_encoding` |
+| Must not happen | the next valid request on the same connection answers 400 / is parsed from the leftover body; a debit row; a changed balance; the signature or a key in an event row |
+| Verification | raw socket (no HTTP client), one connection, two writes for the refused request; the refusal's exact status and body; the next read's status and body; then API read-back, ledger and database as after every refusal; `security_events` by type and reason |
+| Source of the expected value | wallet log `Bandit.HTTPError Request line HTTP error` after `Sent 401` (Bandit 1.14.1); probe 300/300 (control/s4/T3-A01-executor-handoff.md, QUESTION-2). Observed on the lab 2026-11-25: the wallet answers the refusal from the headers alone, does not read the body and keeps the connection open, so the next request on it answers `400 Bad Request` with an empty body. Confirmed wallet defect (Bogdan Voitenco, 2026-11-25, control/s4/ANSWER-2.md, D-W19): KNOWN only for exactly that signature (refusal 401, then 400 with an empty body on the same connection); FIXED when the read answers 200 or the connection is closed cleanly; anything else FAIL |
+| Dashboard signal | Refusals: the run adds one more `signature_rejected` event (`invalid_signature_encoding`); E2E runs: CBK-06 KNOWN, FIXED when the wallet is corrected |
+| Approved by | Bogdan Voitenco, 2026-11-25 (S4, ANSWER-2) |
+| Approval date | 2026-11-25 |
+
 WDR setup (named once, used by WDR-01 to WDR-14; each card still names its own user, operation id and amounts). Two models exist and they are not connected (D-W21). The R2 model (`POST /api/v1/wallet-commands`: reserve, release, settle) works on the lab. The legacy model (admin approve, reject, hold, assign, player cancel, withdrawal debit) acts only on rows of the `withdrawals` table, and nothing reachable over HTTP or RabbitMQ creates such a row. The legacy positive paths are therefore BLOCKED and their reachable refusals are tested.
 
 - BLOCKER (verbatim, used by WDR-05 to WDR-10): no HTTP or RabbitMQ path creates a legacy withdrawals row; legacy requests disabled. Sources: the only creator is `request_withdrawal` (`lib/casino_wallet/transaction_runtime/mutations.ex:254`), which no controller or consumer calls (searched `lib/casino_wallet_web/` and the consumers on 2026-11-24); it refuses with `legacy_withdrawal_requests_disabled` unless the setting is true (`lib/casino_wallet/withdrawals/use_cases/request.ex:50-56`); the setting `WALLET_LEGACY_WITHDRAWAL_REQUESTS_ENABLED` defaults to false outside the test environment (`config/runtime.exs:134-149`) and the lab does not set it. No database insert is used to get around it (D-W21).

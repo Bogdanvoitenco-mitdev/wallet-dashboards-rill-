@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CBK journey: CBK-01..CBK-05 signed provider callbacks (bet, win, rollback).
+"""CBK journey: CBK-01..CBK-06 signed provider callbacks (bet, win, rollback).
 
 Cards: journeys/CATALOG.md (approved 2026-11-24, D-W04). Run alone:
 `uv run python journeys/cbk/01-callbacks/journey.py [--force-fail <check_no>]`.
@@ -12,7 +12,10 @@ Test data: users `e2e_cbk_<run>_*`. A wallet answer that differs from an approve
 import json
 import os
 import re
+import socket
 import sys
+import time
+import urllib.parse
 import uuid
 from decimal import Decimal
 from pathlib import Path
@@ -21,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 
+import httpx
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
@@ -56,14 +60,27 @@ def provider_key() -> tuple[bytes, str]:
 
 
 class Journey:
+    last_conn = None  # diagnostics (S4/T3): client address of the previous request's connection
+    last_hdr = None  # and that response's Connection header
+
     def __init__(self, ev: Evidence, c: Client, conn):
         self.ev, self.c, self.conn = ev, c, conn
         self.tenant, self.brand = c.cfg.tenant_id, c.cfg.brand_id
         self.rid = uuid.uuid4().hex[:8]
         self.sc, self.n = None, 0
         self.priv, self.pub = provider_key()
+        self.last_hdr = None  # the previous response's Connection header (a server that answers `close` ends the connection)
+        self.last_conn = None  # client address (ip, port) of the connection that carried the previous request
 
     # -- helpers ---------------------------------------------------------------------------------
+    @staticmethod
+    def conn_of(r):
+        """The client address (ip, port) of the connection a response came on: the same value twice means the connection was reused."""
+        try:
+            return r.extensions["network_stream"].get_extra_info("client_addr")
+        except (KeyError, AttributeError):  # diagnostics only: never fail a check because of them
+            return None
+
     def u(self, tag):
         return f"e2e_cbk_{self.rid}_{tag}"
 
@@ -148,7 +165,14 @@ class Journey:
         bal = D(bal)
         r = self.c.get_wallet(user, "USDT")
         w = self.body(r) if r.status_code == 200 else None
-        self.chk(sc, f"{text}: API wallet balance {bal}", w is not None and self.num(w, "real_balance") == bal, f"HTTP {r.status_code} real={self.num(w, 'real_balance') if w else None}")
+        obs = f"HTTP {r.status_code} real={self.num(w, 'real_balance') if w else None}"
+        here = self.conn_of(r)
+        if r.status_code != 200:  # diagnostics (S4/T3): the body (no secrets in a wallet read) and whether the previous request's connection was reused
+            hdr = {k: r.headers.get(k) for k in ("connection", "content-length", "content-type", "server", "keep-alive")}
+            obs += (f" body={r.text[:300]!r} conn={here} previous_request_conn={self.last_conn} previous_response_connection_header={self.last_hdr!r} "
+                    f"reused={here is not None and here == self.last_conn} http={getattr(r, 'http_version', None)} headers={hdr} extensions={sorted(getattr(r, 'extensions', {}))}")
+        self.last_conn, self.last_hdr = here, r.headers.get("connection")
+        self.chk(sc, f"{text}: API wallet balance {bal}", w is not None and self.num(w, "real_balance") == bal, obs)
         exp = [(t, D(a), D(x), D(y), ref) for t, a, x, y, ref in rows]
         raw = self.rawrows(user)
         got = [(x["type"], ledger.dec(x["amount"]), ledger.dec(x["balance_before"]), ledger.dec(x["balance_after"]), x["reference"]) for x in raw]
@@ -296,7 +320,11 @@ class Journey:
                 headers["idempotency-key"] = "u1"
             else:
                 headers = [*headers, ("content-type", "application/json"), ("idempotency-key", "u1")]
-            r = self.c.http.post("/api/wallet/bet", content=raw, headers=headers)
+            # S4/T3 (ANSWER-2): a refused callback is answered before its body is read, and the wallet keeps the connection open (CBK-06): it goes
+            # through its own throwaway connection, so the wallet reads that follow never share one with an unread refused body
+            with httpx.Client(base_url=self.c.cfg.base_url, timeout=self.c.cfg.timeout_s) as refused:
+                r = refused.post("/api/wallet/bet", content=raw, headers=headers)
+                self.last_conn, self.last_hdr = self.conn_of(r), r.headers.get("connection")
             self.answer(sc, text, r, status, exact=exact)
             self.three(sc, f"after {text[:3]}", user, 100, rows)
             new = [v for k, v in self.sec().items() if k not in before]
@@ -350,10 +378,138 @@ class Journey:
 
         model_totals.record_rows(self.ev, user, "USDT", rows)
 
+    # -- CBK-06 ----------------------------------------------------------------------------------
+    @staticmethod
+    def read_response(sock):
+        """One complete HTTP/1.x response from a socket, strictly framed. Returns
+        ('response', status, body bytes, headers) only for a complete response: a declared Content-Length fully read, or no Content-Length and the
+        connection closed (or a 1xx/204/304) with no body; ('closed',) clean EOF before any byte; ('partial', bytes) the connection ended mid-response;
+        ('invalid', why) a bad status line, Transfer-Encoding, a repeated or non-numeric Content-Length, bytes after the declared body, or a body without
+        Content-Length (never taken as empty); ('timeout',); ('reset',) a socket error."""
+        buf = b""
+        try:
+            while b"\r\n\r\n" not in buf:
+                d = sock.recv(65536)
+                if not d:
+                    return ("closed",) if not buf else ("partial", buf[:80])
+                buf += d
+            head, _, rest = buf.partition(b"\r\n\r\n")
+            lines = head.decode("latin-1").split("\r\n")
+            m = re.fullmatch(r"HTTP/1\.[01] (\d{3})(?: .*)?", lines[0])
+            if not m:
+                return ("invalid", "status line")
+            status, headers = int(m.group(1)), {}
+            for k, _, v in (x.partition(":") for x in lines[1:]):
+                k = k.strip().lower()
+                if k in ("content-length", "transfer-encoding") and k in headers:
+                    return ("invalid", f"repeated {k}")
+                headers[k] = v.strip()
+            if "transfer-encoding" in headers:
+                return ("invalid", "transfer-encoding is not supported")
+            if "content-length" in headers:
+                if not headers["content-length"].isdigit():
+                    return ("invalid", "content-length")
+                n = int(headers["content-length"])
+                while len(rest) < n:
+                    d = sock.recv(65536)
+                    if not d:
+                        return ("partial", buf[:80])
+                    rest += d
+                return ("response", status, rest, headers) if len(rest) == n else ("invalid", "bytes after the declared body")
+            if status in (204, 304) or 100 <= status < 200:
+                return ("response", status, b"", headers) if not rest else ("invalid", "a body on a bodiless status")
+            while True:  # no Content-Length: the body ends when the server closes the connection
+                d = sock.recv(65536)
+                if not d:
+                    break
+                rest += d
+            return ("invalid", "a body without content-length") if rest else ("response", status, b"", headers)
+        except TimeoutError:
+            return ("timeout",)
+        except OSError:
+            return ("reset",)
+
+    @classmethod
+    def refusal_flow(cls, sock, post, raw, get, pause_ms=50):
+        """The CBK-06 exchange on one connection: headers, pause, body (two writes), the refusal, a valid GET, its answer. Write failures never abort:
+        they are returned as notes, the refusal already sent is still read, and only a proven clean EOF counts as a clean close (a reset stays a reset)."""
+        notes = []
+        try:
+            sock.sendall(post)
+        except OSError as e:
+            return ("reset",), ("reset",), [f"header write failed: {type(e).__name__}"]
+        time.sleep(pause_ms / 1000)
+        try:
+            sock.sendall(raw)
+        except OSError as e:
+            notes.append(f"body write failed: {type(e).__name__}")
+        first = cls.read_response(sock)
+        try:
+            sock.sendall(get)
+        except OSError as e:
+            notes.append(f"GET write failed: {type(e).__name__}")
+        return first, cls.read_response(sock), notes
+
+    @staticmethod
+    def classify_next(second, want_balance):
+        """(fixed, defect) for the next valid read on the connection of a refused callback. fixed: it answers 200 with the right balance, or the
+        connection was closed cleanly (EOF, no 400). defect: exactly the confirmed signature, a 400 with an empty body. Anything else is neither (FAIL)."""
+        if second[0] == "closed":
+            return True, False
+        if second[0] == "response" and second[1] == 200:
+            try:
+                return ledger.dec(json.loads(second[2])["real_balance"]) == D(want_balance), False
+            except (ValueError, KeyError, TypeError, ArithmeticError):
+                return False, False
+        return False, second[0] == "response" and second[1] == 400 and second[2] == b""
+
+    def cbk06(self):
+        sc = "CBK-06"
+        user, rows = self.start(sc, "6")
+        raw = dumps_body({"player_id": user, "currency": "USDT", "round_id": "R1", "game_id": "G", "transaction_id": "u1", "amount": "10"})
+        u = urllib.parse.urlparse(self.c.cfg.base_url)
+        host = f"{u.hostname}:{u.port}"
+        token = auth.service_token("matrix-api", self.tenant, self.brand)
+        post = (f"POST /api/wallet/bet HTTP/1.1\r\nHost: {host}\r\nAccept: */*\r\nConnection: keep-alive\r\nx-tenant-id: {self.tenant}\r\nx-provider-id: {P}\r\n"
+                f"x-provider-signature: not-base64!\r\ncontent-type: application/json\r\nidempotency-key: u1\r\nContent-Length: {len(raw)}\r\n\r\n").encode()
+        get = (f"GET /api/v1/wallets/{user}?currency=USDT HTTP/1.1\r\nHost: {host}\r\nAccept: */*\r\nConnection: keep-alive\r\n"
+               f"authorization: Bearer {token}\r\n\r\n").encode()
+        before = self.sec()
+        # ONE keep-alive connection, no HTTP client: the headers and the body are two separate writes (as httpx/h11 does), a pause between them
+        with socket.create_connection((u.hostname, u.port), timeout=10) as s:
+            s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            s.settimeout(10)
+            first, second, notes = self.refusal_flow(s, post, raw, get)
+        fb = first[2].decode("utf-8", "replace") if first[0] == "response" else ""
+        self.chk(sc, "(a) x-provider-signature not-base64! on a keep-alive connection -> 401 INVALID_SIGNATURE_ENCODING",
+                 first[0] == "response" and first[1] == 401 and self.body_of(first[2]) == {"status": "error", "code": "INVALID_SIGNATURE_ENCODING"},
+                 f"{first[0]} HTTP {first[1] if first[0] == 'response' else '-'} body={fb[:200]}")
+        self.three(sc, "after the refusal", user, 100, rows)
+        new = [v for k, v in self.sec().items() if k not in before]
+        got = sorted((v[0], json.loads(v[2]).get("reason")) for v in new)
+        self.chk(sc, "(a) security_events: [('signature_rejected', 'invalid_signature_encoding')]", got == [("signature_rejected", "invalid_signature_encoding")], f"new events={[(v[0], v[1]) for v in new]}")
+        self.chk(sc, "(a) no signature or key in the new event rows", sum(1 for v in new if "BEGIN" in v[2] or "not-base64!" in v[2]) == 0, f"{len(new)} new row(s) inspected")
+        model_totals.record_rows(self.ev, user, "USDT", rows)
+        fixed, defect = self.classify_next(second, 100)
+        obs = (f"next valid read on the same connection: {second[0]}" + (f" HTTP {second[1]} body={second[2][:120]!r}" if second[0] == "response" else f" {second[1:]}" if len(second) > 1 else "")
+               + f"; refusal answer connection header={first[3].get('connection') if first[0] == 'response' else None!r}" + (f"; notes={notes}" if notes else ""))
+        self.n += 1
+        return self.ev.known_group(
+            [(f"{sc} {self.n} the next valid read on the same connection answers 200 with balance 100, or the connection was closed cleanly (never a 400)", fixed, defect, obs)],
+            "confirmed by Bogdan Voitenco, 2026-11-25, control/s4/ANSWER-2.md (wallet log: Bandit.HTTPError Request line HTTP error after Sent 401, Bandit 1.14.1)",
+            self.ev.scenario_clean(sc))
+
+    @staticmethod
+    def body_of(raw):
+        try:
+            return ledger.loads(raw.decode())
+        except (ValueError, UnicodeDecodeError):
+            return None
+
     def run(self):
         ro = self.conn.execute("show default_transaction_read_only").fetchone()[0] if self.conn is not None else None
         self.chk("CBK-01", "database session is read-only", ro == "on", f"default_transaction_read_only={ro}")
-        for f in (self.cbk01, self.cbk02, self.cbk03, self.cbk04, self.cbk05):
+        for f in (self.cbk01, self.cbk02, self.cbk03, self.cbk04, self.cbk05, self.cbk06):
             f()
 
 
@@ -453,6 +609,85 @@ def selftest() -> None:
             ev.check("CBK-05 9 after (b): API wallet balance 100", False, "HTTP 500")
             assert jr.cbk05_outcome("CBK-05", "u", (200, 90), (200, 100), j) == want
             ev.results_path.unlink()
+    # CBK-06 outcome classification (S4/T3, ANSWER-2): the next valid read after a refusal on the same connection
+    ok200 = ("response", 200, b'{"real_balance":"100"}', {})
+    for second, want in ((ok200, (True, False)), (("closed",), (True, False)),
+                         (("response", 400, b"", {}), (False, True)),
+                         (("response", 400, b'{"code":"X"}', {}), (False, False)), (("response", 500, b"", {}), (False, False)),
+                         (("response", 200, b'{"real_balance":"99"}', {}), (False, False)), (("response", 200, b"not json", {}), (False, False)),
+                         (("timeout",), (False, False)), (("reset",), (False, False)), (("partial", b"HTT"), (False, False))):
+        assert Journey.classify_next(second, 100) == want, (second, want)
+    print("selftest ok: CBK-06 200 or a clean close -> FIXED, exactly the 400 with an empty body -> KNOWN, every other answer, a hang or a reset -> FAIL")
+    # CBK-06 raw-byte parser and complete-flow regressions (S4/T3 A03): framing is validated, KNOWN only for a complete 400 with an empty body
+    class FakeSock:
+        def __init__(self, recvs, send_errors=()):
+            self.recvs, self.send_errors, self.sent = list(recvs), set(send_errors), 0
+
+        def sendall(self, b):
+            self.sent += 1
+            if self.sent in self.send_errors:
+                raise BrokenPipeError()
+
+        def recv(self, n):
+            if not self.recvs:
+                raise TimeoutError()
+            x = self.recvs.pop(0)
+            if isinstance(x, Exception):
+                raise x
+            return x
+
+    def parsed(*chunks):
+        return Journey.read_response(FakeSock(chunks))
+
+    def outcome(*chunks):
+        r = parsed(*chunks)
+        return r[0], Journey.classify_next(r, 100)
+    def http(status, body=b"", extra=""):
+        return f"HTTP/1.1 {status}\r\ncontent-length: {len(body)}\r\n{extra}\r\n".encode() + body
+    bal100, bal99 = b'{"real_balance":"100"}', b'{"real_balance":"99"}'
+    h400 = b"HTTP/1.0 400 Bad Request\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+    assert outcome(h400, b"") == ("response", (False, True))  # complete 400, Content-Length: 0 -> KNOWN
+    assert outcome(h400[:30], h400[30:], b"") == ("response", (False, True))  # split across reads
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\nconnection: close\r\n\r\n", b"") == ("response", (False, True))  # no Content-Length, closed, no body
+    assert outcome(http("200 OK", bal100)) == ("response", (True, False))  # complete 200 -> FIXED
+    assert outcome(http("200 OK", bal99), b"") == ("response", (False, False))  # wrong balance
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\ncontent-length: 5\r\n\r\nab", b"") == ("partial", (False, False))  # premature EOF in the body
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\ncontent-length: 5\r\n\r\n12345") == ("response", (False, False))  # a 5 byte body is not empty
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\ntransfer-encoding: chunked\r\n\r\n1\r\nX\r\n0\r\n\r\n", b"") == ("invalid", (False, False))  # chunked with a body
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\ntransfer-encoding: chunked\r\n\r\n0\r\n\r\n", b"") == ("invalid", (False, False))  # chunked is rejected, not read as empty
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\ntransfer-encoding: chunked\r\ncontent-length: 0\r\n\r\n") == ("invalid", (False, False))  # ambiguous framing
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\n\r\nX", b"") == ("invalid", (False, False))  # a body without Content-Length
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\n\r\n") == ("timeout", (False, False))  # no Content-Length and no close: a hang
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\ncontent-length: 0\r\ncontent-length: 0\r\n\r\n") == ("invalid", (False, False))
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\ncontent-length: 0x\r\n\r\n") == ("invalid", (False, False))
+    assert outcome(b"HTTP/1.1 400 Bad Request\r\ncontent-length: 0\r\n\r\nXY") == ("invalid", (False, False))  # bytes after the declared body
+    assert outcome(b"garbage\r\n\r\n") == ("invalid", (False, False))
+    assert outcome(b"HTTP/1.1 40", b"") == ("partial", (False, False))
+    assert outcome(ConnectionResetError()) == ("reset", (False, False))
+    # the complete CBK-06 flow on mocked sockets: 401 refusal, then the next read
+    r401 = http("401 Unauthorized", b'{"code":"INVALID_SIGNATURE_ENCODING","status":"error"}')
+    def flow(recvs, send_errors=()):
+        first, second, notes = Journey.refusal_flow(FakeSock(recvs, send_errors), b"P", b"B", b"G", pause_ms=0)
+        return first[:2], second[0], Journey.classify_next(second, 100), notes
+    f401 = ("response", 401)
+    assert flow([r401, h400, b""]) == (f401, "response", (False, True), [])  # the confirmed signature -> KNOWN
+    assert flow([r401, b""]) == (f401, "closed", (True, False), [])  # 401 then a clean close -> FIXED
+    got = flow([r401, b""], send_errors={3})  # BrokenPipe on the GET write, then a clean EOF -> FIXED
+    assert got[:3] == (f401, "closed", (True, False)) and got[3] == ["GET write failed: BrokenPipeError"], got
+    got = flow([r401, ConnectionResetError()], send_errors={3})  # BrokenPipe on the GET write, then a reset -> FAIL
+    assert got[:3] == (f401, "reset", (False, False)), got
+    got = flow([r401, ConnectionResetError()])  # a reset instead of the answer -> FAIL
+    assert got[:3] == (f401, "reset", (False, False)), got
+    got = flow([r401, b""], send_errors={2})  # the body write fails (server closed after the 401): no abort, 401 read fully, clean EOF -> FIXED
+    assert got[:3] == (f401, "closed", (True, False)) and got[3] == ["body write failed: BrokenPipeError"], got
+    got = flow([ConnectionResetError(), b""], send_errors={2})  # the body write fails and the refusal is lost: first is a reset (the 401 check FAILs), never FIXED/KNOWN by itself
+    assert got[0][0] == "reset", got
+    got = flow([r401[:40], b""])  # a truncated refusal is not a 401
+    assert got[0][0] == "partial", got
+    got = flow([r401, http("200 OK", bal100)])
+    assert got[:3] == (f401, "response", (True, False)), got
+    assert flow([r401, h400[:20], b""])[1:3] == ("partial", (False, False))  # a 400 cut short is no signature
+    print("selftest ok: CBK-06 strict framing (partial, chunked, no Content-Length with a body -> FAIL; complete 400 with an empty body -> KNOWN; complete 200 -> FIXED) and close paths (clean EOF with or without a write error -> FIXED, reset -> FAIL, no abort)")
     print("selftest ok: CBK-05 one outcome over the complete flow (defect -> KNOWN, card -> FIXED, earlier non-200 read, wrong answer, ledger or database -> FAIL)")
 
 

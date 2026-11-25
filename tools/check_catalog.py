@@ -52,7 +52,7 @@ REQUIRED_CARDS += [
         ("WAL", 5),
         ("MNY", 8),
         ("GPL", 7),
-        ("CBK", 5),
+        ("CBK", 6),
         ("WDR", 14),
         ("INV", 5),
     )
