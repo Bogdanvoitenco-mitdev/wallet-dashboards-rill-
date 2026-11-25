@@ -1,3 +1,8 @@
 type: model
 connector: duckdb
 sql: select * from read_json_auto('../results/*.jsonl', union_by_name = true)
+# new result files are not a change Rill can see: without a refresh the models and metrics views over them (e2e_checks, coverage, latest_run) keep
+# a cache that is never invalidated, and the dashboards keep showing the old latest run (S4/T4); the refresh re-creates the view every minute
+refresh:
+  every: 1m
+  run_in_dev: true  # `rill start` ignores schedules otherwise (docs/RILL.md)

@@ -26,7 +26,7 @@ failed: a wallet read right after the refused callback (e) answered 400 instead 
 - **Resolution: the harness isolates refused callbacks; the wallet defect is recorded as CBK-06 KNOWN.** CBK-04 sends each refused callback (a) to (f) through its own throwaway connection, so the wallet reads that follow never share a connection with an unread refused body; no assertion of CBK-04 changed.
   30 consecutive `--category cbk` runs afterwards: 0 FAIL, identical counts (CBK 151 PASS + 2 KNOWN). The new approved card **CBK-06** (Bogdan Voitenco, 2026-11-25) tests the defect deterministically (raw socket, one keep-alive connection, two writes): KNOWN only for exactly 401 followed by a 400 with an empty body on the same connection,
   FIXED when the read answers 200 or the connection is closed cleanly, FAIL for anything else.
-- **Counts with CBK-06 (S4/T3):** two consecutive full runs `20261125T113526Z-1b2e9e` and `20261125T113715Z-c781c8` (GPL 500 rounds): 1422 PASS, 24 KNOWN (23 + CBK-06), 0 FAIL, 0 FIXED, 11 NOTE, both. The 1408 / 23 counts of the sections above are the S3 evidence run; the tracked evidence set is still that run (it has no CBK-06 rows).
+- **Counts with CBK-06 (S4/T3):** two consecutive full runs `20261125T113526Z-1b2e9e` and `20261125T113715Z-c781c8` (GPL 500 rounds): 1422 PASS, 24 KNOWN (23 + CBK-06), 0 FAIL, 0 FIXED, 11 NOTE, both. The 1408 / 23 counts of the sections above are the S3 evidence run; the tracked evidence set (one file per journey) is now the S4 run `20261125T124115Z-edb26c` (1422 PASS, 24 KNOWN, 0 FAIL; the dashboard evidence in `docs/rill-evidence/` is from the same run).
 
 Lab protection (D-W35): each clean run stopped the lab with `stack/lab.sh down` (no `--wipe`), built its own project `wallet-e2e-clean-<pid>-<random>` with its own volume, removed that project's containers, volume and image
 and started the lab again. Lab row counts before and after were equal both times: wallets 2103, transaction_events 115003, ledger_journals 114974, ledger_postings 230040, ledger_accounts 5337,
@@ -52,15 +52,15 @@ From the catalogue export (`tools/export_catalog.py`) and the latest results; th
 ## 3. Confirmed wallet defects (for the wallet owner)
 
 All confirmed by Bogdan Voitenco on 2026-11-24 (central session; CBK-06 on 2026-11-25) and recorded as KNOWN with that reference (design rule 7, D-W19). They show FIXED once the wallet is corrected, and FAIL for any observation that is not exactly the confirmed signature (S3/T0, section 8).
-Evidence files are the final clean run's, `journeys/<category>/<journey>/evidence/20261125T082935Z-6b2605.md`.
+Evidence files are the S4 run's (S4/T4, the same run as `docs/rill-evidence/`), `journeys/<category>/<journey>/evidence/20261125T124115Z-edb26c.md`.
 
 | ID | Defect | Signature observed | Evidence | Confirmation |
 | --- | --- | --- | --- | --- |
-| MNY-07 | the wallet accepts a USDT amount with 7 decimals although the currency catalogue gives USDT 6 | credit `1.1234567` answers HTTP 200 and is stored as exactly 1123456700000000000 in API, ledger and database | `journeys/mny/01-money-movement/evidence/20261125T082935Z-6b2605.md` (9 KNOWN rows, `MNY-07 5..13`) | `control/s2/ANSWER-2.md` |
-| GPL-07 | seamless gameplay bets, wins and refunds do not update `total_wagered` / `total_won` | both stay exactly 0 in API and database while balances and ledger are right | `journeys/gpl/01-sessions/evidence/20261125T082935Z-6b2605.md` (9 KNOWN rows) | `control/s2/ANSWER-3.md` |
-| CBK-05 | a signed provider rollback restores the balance and writes the `reverse` row, but no ledger journal for it | bet and rollback HTTP 200, balances 90 then 100, reverse row present, no reverse journal | `journeys/cbk/01-callbacks/evidence/20261125T082935Z-6b2605.md` (1 KNOWN row) | `control/s2/ANSWER-4.md` |
-| CBK-06 | a refused callback leaves its keep-alive connection unusable: the wallet (Bandit 1.14.1) answers the 401 from the headers alone, does not read the request body and does not close the connection, so the next valid request on it answers 400 with an empty body | `POST /api/wallet/bet` with `x-provider-signature: not-base64!` (headers and body in two writes) answers 401 `INVALID_SIGNATURE_ENCODING`; the next valid `GET` wallet read on the same connection answers 400, empty body; wallet log `Bandit.HTTPError Request line HTTP error` after `Sent 401`; probe 300 of 300 | CBK evidence of the S4 runs, row `CBK-06 15` (e.g. `journeys/cbk/01-callbacks/evidence/20261125T113715Z-c781c8.md`, git-ignored: the tracked CBK evidence is still the S3 run) | `control/s4/ANSWER-2.md` |
-| INV-02, INV-03 | wallet behaviour against the design's literal invariants: `bet_limit_change` events carry limit values in the balance columns, and an R2 withdrawal settle moves `real_balance` with no event row | violating rows all have a confirmed cause; any row without one is a FAIL | `journeys/inv/01-invariants/evidence/20261125T082935Z-6b2605.md` | `control/s2/ANSWER-6.md`: the owner decides whether the wallet or the invariant changes |
+| MNY-07 | the wallet accepts a USDT amount with 7 decimals although the currency catalogue gives USDT 6 | credit `1.1234567` answers HTTP 200 and is stored as exactly 1123456700000000000 in API, ledger and database | `journeys/mny/01-money-movement/evidence/20261125T124115Z-edb26c.md` (9 KNOWN rows, `MNY-07 5..13`) | `control/s2/ANSWER-2.md` |
+| GPL-07 | seamless gameplay bets, wins and refunds do not update `total_wagered` / `total_won` | both stay exactly 0 in API and database while balances and ledger are right | `journeys/gpl/01-sessions/evidence/20261125T124115Z-edb26c.md` (9 KNOWN rows) | `control/s2/ANSWER-3.md` |
+| CBK-05 | a signed provider rollback restores the balance and writes the `reverse` row, but no ledger journal for it | bet and rollback HTTP 200, balances 90 then 100, reverse row present, no reverse journal | `journeys/cbk/01-callbacks/evidence/20261125T124115Z-edb26c.md` (`CBK-05 18`, 1 of the file's 2 KNOWN rows; the other is CBK-06) | `control/s2/ANSWER-4.md` |
+| CBK-06 | a refused callback leaves its keep-alive connection unusable: the wallet (Bandit 1.14.1) answers the 401 from the headers alone, does not read the request body and does not close the connection, so the next valid request on it answers 400 with an empty body | `POST /api/wallet/bet` with `x-provider-signature: not-base64!` (headers and body in two writes) answers 401 `INVALID_SIGNATURE_ENCODING`; the next valid `GET` wallet read on the same connection answers 400, empty body; wallet log `Bandit.HTTPError Request line HTTP error` after `Sent 401`; probe 300 of 300 | `journeys/cbk/01-callbacks/evidence/20261125T124115Z-edb26c.md` (row `CBK-06 15`, 1 of the file's 2 KNOWN rows) | `control/s4/ANSWER-2.md` |
+| INV-02, INV-03 | wallet behaviour against the design's literal invariants: `bet_limit_change` events carry limit values in the balance columns, and an R2 withdrawal settle moves `real_balance` with no event row | violating rows all have a confirmed cause; any row without one is a FAIL | `journeys/inv/01-invariants/evidence/20261125T124115Z-edb26c.md` | `control/s2/ANSWER-6.md`: the owner decides whether the wallet or the invariant changes |
 | INV-05 | follows MNY-07: per wallet `D - balance` differs from `S - W - F + X + T` by exactly the 1.1234567 the wallet wrongly accepted | KNOWN only for the MNY-07 wallet and exactly that difference | same INV evidence file (INV-05 5 and 6) | `control/s2/ANSWER-2.md`, `ANSWER-6.md` |
 
 ## 4. BLOCKED cards and docs-vs-code notes
@@ -93,7 +93,7 @@ and, for a real environment, anything beyond localhost (journey rule 10).
 
 Every S3 run used the GPL-02 simulation with 500 rounds (decision D-W32). The deeper S2 result is cited, not repeated: S2 final R01, seed 20261128, **5000 rounds, 8281 responses compared with the model, 0 mismatches**, on commit `e674566`
 (`control/s2/FINAL-combined-sim5000.log`, line "PASS GPL-02 all 5000 rounds ...", exit 0 in `control/s2/FINAL-combined-exits.txt`). The 500-round runs of S3 reached 0 mismatches as well
-(`journeys/gpl/02-simulation/evidence/20261125T082935Z-6b2605.md`).
+(`journeys/gpl/02-simulation/evidence/20261125T124115Z-edb26c.md`).
 
 ## 8. Deviation D-W27 and its closure
 
@@ -139,4 +139,4 @@ The harness tests no longer depend on the caller's environment (`tests/harness/c
 
 ## 13. Evidence policy (D-W33)
 
-Git keeps exactly one evidence file per journey, from the final clean run `20261125T082935Z-6b2605`; the evidence files of every other run are git-ignored (`.gitignore`), the kept ones are added with `git add -f`. `results/` is git-ignored.
+Git keeps exactly one evidence file per journey, from the S4 run `20261125T124115Z-edb26c` (S4/T4; it replaced the S3 final clean run `20261125T082935Z-6b2605`, whose evidence had no CBK-06 rows); the evidence files of every other run are git-ignored (`.gitignore`), the kept ones are added with `git add -f`. `results/` is git-ignored.

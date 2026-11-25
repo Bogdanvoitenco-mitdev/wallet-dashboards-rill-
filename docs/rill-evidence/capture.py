@@ -24,8 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "rill-evidence"
 RILL = [str(ROOT / ".tools" / "rill"), "query", "--local", "--path", "rill", "--format", "csv", "--limit", "10000"]
-EXPECTED_REFUSALS = 5  # the approved card CBK-04 (journeys/CATALOG.md:706): "the run adds 5 security events (b to f)"
-CATALOG_SIGNAL = "Refusals: the run adds 5 security events (b to f)"
+EXPECTED_REFUSALS = 6  # the approved cards: CBK-04 "the run adds 5 security events (b to f)" plus CBK-06 "the run adds one more signature_rejected event" (S4, ANSWER-2)
+CATALOG_SIGNALS = ("Refusals: the run adds 5 security events (b to f)", "Refusals: the run adds one more `signature_rejected` event")
 
 
 def refusal_verdict(expected, observed, asserted_total, asserted_pass):
@@ -39,12 +39,13 @@ def refusal_verdict(expected, observed, asserted_total, asserted_pass):
 
 
 def selftest():
-    assert refusal_verdict(5, 5, 5, 5) == "equal"
-    assert refusal_verdict(5, 4, 5, 4).startswith("UNEQUAL")  # four refusals, one failed assertion (the reviewer's case)
-    assert refusal_verdict(5, 4, 4, 4).startswith("UNEQUAL")  # four refusals, the fifth assertion absent
-    assert refusal_verdict(5, 5, 5, 4).startswith("UNEQUAL")  # five refusals but an assertion failed
-    assert refusal_verdict(5, 6, 5, 5).startswith("UNEQUAL")
-    print("selftest ok: Refusals expected 5 vs observed, with the assertion completeness checked separately")
+    assert refusal_verdict(6, 6, 6, 6) == "equal"
+    assert refusal_verdict(6, 5, 6, 5).startswith("UNEQUAL")  # five refusals, one failed assertion (the reviewer's case)
+    assert refusal_verdict(6, 5, 5, 5).startswith("UNEQUAL")  # five refusals, the sixth assertion absent
+    assert refusal_verdict(6, 6, 6, 5).startswith("UNEQUAL")  # six refusals but an assertion failed
+    assert refusal_verdict(6, 7, 6, 6).startswith("UNEQUAL")
+    assert refusal_verdict(6, 5, 6, 6).startswith("UNEQUAL")  # the old expectation (5 events) no longer matches six assertions
+    print("selftest ok: Refusals expected 6 vs observed, with the assertion completeness checked separately")
 
 
 if sys.argv[1:] == ["--selftest"]:
@@ -141,14 +142,14 @@ write("5-gameplay-run-vs-journeys", gcmp, "run window vs the journeys")
 write("6-refusals-whole-history", ms("select kind, event_type, reason, events from refusals_metrics"), "whole history")
 write("6-refusals-run-window", ms("select kind, event_type, reason, run_events from refusals_metrics where in_latest_run = true"), "run window")
 catalog = (ROOT / "journeys" / "CATALOG.md").read_text()
-assert CATALOG_SIGNAL in catalog, "the approved CBK-04 dashboard signal is no longer 'the run adds 5 security events': update EXPECTED_REFUSALS from the card"
-asserted = sq(f"select status from results where run_id = '{RUN}' and scenario_id = 'CBK-04' and check_name like '%security_events: [(%'")
+assert all(sig in catalog for sig in CATALOG_SIGNALS), "an approved CBK-04 / CBK-06 dashboard signal changed: update EXPECTED_REFUSALS from the cards"
+asserted = sq(f"select status from results where run_id = '{RUN}' and scenario_id in ('CBK-04', 'CBK-06') and check_name like '%security_events: [(%'")
 asserted_pass = sum(r["status"] == "PASS" for r in asserted)
 obs = ms("select run_refusals, run_key_events from refusals_metrics")[0]
 verdict = refusal_verdict(EXPECTED_REFUSALS, int(obs["run_refusals"]), len(asserted), asserted_pass)
 write("6-refusals-expected-vs-observed", [
-    {"what": "security refusals added by the run (CATALOG.md:706, CBK-04 b to f)", "expected": EXPECTED_REFUSALS, "observed": obs["run_refusals"], "result": verdict},
-    {"what": "CBK-04 b to f refusal assertions in the run's result rows", "expected": f"{EXPECTED_REFUSALS} PASS", "observed": f"{asserted_pass} PASS of {len(asserted)}",
+    {"what": "security refusals added by the run (CBK-04 b to f = 5, CBK-06 = 1)", "expected": EXPECTED_REFUSALS, "observed": obs["run_refusals"], "result": verdict},
+    {"what": "CBK-04 b to f and CBK-06 refusal assertions in the run's result rows", "expected": f"{EXPECTED_REFUSALS} PASS", "observed": f"{asserted_pass} PASS of {len(asserted)}",
      "result": "equal" if len(asserted) == asserted_pass == EXPECTED_REFUSALS else "UNEQUAL"},
     {"what": "key events of the provider setup (key_registered, key_deactivated), shown separately", "expected": "", "observed": obs["run_key_events"], "result": "informational"},
     {"what": "security events added by the AUT journey", "expected": 0, "observed": "see note", "result": "AUT adds HTTP refusals only; it asserts no security event"},

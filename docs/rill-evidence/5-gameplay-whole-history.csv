@@ -1,13 +1,13 @@
 run_id,snapshot_at,scope,kind,status,events,amount_total
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,refusal,invalid_signature_encoding,56,null
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,session,active,24,null
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,refusal,missing_tenant_id,57,null
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,session,closed,395,null
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,round,opened,68002,null
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,refusal,duplicate_signature_header,56,null
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,refund,completed,13556,7686.720181
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,win,completed,27467,32574.441024
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,refusal,missing_signature,56,null
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,refusal,invalid_signature,60,null
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,rollback,completed,113,962
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,bet,completed,71146,59396.582547
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,refusal,invalid_signature,214,null
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,session,active,96,null
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,refusal,missing_tenant_id,211,null
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,refusal,invalid_signature_encoding,2012,null
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,rollback,completed,421,3580
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,refund,completed,14720,8455.125098
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,win,completed,30030,40075.88934
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,refusal,missing_signature,410,null
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,session,closed,411,null
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,round,opened,73753,null
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,refusal,duplicate_signature_header,210,null
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole history,bet,completed,78327,74187.339031

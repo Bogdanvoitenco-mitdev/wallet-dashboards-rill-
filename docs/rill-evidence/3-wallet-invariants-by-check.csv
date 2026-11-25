@@ -1,41 +1,41 @@
 run_id,snapshot_at,scope,check_id,title,expectation,tenant_id,currency,violations
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,USDT,92
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
-20261125T072741Z-05796a,2026-11-25 07:36:19,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,USDT,214
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,USDT,262
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,USDT,128
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,MBTC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-03,event does not start where the previous ended: NO confirmed cause,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal without postings,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDC,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-04,journal with unequal debit and credit totals,zero,115ae229-4868-4726-8fbc-94c0b551750f,ETH,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,wallet balances negative or locked above real,zero,115ae229-4868-4726-8fbc-94c0b551750f,USDT,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-01,events with a negative balance,zero,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0
+20261125T124115Z-edb26c,2026-11-25 12:48:52,whole database snapshot,INV-02,wallet balance differs from its newest event: confirmed cause,known gap,115ae229-4868-4726-8fbc-94c0b551750f,SOL,0

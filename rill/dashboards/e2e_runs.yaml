@@ -3,3 +3,6 @@ display_name: "E2E runs"
 metrics_view: e2e_runs_metrics
 dimensions: '*'
 measures: '*'
+# the "in the latest run" measures must be right in the default view: all time, not the built-in "Last 6 Hours" (S4/T4)
+defaults:
+  time_range: inf

@@ -38,7 +38,14 @@ SCALE = "0.000000000000000001"  # exact numeric scale, never a division
 PREFIX = re.compile(r"e2e_[a-z]+_[0-9a-f]{8}")
 
 
-def rill(sql):
+RILL_TRIES, RILL_RETRY_S = (
+    8,
+    5,
+)  # a query that fails while Rill re-reads a model (a few seconds, every 5 minutes) is retried: 8 tries, 5 s apart
+
+
+def rill(sql, run=subprocess.run, sleep=time.sleep):
+    """Rows of a `rill query` (csv). A failing query is retried a bounded number of times, then raised: only a persistent error fails the proof."""
     cmd = [
         str(ROOT / ".tools/rill"),
         "query",
@@ -52,10 +59,15 @@ def rill(sql):
         "--sql",
         sql,
     ]
-    out = subprocess.run(
-        cmd, cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout
-    return list(csv.DictReader(io.StringIO(out)))
+    for attempt in range(RILL_TRIES):
+        r = run(cmd, cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0:
+            return list(csv.DictReader(io.StringIO(r.stdout)))
+        if attempt < RILL_TRIES - 1:
+            sleep(RILL_RETRY_S)
+    raise RuntimeError(
+        f"rill query failed {RILL_TRIES} times (exit {r.returncode}): {r.stderr.strip()[-300:]}"
+    )
 
 
 def target_of(url):
@@ -335,8 +347,41 @@ def self_test():
             del os.environ["E2E_DATABASE_URL"]
         else:
             os.environ["E2E_DATABASE_URL"] = env
+    # a query that hits a re-read window is retried (bounded); a persistent failure is raised
+    from types import SimpleNamespace
+
+    calls, naps = [], []
+
+    def flaky(fails):
+        def run(cmd, **kw):
+            calls.append(1)
+            if len(calls) <= fails:
+                return SimpleNamespace(
+                    returncode=1,
+                    stdout="",
+                    stderr="Catalog Error: table does not exist",
+                )
+            return SimpleNamespace(returncode=0, stdout="n\n7\n", stderr="")
+
+        return run
+
+    assert (
+        rill("select 7", run=flaky(2), sleep=naps.append) == [{"n": "7"}]
+        and len(calls) == 3
+        and naps == [RILL_RETRY_S] * 2
+    )
+    calls.clear(), naps.clear()
+    try:
+        rill("select 7", run=flaky(10**6), sleep=naps.append)
+        raise AssertionError("a persistent failure must be raised")
+    except RuntimeError as e:
+        assert (
+            "failed 8 times" in str(e)
+            and len(calls) == RILL_TRIES
+            and len(naps) == RILL_TRIES - 1
+        )
     print(
-        "self-test OK: a lagging, missing, extra or one-atomic-unit-off snapshot fails; coverage and run prefixes parse; an unnamed database is refused before any connection"
+        "self-test OK: a lagging, missing, extra or one-atomic-unit-off snapshot fails; coverage and run prefixes parse; an unnamed database is refused before any connection; a Rill query is retried a bounded number of times"
     )
 
 

@@ -69,6 +69,11 @@ Reset the snapshot: `stack/rill.sh down && docker volume rm wallet-e2e-rill-stat
 - "In the latest run" (`in_latest_run`) is the window from the run's first journey start to its last recorded check (`latest_run.run_started_at` to
   `latest_run.run_ended_at`): writes after the run (for example `stack/smoke.py`) do not count in it; the plain measures are whole-lab history.
   `uv run python tools/check_dashboards.py` proves the equality with the database (it waits for the refresh).
+- New result files and the browser (S4/T4): Rill invalidates a dashboard's cached answers only when the model under its metrics view is refreshed, and a view over `results/*.jsonl` is
+  never refreshed by a new file. Without the schedule on `rill/models/results.yaml` (`refresh: every: 1m`, `run_in_dev: true`) the E2E runs dashboard kept answering the old latest run until the
+  container was restarted. With it, a new run shows in the E2E runs and Coverage dashboards within about a minute. The explore dashboards E2E runs, Money flow, Gameplay and Refusals open on
+  "All time" (`defaults: time_range: inf`) instead of Rill's built-in "Last 6 Hours", so the "in the latest run" measures are not cut by a time filter. Limits that remain: Money flow, Gameplay and Refusals "in the latest run"
+  follow the lab models (up to 5 minutes after a run, 0 until then), and a dashboard query can fail for a few seconds while a lab model is re-read (reload).
 
 ## Project layout (tasks 2 to 4 add under `rill/`)
 

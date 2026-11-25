@@ -1,10 +1,10 @@
 run_id,snapshot_at,scope,category,what,journeys_model,lab_run_window,result
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,gpl,bets,276.341618,276.341618,equal
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,gpl,wins,201.312885,201.312885,equal
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,gpl,refunds and rollbacks,71.386812,71.386812,equal
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,cbk,bets,47,47,equal
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,cbk,wins,30,30,equal
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,cbk,refunds and rollbacks,17,17,equal
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,gpl-02 simulation,bet events (500 rounds),468,468,equal
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,gpl-02 simulation,win events (500 rounds),163,163,equal
-20261125T072741Z-05796a,2026-11-25 07:36:19,run window vs the journeys,gpl-02 simulation,refund events (500 rounds),112,112,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,gpl,bets,278.521874,278.521874,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,gpl,wins,236.475296,236.475296,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,gpl,refunds and rollbacks,65.732583,65.732583,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,cbk,bets,47,47,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,cbk,wins,30,30,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,cbk,refunds and rollbacks,17,17,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,gpl-02 simulation,bet events (500 rounds),476,476,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,gpl-02 simulation,win events (500 rounds),183,183,equal
+20261125T124115Z-edb26c,2026-11-25 12:48:52,run window vs the journeys,gpl-02 simulation,refund events (500 rounds),104,104,equal
