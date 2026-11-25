@@ -12,5 +12,6 @@ sql: |
   from transaction_events
 refresh:
   every: 5m  # the lab keeps changing; a snapshot older than 5 minutes is re-read
+  run_in_dev: true  # without it `rill start` never runs the schedule: the snapshot stayed at the first read (S4/T1)
 output:
   connector: duckdb

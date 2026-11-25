@@ -6,7 +6,7 @@ Exports (CSV) of the six dashboards after the full run `20261125T072741Z-05796a`
 Reproduce: start Rill (`.tools/rill start rill --no-open --no-ui --reset`), then `uv run python docs/rill-evidence/capture.py <run_id>`, then stop that
 Rill process by its PID. Every CSV has the columns `run_id`, `snapshot_at` (UTC export time) and `scope`:
 
-- `latest run`: rows of that run only; `run window`: lab events created since the run started (`in_latest_run` in the models);
+- `latest run`: rows of that run only; `run window`: lab events created from the run start to its last recorded check (`in_latest_run` in the models);
 - `whole history`: everything in the lab or in `results/` (earlier runs and tests included), never a per-run value;
 - `whole database snapshot`: the Wallet invariants read, taken after the run.
 

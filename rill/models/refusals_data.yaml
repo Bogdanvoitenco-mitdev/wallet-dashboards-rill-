@@ -2,6 +2,6 @@ type: model
 # Security events with the run context. kind: 'refusal' = a refused callback (signature_rejected, provider_rejected); 'key event' = a provider credential change.
 connector: duckdb
 sql: |
-  select f.*, r.latest_run_id, f.inserted_at >= r.run_started_at as in_latest_run,
+  select f.*, r.latest_run_id, f.inserted_at between r.run_started_at and r.run_ended_at as in_latest_run,
          case when f.event_type in ('signature_rejected', 'provider_rejected') then 'refusal' else 'key event' end as kind
   from lab_refusals f cross join latest_run r

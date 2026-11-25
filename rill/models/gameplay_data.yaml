@@ -1,6 +1,6 @@
 type: model
 connector: duckdb
 sql: |
-  select g.*, r.latest_run_id, g.inserted_at >= r.run_started_at as in_latest_run,
+  select g.*, r.latest_run_id, g.inserted_at between r.run_started_at and r.run_ended_at as in_latest_run,
          case when regexp_matches(g.player_id, '^e2e_[a-z]+_') then regexp_extract(g.player_id, '^e2e_([a-z]+)_', 1) else 'other' end as e2e_category
   from lab_gameplay g cross join latest_run r

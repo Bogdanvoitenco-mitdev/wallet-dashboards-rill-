@@ -1,7 +1,7 @@
 version: 1
 type: metrics_view
 display_name: Gameplay
-description: "Sessions, rounds, bets, wins, refunds, rollbacks and refused provider callbacks. in_latest_run = created since the latest run started (latest_run_id); the plain measures are whole-lab history. Compare the run measures with the GPL and CBK journeys."
+description: "Sessions, rounds, bets, wins, refunds, rollbacks and refused provider callbacks. in_latest_run = created while the latest run ran, from its start to its last recorded check (latest_run_id); later writes are not counted; the plain measures are whole-lab history. Compare the run measures with the GPL and CBK journeys."
 model: gameplay_data
 timeseries: inserted_at
 dimensions:

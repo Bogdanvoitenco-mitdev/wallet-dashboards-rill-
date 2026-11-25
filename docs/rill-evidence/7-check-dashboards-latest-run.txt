@@ -1,0 +1,12 @@
+run 20261125T095831Z-4887a6 (latest 20261125T095831Z-4887a6); 9 journey prefixes from its result files
+EQUAL   Money flow, events and amounts per category/type/reference/currency: 18 groups, 875 database rows (rill 875)
+EQUAL   Gameplay, sessions/rounds/bets/wins/refunds/rollbacks per category/kind/status/currency: 11 groups, 1312 database rows (rill 1312)
+EQUAL   lab_transactions covers the run's last row in transaction_events: run last 2026-11-25 09:59:55.791540, snapshot newest 2026-11-25T09:59:55.79154Z
+EQUAL   lab_sessions covers the run's last row in wallet_source_cash_sessions: run last 2026-11-25 09:58:49.364470, snapshot newest 2026-11-25T10:00:14.077688Z
+EQUAL   lab_gameplay covers the run's last row in wallet_source_cash_rounds: run last 2026-11-25 09:59:30.774034, snapshot newest 2026-11-25T09:59:30.774034Z
+EQUAL   window (2026-11-25T09:58:32.278522Z to 2026-11-25T10:00:13.160654Z): 2192 rows, 0 outside the run's wallets
+EQUAL   whole history, transaction events: 1 groups, 117694 database rows (rill 117694)
+EQUAL   whole history, lab_sessions: 1 groups, 444 database rows (rill 444)
+EQUAL   whole history, gameplay_data sessions: 1 groups, 444 database rows (rill 444)
+EQUAL   whole history, gameplay_data rounds: 1 groups, 69436 database rows (rill 69436)
+RESULT OK

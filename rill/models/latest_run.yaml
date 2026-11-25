@@ -1,4 +1,8 @@
 type: model
-# The latest run id and its start (UTC, like the database): the window that separates what the latest run did from the lab's whole history.
+# The latest run id and its window (UTC, like the database): from its first journey start to its last recorded check. A journey's check durations
+# sum to the time from its start to its last check (duration_ms is the gap since the previous check), so start + sum is when that journey finished.
+# The window separates what the latest run did from the lab's whole history and from writes made after it (e.g. stack/smoke.py).
 connector: duckdb
-sql: select run_id as latest_run_id, min(started_at)::timestamp as run_started_at from e2e_checks where is_latest_run group by 1
+sql: |
+  with j as (select run_id, category, journey, min(started_at) as s, sum(duration_ms) as d from e2e_checks where is_latest_run group by all)
+  select run_id as latest_run_id, min(s)::timestamp as run_started_at, max(s + to_milliseconds(d::bigint))::timestamp as run_ended_at from j group by 1

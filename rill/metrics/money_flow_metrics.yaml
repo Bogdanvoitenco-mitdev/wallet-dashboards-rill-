@@ -1,7 +1,7 @@
 version: 1
 type: metrics_view
 display_name: Money flow
-description: "Transaction events by type, currency and day. in_latest_run = created since the latest run started (latest_run_id); events / amount_total without it are whole-lab history. model_field maps an event to the journeys' model total (D deposits, S stakes, W wins, F refunds and rollbacks, X reversals). Amounts are exact numeric(38,18) whole units."
+description: "Transaction events by type, currency and day. in_latest_run = created while the latest run ran, from its start to its last recorded check (latest_run_id); later writes are not counted; events / amount_total without it are whole-lab history. model_field maps an event to the journeys' model total (D deposits, S stakes, W wins, F refunds and rollbacks, X reversals). Amounts are exact numeric(38,18) whole units."
 model: money_flow_data
 timeseries: inserted_at
 dimensions:

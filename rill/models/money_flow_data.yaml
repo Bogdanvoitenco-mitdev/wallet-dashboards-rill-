@@ -1,9 +1,9 @@
 type: model
-# Transaction events with the run context: in_latest_run = created since the latest run started; model_field = the journeys' model total
+# Transaction events with the run context: in_latest_run = created while the latest run ran (its start to its last check); model_field = the journeys' model total
 # (D deposits, S stakes and debits, W wins, F refunds and rollbacks of bets, X reversals of credits) the event counts toward.
 connector: duckdb
 sql: |
-  select t.*, r.latest_run_id, t.inserted_at >= r.run_started_at as in_latest_run,
+  select t.*, r.latest_run_id, t.inserted_at between r.run_started_at and r.run_ended_at as in_latest_run,
          case when t.type = 'credit' and t.reference = 'deposit' then 'D'
               when t.type = 'credit' and t.reference = 'win' then 'W'
               when t.type = 'credit' and t.reference = 'refund' then 'F'
