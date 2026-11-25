@@ -46,6 +46,7 @@ Expected counts for the wallet at commit `bc8b4a05770b1367e023ccaec0c8dba8d3ce5b
 | total | 1408 | 23 | 0 (NOTE 11) |
 
 KNOWN rows are confirmed wallet defects (MNY-07, GPL-07, CBK-05) and the consequences INV-02, INV-03, INV-05; see [docs/REPORT.md](docs/REPORT.md). The same counts come out of a full run on the lab.
+NOTE lines are informational: they are not counted as PASS, KNOWN, FIXED or FAIL. `stack/clean_run.sh` needs no `E2E_DATABASE_URL`: it builds the database URL of its own stack at run time.
 
 ## Check your own wallet
 

@@ -17,10 +17,14 @@ Two consecutive clean runs (`stack/clean_run.sh`, fresh database each time, GPL 
 size of the INV-02/INV-03 violation lists (fresh: 3 and 4 violating rows; lab with history: 92 and 214 at the same run), because those lists grow with every run (`bet_limit_change` events and R2 settles), which is why
 the checks never pin a count.
 
-**One intermittent FAIL, reported as observed.** In a verification run of the script after its API and database ports were pinned (clean run `20261125T083643Z-f93733`, not part of the evidence set) one check failed:
-`CBK-04 34 after (e): API wallet balance 100 -- HTTP 400` (a wallet read right after the refused callback (e) answered 400 instead of 200; the ledger and database checks of the same step passed). The next clean run (`20261125T084013Z-32a9ee`)
-and four consecutive `--category cbk` runs on the lab were clean (137 PASS + 1 KNOWN, 0 FAIL), as were all earlier runs. The cause is not established: the journey records the status but not the body, and that stack was already removed.
-Nothing was changed to hide it. The evidence set of this report is run `20261125T082935Z-6b2605` (0 FAIL); the flake needs a look by the wallet owner or in a follow-up (record the response body of that read).
+**OPEN OBSERVATION: an intermittent FAIL in CBK-04.** In a verification run of the script after its API and database ports were pinned (clean run `20261125T083643Z-f93733`, not part of the evidence set) one check failed:
+`CBK-04 34 after (e): API wallet balance 100 -- HTTP 400 real=None` (a wallet read right after the refused callback (e) answered 400 instead of 200; the ledger and database checks of the same step passed). The next clean run (`20261125T084013Z-32a9ee`)
+and four consecutive `--category cbk` runs on the lab were clean (137 PASS + 1 KNOWN, 0 FAIL), as were all earlier runs.
+
+- **Cause unknown:** it may be the wallet or the harness (connection reuse); the journey records the status but not the response body, and that stack was already removed. It is **not** a confirmed wallet defect and **not** KNOWN (KNOWN needs the owner's confirmation).
+- **The FAIL row stays FAIL** in its own run's results and evidence. Nothing was changed to hide it, and there is no code change in S3. The evidence set of this report is run `20261125T082935Z-6b2605` (0 FAIL), accepted by the owner decision of 2026-11-25 (`control/s3/ANSWER-3.md`).
+- **A second person may see this CBK-04 FAIL in about 1 of 7 runs** until follow-up B is done. Follow-up B is the first item of the QA wave and comes BEFORE the human "second person / second machine" check: add diagnostics to CBK-04 (response body, connection reuse state), repeat CBK many times,
+  and classify the result (a wallet defect becomes a QUESTION for KNOWN; a harness problem is fixed).
 
 Lab protection (D-W35): each clean run stopped the lab with `stack/lab.sh down` (no `--wipe`), built its own project `wallet-e2e-clean-<pid>-<random>` with its own volume, removed that project's containers, volume and image
 and started the lab again. Lab row counts before and after were equal both times: wallets 2103, transaction_events 115003, ledger_journals 114974, ledger_postings 230040, ledger_accounts 5337,
@@ -119,7 +123,8 @@ nothing of it is in `results/` or in the evidence of the clean run) printed the 
 
 ## 11. WP7: reproduction by someone else
 
-- **Fresh agent session from a fresh clone** (D-W37): a fresh agent given only `README.md`, in a new `git clone` of this repository on this machine, is to reach the same counts. **Agent check: recorded in the S3 final report (control), pending** - it needs the committed state, and nothing is claimed here until that evidence exists.
+- **Fresh agent session from a fresh clone: DONE** (D-W37). A fresh agent session, given only `README.md`, ran `stack/clean_run.sh` in a clone of this repository and it exited 0. Run `20261125T084646Z-bf6166`; counts AUT 74, CBK 137 PASS + 1 KNOWN, GPL 285 + 9, HLT 11, MNY 256 + 9, WAL 98, WDR 536, INV 11 + 4; total PASS 1408, FAIL 0, KNOWN 23 (NOTE 11) - equal to this report. The script printed "lab data counts equal before and after"; the lab was stopped and restarted by the script and was healthy again.
+  Honest limit: the check ran on the candidate before its commit existed, so the clone was the previous commit plus the 24 candidate files, not a clone of the final commit. Its report is `control/s3/WP7-agent-report.md`; it also asked for the two README sentences about NOTE lines and `E2E_DATABASE_URL` that were added afterwards.
 - **Second person / second machine: PENDING HUMAN.** The design asks that a second person follows the guide from a fresh clone and that a second machine reaches the same counts. Neither has been done; it needs a human on another machine with their own wallet checkout (README, "Check your own wallet").
 
 ## 12. Check your own wallet (D-W34)
