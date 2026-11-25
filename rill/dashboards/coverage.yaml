@@ -1,0 +1,5 @@
+type: explore
+display_name: "Coverage"
+metrics_view: coverage_metrics
+dimensions: '*'
+measures: '*'

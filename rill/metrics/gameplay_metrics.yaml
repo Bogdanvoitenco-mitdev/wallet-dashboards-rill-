@@ -1,0 +1,19 @@
+version: 1
+type: metrics_view
+display_name: Gameplay
+description: "Sessions, rounds, bets, wins, refunds, rollbacks and refused provider callbacks. in_latest_run = created since the latest run started (latest_run_id); the plain measures are whole-lab history. Compare the run measures with the GPL and CBK journeys."
+model: gameplay_data
+timeseries: inserted_at
+dimensions:
+  - {name: latest_run_id, display_name: Latest run id, column: latest_run_id}
+  - {name: in_latest_run, display_name: In the latest run, column: in_latest_run}
+  - {name: e2e_category, display_name: Journey category, column: e2e_category}
+  - {name: kind, display_name: Kind, column: kind}
+  - {name: status, display_name: Status / reason, column: status}
+  - {name: currency, display_name: Currency, column: currency}
+  - {name: provider_id, display_name: Provider, column: provider_id}
+measures:
+  - {name: events, display_name: Events (whole history), expression: "count(*)"}
+  - {name: amount_total, display_name: "Amount (whole history, whole units)", expression: "sum(amount)"}
+  - {name: run_events, display_name: Events in the latest run, expression: "count(*) filter (where in_latest_run)"}
+  - {name: run_amount, display_name: Amount in the latest run, expression: "sum(amount) filter (where in_latest_run)"}

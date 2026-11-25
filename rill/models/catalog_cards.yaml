@@ -1,0 +1,4 @@
+type: model
+# Export of journeys/CATALOG.md made by tools/export_catalog.py
+connector: duckdb
+sql: select * from read_csv('data/catalog_cards.csv', header = true, all_varchar = true)

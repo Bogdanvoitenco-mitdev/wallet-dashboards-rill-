@@ -1,0 +1,17 @@
+run_id,snapshot_at,scope,e2e_category,kind,status,run_events,run_amount
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,cbk,bet,completed,5,47
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,gpl,bet,completed,473,276.341618
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,gpl,session,closed,1,null
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,cbk,rollback,completed,2,17
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,other,refusal,invalid_signature,1,null
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,gpl,refund,completed,114,71.386812
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,other,refusal,duplicate_signature_header,1,null
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,mny,bet,completed,52,280
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,wal,bet,completed,3,69.99
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,other,refusal,invalid_signature_encoding,1,null
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,other,refusal,missing_tenant_id,1,null
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,gpl,round,opened,473,null
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,gpl,session,active,6,null
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,cbk,win,completed,2,30
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,gpl,win,completed,165,201.312885
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,other,refusal,missing_signature,1,null

@@ -1,0 +1,5 @@
+type: explore
+display_name: "E2E runs"
+metrics_view: e2e_runs_metrics
+dimensions: '*'
+measures: '*'

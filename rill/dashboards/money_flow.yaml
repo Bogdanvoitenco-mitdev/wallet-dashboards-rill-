@@ -1,0 +1,5 @@
+type: explore
+display_name: "Money flow"
+metrics_view: money_flow_metrics
+dimensions: '*'
+measures: '*'

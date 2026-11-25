@@ -1,0 +1,5 @@
+type: explore
+display_name: "Gameplay"
+metrics_view: gameplay_metrics
+dimensions: '*'
+measures: '*'

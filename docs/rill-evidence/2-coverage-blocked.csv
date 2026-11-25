@@ -1,0 +1,9 @@
+run_id,snapshot_at,scope,card_id,blocker,blocked
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WDR-10,"the same, and no plain lock has an HTTP creator",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WDR-05,no HTTP or RabbitMQ path creates a legacy withdrawals row; legacy requests disabled,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WDR-06,"the same (the 422 needs a row because the row lookup comes first, `resolution.ex:44-58`)",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WDR-09,the same,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,MNY-06,"no HTTP path creates a lock that `/release` can release; the only HTTP lock is the R2 hold and the legacy release does not own it (`locking.ex:324-330, 351-356`; `reserve_settlement/domain.ex:489-504`)",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WDR-07,the same,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WDR-12,the guarantee release is off (`WALLET_WITHDRAWAL_DISPATCH_FENCE_RELEASE_ENABLED` defaults to false) and needs a reserve older than 2 hours (`dispatch_fence_release.ex:52-53`),1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WDR-08,the same,1

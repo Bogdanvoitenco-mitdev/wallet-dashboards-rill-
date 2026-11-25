@@ -1,0 +1,9 @@
+type: model
+# Every check row except the negative-proof category ZZZ, with the id of the latest run (the run_id sorts by time).
+connector: duckdb
+sql: |
+  select *,
+         (select max(run_id) from results where category <> 'ZZZ') as latest_run_id,
+         run_id = (select max(run_id) from results where category <> 'ZZZ') as is_latest_run
+  from results
+  where category <> 'ZZZ'

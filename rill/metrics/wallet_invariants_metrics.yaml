@@ -1,0 +1,17 @@
+version: 1
+type: metrics_view
+display_name: Wallet invariants
+description: "Snapshot of the lab database (not a per-run value; latest_run_id names the run it is read after). Healthy: unexpected_violations = 0. INV-02/INV-03 rows with a confirmed cause (bet_limit_change, r2_settle; control/s2/ANSWER-6.md) are known_gap_violations; any INV-02/INV-03 row without one counts in unexpected_violations. Counts computed in PostgreSQL on exact numeric."
+model: invariants_data
+dimensions:
+  - {name: snapshot_at, display_name: Snapshot taken (UTC), column: snapshot_at}
+  - {name: latest_run_id, display_name: Latest run id, column: latest_run_id}
+  - {name: check_id, display_name: Invariant, column: check_id}
+  - {name: title, display_name: Check, column: title}
+  - {name: expectation, display_name: Expectation, column: expectation}
+  - {name: tenant_id, display_name: Tenant, column: tenant_id}
+  - {name: currency, display_name: Currency, column: currency}
+measures:
+  - {name: violations, display_name: Violations, expression: "sum(violations)"}
+  - {name: unexpected_violations, display_name: Violations that must be 0, expression: "sum(violations) filter (where expectation = 'zero')"}
+  - {name: known_gap_violations, display_name: Violations of confirmed KNOWN gaps, expression: "sum(violations) filter (where expectation = 'known gap')"}

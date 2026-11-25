@@ -1,0 +1,5 @@
+run_id,snapshot_at,scope,what,expected,observed,result
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,"security refusals added by the run (CATALOG.md:706, CBK-04 b to f)",5,5,equal
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,CBK-04 b to f refusal assertions in the run's result rows,5 PASS,5 PASS of 5,equal
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,"key events of the provider setup (key_registered, key_deactivated), shown separately",,2,informational
+20261125T072741Z-05796a,2026-11-25 07:36:19,run window,security events added by the AUT journey,0,see note,AUT adds HTTP refusals only; it asserts no security event

@@ -1,0 +1,6 @@
+run_id,snapshot_at,scope,type,currency,events,amount_total
+20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,bet_limit_change,USDT,108,540
+20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,reverse,USDT,288,14946
+20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,debit,USDT,71146,59396.582547
+20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,credit,USDC,52,260
+20261125T072741Z-05796a,2026-11-25 07:36:19,whole history,credit,USDT,43409,336384.3763364

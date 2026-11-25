@@ -1,0 +1,23 @@
+type: model
+# Sessions, rounds, bets, wins, refunds, rollbacks and refused provider callbacks as one row per event (kind, status). Counts, plus the exact
+# amount of bets, wins, refunds and rollbacks from the transaction events: every branch and the whole column are numeric(38,18) (an untyped
+# null in a union makes PostgreSQL's column unconstrained numeric, which DuckDB reads as a float); the scale is a multiplication by the exact 1e-18.
+connector: postgres
+sql: |
+  select kind, status, currency, provider_id, player_id, inserted_at, amount::numeric(38,18) as amount
+  from (
+    select 'session' as kind, status, gameplay_currency as currency, provider_id, player_id, inserted_at, null::numeric(38,18) as amount
+    from wallet_source_cash_sessions
+    union all
+    select 'round', 'opened', gameplay_currency, provider_id, player_id, inserted_at, null::numeric(38,18) from wallet_source_cash_rounds
+    union all
+    select reference, status, currency, null, player_id, inserted_at, (amount * 0.000000000000000001)::numeric(38,18)
+    from transaction_events where reference in ('bet', 'win', 'refund', 'rollback')
+    union all
+    select 'refusal', coalesce(details->>'reason', event_type), null, provider_id, null, inserted_at, null::numeric(38,18)
+    from security_events where event_type in ('signature_rejected', 'provider_rejected')
+  ) u
+refresh:
+  every: 5m  # the lab keeps changing; a snapshot older than 5 minutes is re-read
+output:
+  connector: duckdb

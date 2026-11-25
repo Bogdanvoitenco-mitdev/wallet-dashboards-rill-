@@ -1,0 +1,17 @@
+run_id,snapshot_at,scope,category,priority,covered,blocked,not_covered,contract_pending,scenarios
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,SWP,P2,0,0,0,1,0
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,GPL,P1,7,0,0,0,7
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,CBK,P1,5,0,0,0,5
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,CUR,P2,0,0,0,1,0
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,PRV,P2,0,0,0,1,0
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,FXR,P2,0,0,0,1,0
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,REC,P3,0,0,0,1,0
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,OBS,P3,0,0,0,1,0
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WAL,P1,5,0,0,0,5
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,WDR,P1,7,7,0,0,14
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,HLT,P3,2,0,0,0,2
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,MNY,P1,7,1,0,0,8
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,IGF,P2,0,0,0,1,0
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,DEP,P2,0,0,0,1,0
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,AUT,P1,10,0,0,0,10
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run per scenario,INV,P1,5,0,0,0,5

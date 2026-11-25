@@ -1,0 +1,4 @@
+type: model
+# The latest run id and its start (UTC, like the database): the window that separates what the latest run did from the lab's whole history.
+connector: duckdb
+sql: select run_id as latest_run_id, min(started_at)::timestamp as run_started_at from e2e_checks where is_latest_run group by 1

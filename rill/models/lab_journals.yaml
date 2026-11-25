@@ -10,5 +10,7 @@ sql: |
          count(p.id) as posting_count
   from ledger_journals j left join ledger_postings p on p.journal_id = j.id
   group by j.id, j.tenant_id, j.brand_id, j.player_id, j.wallet_id, j.currency, j.journal_type, j.source_event_id, j.reference, j.origin, j.inserted_at
+refresh:
+  every: 5m  # the lab keeps changing; a snapshot older than 5 minutes is re-read
 output:
   connector: duckdb

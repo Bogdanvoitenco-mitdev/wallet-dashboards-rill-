@@ -1,0 +1,20 @@
+version: 1
+type: metrics_view
+display_name: Money flow
+description: "Transaction events by type, currency and day. in_latest_run = created since the latest run started (latest_run_id); events / amount_total without it are whole-lab history. model_field maps an event to the journeys' model total (D deposits, S stakes, W wins, F refunds and rollbacks, X reversals). Amounts are exact numeric(38,18) whole units."
+model: money_flow_data
+timeseries: inserted_at
+dimensions:
+  - {name: latest_run_id, display_name: Latest run id, column: latest_run_id}
+  - {name: in_latest_run, display_name: In the latest run, column: in_latest_run}
+  - {name: type, display_name: Type, column: type}
+  - {name: currency, display_name: Currency, column: currency}
+  - {name: e2e_category, display_name: Journey category, column: e2e_category}
+  - {name: model_field, display_name: Model field, column: model_field}
+  - {name: reference, display_name: Reference, column: reference}
+  - {name: status, display_name: Status, column: status}
+measures:
+  - {name: events, display_name: Events (whole history), expression: "count(*)"}
+  - {name: amount_total, display_name: "Amount (whole history, whole units)", expression: "sum(amount)"}
+  - {name: run_events, display_name: Events in the latest run, expression: "count(*) filter (where in_latest_run)"}
+  - {name: run_amount, display_name: Amount in the latest run, expression: "sum(amount) filter (where in_latest_run)"}

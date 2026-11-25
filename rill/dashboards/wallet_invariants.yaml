@@ -1,0 +1,5 @@
+type: explore
+display_name: "Wallet invariants"
+metrics_view: wallet_invariants_metrics
+dimensions: '*'
+measures: '*'

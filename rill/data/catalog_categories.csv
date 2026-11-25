@@ -1,0 +1,17 @@
+code,category,routes,caller,priority,pass_scope
+HLT,Health and readiness,"`/health`, `/ready`",none,P3,first pass (foundation)
+AUT,Authentication and tenant scope,every `/api/v1` group,all,P1,first pass
+WAL,Wallet lifecycle and reads,"create, show, currencies, transactions, idempotency lookup, bet limit","`matrix-api`, `matrix-payment`",P1,first pass
+MNY,Money movement,"credit, debit, reverse, release","`matrix-payment`, `matrix-api`",P1,first pass
+CUR,Currency controls,"pause, resume, disable, stablecoin status",`matrix-payment`,P2,not in first pass
+GPL,Seamless gameplay sessions,`/api/v1/gameplay/*`,`matrix-games` + session claim,P1,first pass
+CBK,Signed provider callbacks,"`/api/wallet/bet`, `win`, `rollback`",provider signature,P1,first pass
+IGF,iGameForge ingress,`/api/v1/provider/igameforge/*`,`matrix-games` + ingress,P2,not in first pass
+PRV,Provider credentials,"register, rotate, deactivate, list",`matrix-api`,P2,not in first pass
+WDR,Withdrawals,"`wallet-commands`, admin approve/reject/hold/assign, cancel, withdrawal debit, dispatch claims, dispatch fence","`matrix-payment`, `matrix-api`",P1,first pass
+SWP,Swaps,"`wallet-commands` (swap reserve, release, realized settle)",`matrix-payment`,P2,not in first pass
+FXR,FX,"health, convert, normalized aggregates","`matrix-payment`, `matrix-api`",P2,not in first pass
+DEP,Deposit receipts,receipt by id and by business key,`matrix-payment`,P2,not in first pass
+REC,Reconciliation,"results, run summary, run, check and resolve commands",`matrix-api`,P3,not in first pass
+OBS,Callback metrics and alerts,"metrics, history, alerts",`matrix-api`,P3,not in first pass
+INV,Cross-cutting invariants,none (database and ledger),none,P1,first pass

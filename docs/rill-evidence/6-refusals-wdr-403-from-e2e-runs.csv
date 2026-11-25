@@ -1,0 +1,4 @@
+run_id,snapshot_at,scope,scenario_id,status,check_name
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,WDR-13,PASS,WDR-13 21 (g) as (a) with a matrix-payment token -> 403
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,WDR-02,PASS,WDR-02 27 (c) policyVersion and claim both other-policy -> 403
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,WDR-02,PASS,WDR-02 35 (d) the claim capability is wallet.withdrawal.settle -> 403

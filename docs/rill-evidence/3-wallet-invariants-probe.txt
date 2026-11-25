@@ -1,0 +1,7 @@
+PASS clean wallet: no INV-02/INV-03 violation
+PASS plain mismatch: a credit ends at 4, the wallet holds 5: {('INV-02', 'NO confirmed cause', 'zero'): 1}
+PASS chain break: the second event starts at 6, the first ended at 5: {('INV-03', 'NO confirmed cause', 'zero'): 1}
+PASS bet_limit_change newest event (confirmed cause): {('INV-02', 'confirmed cause', 'known gap'): 1, ('INV-03', 'confirmed cause', 'known gap'): 1}
+PASS r2 settle of 100 after the last event (confirmed cause): {('INV-02', 'confirmed cause', 'known gap'): 1}
+PASS r2 settle of 100 but the wallet holds 150 (no confirmed cause): {('INV-02', 'NO confirmed cause', 'zero'): 1}
+invariants model probe: OK

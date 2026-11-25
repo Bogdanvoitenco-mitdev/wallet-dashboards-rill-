@@ -4,11 +4,13 @@ type: model
 # own display scale, which can merge two values one atomic unit apart.
 connector: postgres
 sql: |
-  select id::text as id, tenant_id, brand_id, player_id, wallet_id::text as wallet_id, currency, type, reference, status,
+  select id::text as id, tenant_id, brand_id, player_id, coalesce(substring(player_id from '^e2e_([a-z]+)_'), 'other') as e2e_category, wallet_id::text as wallet_id, currency, type, reference, status,
          (amount * 0.000000000000000001)::numeric(38,18) as amount,
          (balance_before * 0.000000000000000001)::numeric(38,18) as balance_before,
          (balance_after * 0.000000000000000001)::numeric(38,18) as balance_after,
          inserted_at
   from transaction_events
+refresh:
+  every: 5m  # the lab keeps changing; a snapshot older than 5 minutes is re-read
 output:
   connector: duckdb

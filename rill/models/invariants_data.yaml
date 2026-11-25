@@ -1,0 +1,3 @@
+type: model
+connector: duckdb
+sql: select i.*, r.latest_run_id from lab_invariants i cross join latest_run r

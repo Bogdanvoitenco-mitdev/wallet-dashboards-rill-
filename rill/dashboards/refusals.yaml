@@ -1,0 +1,5 @@
+type: explore
+display_name: "Refusals"
+metrics_view: refusals_metrics
+dimensions: '*'
+measures: '*'

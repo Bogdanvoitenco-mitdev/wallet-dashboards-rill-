@@ -1,0 +1,23 @@
+version: 1
+type: metrics_view
+display_name: E2E runs
+description: "Healthy: the latest run has 0 FAIL (measure latest_run_fail). Rows of the negative-proof category ZZZ are excluded."
+model: e2e_checks
+timeseries: started_at
+dimensions:
+  - {name: latest_run_id, display_name: Latest run id, column: latest_run_id}
+  - {name: run_id, display_name: Run id, column: run_id}
+  - {name: category, display_name: Category, column: category}
+  - {name: journey, display_name: Journey, column: journey}
+  - {name: scenario_id, display_name: Scenario, column: scenario_id}
+  - {name: status, display_name: Status, column: status}
+  - {name: check_name, display_name: Check, column: check_name}
+  - {name: wallet_commit, display_name: Wallet commit, column: wallet_commit}
+measures:
+  - {name: checks, display_name: Checks, expression: "count(*) filter (where status <> 'NOTE')"}
+  - {name: pass_count, display_name: PASS, expression: "count(*) filter (where status = 'PASS')"}
+  - {name: fail_count, display_name: FAIL, expression: "count(*) filter (where status = 'FAIL')"}
+  - {name: known_count, display_name: KNOWN, expression: "count(*) filter (where status = 'KNOWN')"}
+  - {name: fixed_count, display_name: FIXED, expression: "count(*) filter (where status = 'FIXED')"}
+  - {name: latest_run_fail, display_name: FAIL in the latest run, expression: "count(*) filter (where status = 'FAIL' and is_latest_run)"}
+  - {name: latest_run_checks, display_name: Checks in the latest run, expression: "count(*) filter (where status <> 'NOTE' and is_latest_run)"}

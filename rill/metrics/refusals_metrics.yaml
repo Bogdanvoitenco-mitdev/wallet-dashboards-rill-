@@ -1,0 +1,19 @@
+version: 1
+type: metrics_view
+display_name: Refusals
+description: "Security events by reason. Healthy (journeys/CATALOG.md:706, CBK-04): the run adds 5 security refusals (b to f: 1 provider_rejected + 4 signature_rejected); key events (key_registered, key_deactivated) are the provider setup and are counted separately. The AUT journey adds HTTP refusals only, no security events. WDR-02's 403 signal is shown from the E2E runs result rows."
+model: refusals_data
+timeseries: inserted_at
+dimensions:
+  - {name: latest_run_id, display_name: Latest run id, column: latest_run_id}
+  - {name: in_latest_run, display_name: In the latest run, column: in_latest_run}
+  - {name: kind, display_name: Refusal or key event, column: kind}
+  - {name: event_type, display_name: Event type, column: event_type}
+  - {name: reason, display_name: Reason, column: reason}
+  - {name: provider_id, display_name: Provider, column: provider_id}
+  - {name: source_ip, display_name: Source IP, column: source_ip}
+measures:
+  - {name: events, display_name: Events (whole history), expression: "count(*)"}
+  - {name: run_events, display_name: Events in the latest run, expression: "count(*) filter (where in_latest_run)"}
+  - {name: run_refusals, display_name: Refusals in the latest run, expression: "count(*) filter (where in_latest_run and kind = 'refusal')"}
+  - {name: run_key_events, display_name: Key events in the latest run, expression: "count(*) filter (where in_latest_run and kind = 'key event')"}

@@ -1,0 +1,20 @@
+version: 1
+type: metrics_view
+display_name: Coverage
+description: "Healthy: every P1 category covered (measure p1_not_covered = 0). From the result rows and the catalogue export (tools/export_catalog.py)."
+model: coverage
+dimensions:
+  - {name: newest_run_id, display_name: Latest run id, column: newest_run_id}
+  - {name: category, display_name: Category, column: category}
+  - {name: priority, display_name: Priority, column: priority}
+  - {name: status, display_name: Status, column: status}
+  - {name: card_id, display_name: Scenario, column: card_id}
+  - {name: latest_run_id, display_name: Run of the scenario, column: latest_run_id}
+  - {name: blocker, display_name: Blocker, column: blocker}
+measures:
+  - {name: scenarios, display_name: Scenarios, expression: "count(*) filter (where not placeholder)"}
+  - {name: covered, display_name: Covered, expression: "count(*) filter (where status = 'covered')"}
+  - {name: blocked, display_name: Blocked, expression: "count(*) filter (where status = 'blocked')"}
+  - {name: contract_pending, display_name: Contract pending (categories), expression: "count(*) filter (where status = 'contract pending')"}
+  - {name: not_covered, display_name: Not covered, expression: "count(*) filter (where status = 'not covered')"}
+  - {name: p1_not_covered, display_name: P1 not covered, expression: "count(*) filter (where status = 'not covered' and priority = 'P1')"}

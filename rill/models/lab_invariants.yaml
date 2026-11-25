@@ -1,0 +1,64 @@
+type: model
+# INV-01..04 violation COUNTS per tenant and currency, computed in PostgreSQL on exact numeric (the queries of journeys/inv/01-invariants).
+# INV-02 and INV-03 violations are split with the SAME confirmed-cause predicates as the INV journey (cause02, cause03, control/s2/ANSWER-6.md):
+#   INV-02 row: real_balance = (balance after the last real-money event) - (R2 settles after it) AND (the newest event is a bet_limit_change OR a settle exists)
+#   INV-03 row: the event is a bet_limit_change, OR it starts at (last real-money balance) - (R2 settles between) AND (the previous event is a bet_limit_change OR a settle exists)
+# a row with a confirmed cause is 'known gap'; every other violating row is counted under 'zero' (it must be 0): a plain balance mismatch or a chain break is unexpected.
+connector: postgres
+sql: |
+  with dims as (select distinct tenant_id, currency from wallets),
+  inv01w as (select tenant_id, currency, count(*) n from wallets
+             where real_balance < 0 or locked_balance < 0 or locked_balance > real_balance group by 1, 2),
+  inv01e as (select tenant_id, currency, count(*) n from transaction_events
+             where balance_before < 0 or balance_after < 0 group by 1, 2),
+  inv02rows as (
+    select w.tenant_id, w.currency, w.real_balance as real, n.type as newest, coalesce(b.balance_after, 0) as base,
+           coalesce((select sum(p.amount) from ledger_journals j join ledger_postings p on p.journal_id = j.id
+                     where j.wallet_id = w.id and j.journal_type = 'settlement' and p.side = 'debit'
+                       and (b.inserted_at is null or j.inserted_at > b.inserted_at)), 0) as settle
+    from wallets w
+    join lateral (select e.type, e.balance_after from transaction_events e where e.wallet_id = w.id order by e.inserted_at desc, e.id desc limit 1) n on true
+    left join lateral (select e.balance_after, e.inserted_at from transaction_events e where e.wallet_id = w.id and e.type <> 'bet_limit_change'
+                       order by e.inserted_at desc, e.id desc limit 1) b on true
+    where w.real_balance <> n.balance_after),
+  inv02 as (select tenant_id, currency,
+                   count(*) filter (where real = base - settle and (newest = 'bet_limit_change' or settle > 0)) known,
+                   count(*) filter (where not (real = base - settle and (newest = 'bet_limit_change' or settle > 0))) unexpected
+            from inv02rows group by 1, 2),
+  inv03rows as (
+    select x.tenant_id, x.currency, x.type, x.balance_before as before, x.prev_type, coalesce(b.balance_after, 0) as base,
+           coalesce((select sum(p.amount) from ledger_journals j join ledger_postings p on p.journal_id = j.id
+                     where j.wallet_id = x.wallet_id and j.journal_type = 'settlement' and p.side = 'debit'
+                       and (b.inserted_at is null or j.inserted_at > b.inserted_at) and j.inserted_at < x.at), 0) as settle
+    from (select e.tenant_id, e.currency, e.wallet_id, e.id, e.type, e.balance_before, e.inserted_at as at,
+                 lag(e.balance_after) over w as prev, lag(e.type) over w as prev_type
+          from transaction_events e window w as (partition by e.wallet_id order by e.inserted_at, e.id)) x
+    left join lateral (select e.balance_after, e.inserted_at from transaction_events e where e.wallet_id = x.wallet_id and e.type <> 'bet_limit_change'
+                       and (e.inserted_at, e.id) < (x.at, x.id) order by e.inserted_at desc, e.id desc limit 1) b on true
+    where x.prev is not null and x.balance_before <> x.prev),
+  inv03 as (select tenant_id, currency,
+                   count(*) filter (where type = 'bet_limit_change' or (before = base - settle and (prev_type = 'bet_limit_change' or settle > 0))) known,
+                   count(*) filter (where not (type = 'bet_limit_change' or (before = base - settle and (prev_type = 'bet_limit_change' or settle > 0)))) unexpected
+            from inv03rows group by 1, 2),
+  inv04u as (select tenant_id, currency, count(*) n
+             from (select tenant_id, journal_id, currency from ledger_postings group by 1, 2, 3
+                   having sum(case when side = 'debit' then amount else 0 end) <> sum(case when side = 'credit' then amount else 0 end)) u
+             group by 1, 2),
+  inv04e as (select j.tenant_id, j.currency, count(*) n from ledger_journals j
+             where not exists (select 1 from ledger_postings p where p.journal_id = j.id) group by 1, 2)
+  select d.tenant_id, d.currency, c.check_id, c.title, c.expectation, coalesce(c.n, 0)::bigint as violations, now()::timestamp as snapshot_at
+  from dims d
+  join lateral (
+    select 'INV-01' as check_id, 'wallet balances negative or locked above real' as title, 'zero' as expectation, (select n from inv01w where tenant_id = d.tenant_id and currency = d.currency) as n
+    union all select 'INV-01', 'events with a negative balance', 'zero', (select n from inv01e where tenant_id = d.tenant_id and currency = d.currency)
+    union all select 'INV-02', 'wallet balance differs from its newest event: confirmed cause', 'known gap', (select known from inv02 where tenant_id = d.tenant_id and currency = d.currency)
+    union all select 'INV-02', 'wallet balance differs from its newest event: NO confirmed cause', 'zero', (select unexpected from inv02 where tenant_id = d.tenant_id and currency = d.currency)
+    union all select 'INV-03', 'event does not start where the previous ended: confirmed cause', 'known gap', (select known from inv03 where tenant_id = d.tenant_id and currency = d.currency)
+    union all select 'INV-03', 'event does not start where the previous ended: NO confirmed cause', 'zero', (select unexpected from inv03 where tenant_id = d.tenant_id and currency = d.currency)
+    union all select 'INV-04', 'journal with unequal debit and credit totals', 'zero', (select n from inv04u where tenant_id = d.tenant_id and currency = d.currency)
+    union all select 'INV-04', 'journal without postings', 'zero', (select n from inv04e where tenant_id = d.tenant_id and currency = d.currency)
+  ) c on true
+refresh:
+  every: 5m  # the lab keeps changing; a snapshot older than 5 minutes is re-read
+output:
+  connector: duckdb

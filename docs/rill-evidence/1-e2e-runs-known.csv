@@ -1,0 +1,24 @@
+run_id,snapshot_at,scope,category,scenario_id,check_name,checks
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,GPL-07 32 after the bet: API total_wagered 17.5 total_won 0,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,GPL-07 46 after the refund: API total_wagered 17.5 total_won 32.5,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,"GPL-07 26 after the bet: database total_wagered 10 x 10^18, total_won 0 x 10^18",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 12 after the 6-decimal credit: database real_balance 1.123456 x 10^18 and 1 event row(s),1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,INV,INV-05,"INV-05 6 over all wallets sum(D) - sum(real_balance) = sum(S) - sum(W) - sum(F) + sum(X) + sum(T), exactly (difference 0): the difference is exactly the MNY-07 credit",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,"GPL-07 47 after the refund: database total_wagered 17.5 x 10^18, total_won 32.5 x 10^18",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 5 credit 1.1234567 (7 decimals) on USDT -> 422,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 7 after the 7-decimal credit: ledger holds exactly 0 row(s) as expected,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,INV,INV-05,"INV-05 5 per wallet D - real_balance = S - W - F + X + T, exactly: every failing wallet is the MNY-07 wallet",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,CBK,CBK-05,"CBK-05 18 database: exactly one journal for the reverse row, balanced (10 = 10)",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,"GPL-07 40 after the win: database total_wagered 17.5 x 10^18, total_won 25 x 10^18",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 6 after the 7-decimal credit: API balance 0 locked 0,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 8 after the 7-decimal credit: database real_balance 0 x 10^18 and 0 event row(s),1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 10 after the 6-decimal credit: API balance 1.123456 locked 0,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,GPL-07 25 after the bet: API total_wagered 10 total_won 0,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,"GPL-07 33 after the bet: database total_wagered 17.5 x 10^18, total_won 0 x 10^18",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,"GPL-07 48 final wallet read: real_balance 115, total_wagered 17.5, total_won 32.5 (win 25 + refund 7.5)",1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 11 after the 6-decimal credit: ledger holds exactly 1 row(s) as expected,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,INV,INV-02,INV-02 1 every wallet with events has real_balance equal to the balance_after of its newest event (all event types): every violating row matches a confirmed cause,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,INV,INV-03,INV-03 1 every event starts where the previous event of its wallet ended (all event types): every violating row matches a confirmed cause,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,GPL,GPL-07,GPL-07 39 after the win: API total_wagered 17.5 total_won 25,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 9 credit 1.123456 (6 decimals) -> 200,1
+20261125T072741Z-05796a,2026-11-25 07:36:19,latest run,MNY,MNY-07,MNY-07 13 database: every stored amount and balance of the wallet is a multiple of 10^12 (at most 6 decimals),1

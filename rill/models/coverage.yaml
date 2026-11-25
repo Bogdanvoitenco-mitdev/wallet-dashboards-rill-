@@ -1,0 +1,28 @@
+type: model
+# One row per catalogue card: covered = its latest run has check rows and no FAIL; blocked = listed in the catalogue's BLOCKED table;
+# otherwise not covered. A category with no cards yet (second pass) has one placeholder row, status 'contract pending'.
+connector: duckdb
+sql: |
+  with latest as (
+    select scenario_id, max(run_id) as run_id from results where category <> 'ZZZ' group by 1
+  ), agg as (
+    select r.scenario_id, l.run_id,
+           count(*) filter (where r.status in ('PASS', 'KNOWN', 'FIXED')) as checks,
+           count(*) filter (where r.status = 'FAIL') as fails
+    from results r join latest l on l.scenario_id = r.scenario_id and l.run_id = r.run_id
+    where r.category <> 'ZZZ'
+    group by 1, 2
+  ), cards as (
+    select c.card_id, c.category, c.priority, c.title, c.blocked = 'true' as blocked, c.blocker,
+           a.run_id as latest_run_id, coalesce(a.checks, 0) as checks, coalesce(a.fails, 0) as fails,
+           false as placeholder
+    from catalog_cards c left join agg a on a.scenario_id = c.card_id
+  )
+  select card_id, category, priority, title, blocker, latest_run_id, checks, fails, placeholder,
+         case when blocked then 'blocked' when checks > 0 and fails = 0 then 'covered' else 'not covered' end as status,
+         (select max(run_id) from latest) as newest_run_id
+  from cards
+  union all
+  select k.code || '-*', k.code, k.priority, k.category, '', null, 0, 0, true, 'contract pending', (select max(run_id) from latest)
+  from catalog_categories k
+  where k.code not in (select category from catalog_cards)
