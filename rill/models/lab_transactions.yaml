@@ -1,0 +1,14 @@
+type: model
+# Money is numeric(38,18) in whole currency units (the wallet stores integers scaled by 10^18); never float.
+# Scaled by multiplying with the exact numeric 0.000000000000000001, never by dividing by 1e18: PostgreSQL rounds a numeric division to its
+# own display scale, which can merge two values one atomic unit apart.
+connector: postgres
+sql: |
+  select id::text as id, tenant_id, brand_id, player_id, wallet_id::text as wallet_id, currency, type, reference, status,
+         (amount * 0.000000000000000001)::numeric(38,18) as amount,
+         (balance_before * 0.000000000000000001)::numeric(38,18) as balance_before,
+         (balance_after * 0.000000000000000001)::numeric(38,18) as balance_after,
+         inserted_at
+  from transaction_events
+output:
+  connector: duckdb

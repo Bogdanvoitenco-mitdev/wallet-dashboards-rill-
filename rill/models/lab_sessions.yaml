@@ -1,0 +1,9 @@
+type: model
+# Seamless gameplay sessions (no money columns; currencies are codes).
+connector: postgres
+sql: |
+  select id::text as id, tenant_id, brand_id, player_id, provider_id, game_id, status, gameplay_currency, source_currency,
+         close_reason, closed_by, inserted_at, activated_at, closed_at
+  from wallet_source_cash_sessions
+output:
+  connector: duckdb

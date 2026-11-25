@@ -1,0 +1,8 @@
+type: model
+# Refused provider callbacks and other security events: the event type and the refusal reason only (no raw details, no signatures).
+connector: postgres
+sql: |
+  select id::text as id, tenant_id, provider_id, event_type, source_ip, details->>'reason' as reason, inserted_at
+  from security_events
+output:
+  connector: duckdb

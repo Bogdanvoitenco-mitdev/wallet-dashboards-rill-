@@ -1,0 +1,14 @@
+type: model
+# One row per ledger journal with its posting totals, numeric(38,18) in whole currency units, never float.
+# Scaled by multiplying with the exact numeric 0.000000000000000001, never by dividing by 1e18 (division can round away one atomic unit).
+connector: postgres
+sql: |
+  select j.id::text as id, j.tenant_id, j.brand_id, j.player_id, j.wallet_id::text as wallet_id, j.currency, j.journal_type,
+         j.source_event_id::text as source_event_id, j.reference, j.origin, j.inserted_at,
+         (coalesce(sum(p.amount) filter (where p.side = 'debit'), 0) * 0.000000000000000001)::numeric(38,18) as debit_total,
+         (coalesce(sum(p.amount) filter (where p.side = 'credit'), 0) * 0.000000000000000001)::numeric(38,18) as credit_total,
+         count(p.id) as posting_count
+  from ledger_journals j left join ledger_postings p on p.journal_id = j.id
+  group by j.id, j.tenant_id, j.brand_id, j.player_id, j.wallet_id, j.currency, j.journal_type, j.source_event_id, j.reference, j.origin, j.inserted_at
+output:
+  connector: duckdb

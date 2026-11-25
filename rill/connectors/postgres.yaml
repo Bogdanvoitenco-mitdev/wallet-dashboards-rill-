@@ -1,0 +1,9 @@
+type: connector
+driver: postgres
+# the lab database through the read-only role rill_reader (stack/rill_role.sql); the password is in rill/.env (git-ignored)
+host: 127.0.0.1
+port: 5433
+dbname: casino_wallet_prod
+user: rill_reader
+password: "{{ .env.connector.postgres.password }}"
+sslmode: disable

@@ -1,0 +1,3 @@
+# the lab role's password (written by stack/lab.sh from stack/keys/rill_reader.pw); never commit
+.env
+tmp/
