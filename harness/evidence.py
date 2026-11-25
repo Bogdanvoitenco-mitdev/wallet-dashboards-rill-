@@ -40,6 +40,19 @@ _REDACTIONS = [
 ]
 
 
+def classify(observations, clean: bool = True) -> str:
+    """One outcome for all observations of a confirmed defect (JS-01, D-W19).
+
+    observations: [(fixed, defect)], one pair per observation: `fixed` = it meets the approved card, `defect` = it is exactly the
+    confirmed defect signature. `clean` is False when any other check of the defect's scenario failed (a non-200 read, a wrong balance, ledger or
+    database row): then the answer is FAIL, never KNOWN or FIXED. KNOWN only when every observation is the signature, FIXED only when every one
+    meets the card, FAIL for anything else: a mix, an empty list, or an observation that is both (ambiguous).
+    """
+    fixed = clean and bool(observations) and all(f for f, _ in observations)
+    known = clean and bool(observations) and all(d for _, d in observations)
+    return "FIXED" if fixed and not known else "KNOWN" if known and not fixed else "FAIL"
+
+
 def redact(text) -> str:
     text = str(text)
     for pattern, repl in _REDACTIONS:
@@ -127,6 +140,23 @@ class Evidence:
     def known(self, name, still_broken: bool, observed="") -> None:
         """A confirmed wallet defect: KNOWN while it is still broken, FIXED once it is not. Neither fails the run."""
         self._row("KNOWN" if still_broken else "FIXED", name, observed)
+
+    def known_group(self, rows, ref, clean: bool = True) -> str:
+        """Record the rows of one confirmed defect, all with the same outcome (KNOWN, FIXED or FAIL), and return it.
+
+        rows: [(name, fixed, defect, observed)]; `clean` False forces FAIL (another check of the defect's scenario failed).
+        """
+        out = classify([(f, d) for _, f, d, _ in rows], clean)
+        for name, _f, _d, obs in rows:
+            if out == "FAIL":
+                self.check(name, False, obs)
+            else:
+                self.known(name, out == "KNOWN", f"{obs} -- {ref}")
+        return out
+
+    def scenario_clean(self, scenario_id) -> bool:
+        """True while no check of the scenario has failed so far (the context a confirmed defect's outcome depends on)."""
+        return not any(r["status"] == "FAIL" and r["scenario_id"] == scenario_id for r in self.rows)
 
     def note(self, text) -> None:
         self._row("NOTE", text, "")

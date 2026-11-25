@@ -11,6 +11,7 @@ Every money step is verified through the API wallet read, the session balance, t
 card is a FAIL; the card and the check are never adapted (D-W19).
 """
 
+import json
 import os
 import sys
 import uuid
@@ -68,6 +69,7 @@ class Journey:
         self.sc, self.n = None, 0
         self.card_ops = ()
         self.known_ref = None  # set while the checks of a confirmed wallet defect run (D-W19)
+        self.group = []  # held rows of that defect: (name, meets the card, exactly the defect, observed)
 
     # -- helpers ---------------------------------------------------------------------------------
     def u(self, tag):
@@ -79,17 +81,17 @@ class Journey:
         self.ev.scenario_id = sc
         self.n += 1
         if self.known_ref:
-            # confirmed defect (D-W19, JS-01): FIXED once the card's expectation is met, KNOWN only while the wallet shows EXACTLY the confirmed
-            # defect (`defect`: HTTP 200 and both lifetime counters exactly 0), FAIL for every other observation
-            name = f"{sc} {self.n} {text}"
-            if cond:
-                self.ev.known(name, False, f"{obs} -- {self.known_ref}")
-            elif defect:
-                self.ev.known(name, True, f"{obs} -- {self.known_ref}")
-            else:
-                self.ev.check(name, False, obs)
+            # confirmed defect (D-W19, JS-01): the rows are held and classified ONCE by flush_known()
+            self.group.append((f"{sc} {self.n} {text}", bool(cond), bool(defect), obs))
             return bool(cond)
         return self.ev.check(f"{sc} {self.n} {text}", cond, obs)
+
+    def flush_known(self, sc):
+        """One outcome for every held observation of the confirmed defect: KNOWN only if all are the exact signature, FIXED only if all meet the card,
+        and in both cases no other check of the scenario failed (balances, ledger, sums are right); else FAIL."""
+        out = self.ev.known_group(self.group, KNOWN_REF, self.ev.scenario_clean(sc))
+        self.group = []
+        return out
 
     def opsfor(self, needed):
         return self.card_ops if needed in self.card_ops else (needed,)
@@ -189,13 +191,15 @@ class Journey:
         row = dict(zip(keys_, rows[0], strict=True)) if len(rows) == 1 else {}
         return self.chk(sc, text, len(rows) == 1 and all(row.get(k) == v for k, v in expect.items()), f"rows={len(rows)} row={row}")
 
-    def counters(self, sc, text, user, wagered, won):
+    def counters(self, sc, text, user, wagered, won, bal):
+        """The lifetime counters read back (API and database); the same API read must also show the expected real_balance `bal` (a read
+        whose balance is wrong is neither the defect nor the card)."""
         r = self.c.get_wallet(user)
         w = self.body(r) or {}
         q = self.dbrows("select total_wagered, total_won from wallets where user_id=%s and tenant_id=%s and brand_id=%s and currency='USDT'", (user, self.tenant, self.brand))
-        self.chk(sc, f"{text}: API total_wagered {wagered} total_won {won}", r.status_code == 200 and self.num(w, "total_wagered") == D(wagered) and self.num(w, "total_won") == D(won),
-                 f"total_wagered={w.get('total_wagered')} total_won={w.get('total_won')}",
-                 defect=r.status_code == 200 and self.num(w, "total_wagered") == 0 and self.num(w, "total_won") == 0)
+        self.chk(sc, f"{text}: API total_wagered {wagered} total_won {won}", r.status_code == 200 and self.num(w, "real_balance") == D(bal) and self.num(w, "total_wagered") == D(wagered) and self.num(w, "total_won") == D(won),
+                 f"real_balance={w.get('real_balance')} (expected {bal}) total_wagered={w.get('total_wagered')} total_won={w.get('total_won')}",
+                 defect=r.status_code == 200 and self.num(w, "real_balance") == D(bal) and self.num(w, "total_wagered") == 0 and self.num(w, "total_won") == 0)
         self.chk(sc, f"{text}: database total_wagered {wagered} x 10^18, total_won {won} x 10^18", q is not None and len(q) == 1 and q[0][0] == int(D(wagered) * SCALE) and q[0][1] == int(D(won) * SCALE),
                  f"rows={q}", defect=q is not None and len(q) == 1 and q[0][0] == 0 and q[0][1] == 0)
 
@@ -393,11 +397,21 @@ class Journey:
 
         model_totals.record_rows(self.ev, user, "USDT", rows)
 
+    def final_read(self, sc, user):
+        """The last defect observation of GPL-07 (held with the counter rows after setup and each step; flush_known gives their ONE outcome)."""
+        r = self.c.get_wallet(user)
+        w = self.body(r) or {}
+        self.known_ref = KNOWN_REF
+        self.chk(sc, "final wallet read: real_balance 115, total_wagered 17.5, total_won 32.5 (win 25 + refund 7.5)",
+                 r.status_code == 200 and self.num(w, "real_balance") == 115 and self.num(w, "total_wagered") == D("17.5") and self.num(w, "total_won") == D("32.5"), f"HTTP {r.status_code} wallet={w}",
+                 defect=r.status_code == 200 and self.num(w, "real_balance") == 115 and self.num(w, "total_wagered") == 0 and self.num(w, "total_won") == 0)
+        self.known_ref = None
+
     # -- GPL-07 ----------------------------------------------------------------------------------
     def gpl07(self):
         sc = "GPL-07"
         user, _wid, sid, rows = self.start(sc, "7", "100")
-        self.counters(sc, "after setup", user, 0, 0)
+        self.counters(sc, "after setup", user, 0, 0, 100)  # 0 and 0 under both the defect and the card: an ordinary check, not part of the defect group
         steps = [("bets", "bet-1", {"round_id": "r1", "provider_transaction_id": "ptx-b1", "amount": "10"}, "bet", "committed", "10", "90", ("debit", 10, 100, 90, "bet"), "10", "0"),
                  ("bets", "bet-2", {"round_id": "r2", "provider_transaction_id": "ptx-b2", "amount": "7.5"}, "bet", "committed", "7.5", "82.5", ("debit", "7.5", 90, "82.5", "bet"), "17.5", "0"),
                  ("wins", "win-1", {"round_id": "r1", "provider_transaction_id": "ptx-w1", "amount": "25"}, "win", "settled", "25", "107.5", ("credit", 25, "82.5", "107.5", "win"), "17.5", "25"),
@@ -407,22 +421,17 @@ class Journey:
             self.money(sc, f"{kind} {amount}", r, kind, outcome, sid, body["round_id"], amount, bal)
             rows = [*rows, row]
             self.three(sc, f"after the {kind}", user, bal, rows, sid=sid)
-            # confirmed wallet defect (D-W19): KNOWN while the counters do not follow the rule, FIXED once they do
+            # confirmed wallet defect (D-W19): KNOWN while the counters do not follow the rule, FIXED once they do (one outcome, flushed in final_read)
             self.known_ref = KNOWN_REF
-            self.counters(sc, f"after the {kind}", user, wag, won)
+            self.counters(sc, f"after the {kind}", user, wag, won, bal)
             self.known_ref = None
-        r = self.c.get_wallet(user)
-        w = self.body(r) or {}
-        self.known_ref = KNOWN_REF
-        self.chk(sc, "final wallet read: real_balance 115, total_wagered 17.5, total_won 32.5 (win 25 + refund 7.5)",
-                 r.status_code == 200 and self.num(w, "real_balance") == 115 and self.num(w, "total_wagered") == D("17.5") and self.num(w, "total_won") == D("32.5"), f"HTTP {r.status_code} wallet={w}",
-                 defect=r.status_code == 200 and self.num(w, "real_balance") == 115 and self.num(w, "total_wagered") == 0 and self.num(w, "total_won") == 0)
-        self.known_ref = None
+        self.final_read(sc, user)
         by = {}
         for x in self.rawrows(user):
             by[x["reference"]] = by.get(x["reference"], D(0)) + ledger.dec(x["amount"])
         self.chk(sc, "ledger rows summed by reference equal the counters: bet 17.5, win + refund 32.5",
                  by.get("bet") == D("17.5") and by.get("win", D(0)) + by.get("refund", D(0)) == D("32.5"), f"sums={ {k: str(v) for k, v in by.items()} }")
+        self.flush_known(sc)  # after every other check of the scenario, so KNOWN needs balances, ledger and sums right too
 
         model_totals.record_rows(self.ev, user, "USDT", rows)
 
@@ -436,7 +445,81 @@ class Journey:
             step()
 
 
+def selftest() -> None:
+    """Regression probes for GPL-07 (JS-01), no lab: the REAL counters/final_read/flush_known run against a fake wallet whose API read and
+    database row are set per observation. Exact defect -> KNOWN; exact card -> FIXED; any mix, a non-200 read, a failed balance/ledger check -> FAIL."""
+    import itertools
+    import tempfile
+    from types import SimpleNamespace
+
+    steps = [(0, 0), (10, 0), (D("17.5"), 0), (D("17.5"), 25), (D("17.5"), D("32.5"))]
+    balances = ["100", "90", "82.5", "107.5", "115", "115"]  # after setup, after each step, the final read
+
+    class Resp:
+        def __init__(self, status, body):
+            self.status_code, self.headers, self.text = status, {}, json.dumps(body)
+
+    class Wallet:
+        cfg = SimpleNamespace(tenant_id="t", brand_id="b")
+
+        def __init__(self, api, dbs, read=200, wrong_balance=None):
+            self.api, self.dbs, self.read, self.i, self.k, self.wrong = api, dbs, read, 0, 0, wrong_balance
+
+        def get_wallet(self, user, cur="USDT"):
+            mode, (wag, won), bal = self.api[self.i], steps[min(self.i, 4)], balances[self.i]
+            bal = "999" if self.wrong == self.i else bal  # a wrong balance confined to one counter read
+            self.i += 1
+            if self.read != 200:
+                return Resp(self.read, {"error": "boom"})
+            wag, won = (0, 0) if mode == "defect" else (wag, won)
+            return Resp(200, {"real_balance": bal, "total_wagered": str(wag), "total_won": str(won)})
+
+        def execute(self, sql, params=()):
+            wag, won = (0, 0) if self.dbs[self.k] == "defect" else steps[self.k]
+            self.k += 1
+            return SimpleNamespace(fetchall=lambda: [(int(D(wag) * SCALE), int(D(won) * SCALE))])
+
+    def run(api, dbs, read=200, other_fail=False, wrong_balance=None):
+        with tempfile.TemporaryDirectory() as d:
+            ev = Evidence("GPL", "01-sessions", "GPL-07", evidence_dir=Path(d) / "e", results_dir=Path(d) / "r", run_id="selftest", wallet_commit="x", quiet=True)
+            w = Wallet(api, dbs, read, wrong_balance)
+            j = Journey(ev, w, w)
+            if other_fail:
+                ev.scenario_id = "GPL-07"
+                ev.check("balances and ledger", False, "wrong")
+            for n, (wag, won) in enumerate(steps):
+                j.known_ref = KNOWN_REF if n else None  # step 0 is the ordinary "after setup" check
+                j.counters("GPL-07", f"step {n}", "u", wag, won, balances[n])
+                j.known_ref = None
+            j.final_read("GPL-07", "u")
+            j.flush_known("GPL-07")
+            return [r["status"] for r in ev.rows if r["status"] not in ("NOTE", "PASS") and "balances and ledger" not in r["check_name"]]
+
+    # one wallet read and one database row per observation: 5 counter observations, the final read is API only (database index 5 is never read)
+    for api in itertools.product(("defect", "fixed"), repeat=2):
+        for dbs in itertools.product(("defect", "fixed"), repeat=2):
+            a, b = [api[0]] * 3 + [api[1]] * 3, [dbs[0]] * 3 + [dbs[1]] * 2  # step 0 reads (0, 0): the same in both modes
+            want = "KNOWN" if set(a + b) == {"defect"} else "FIXED" if set(a + b) == {"fixed"} else "FAIL"
+            got = run(a, b)
+            assert set(got) == {want} and len(got) == 9, (a, b, want, got)
+    one = run(["defect"] * 6, ["defect"] * 5)
+    assert set(one) == {"KNOWN"}, one
+    mixed = run(["defect"] * 5 + ["fixed"], ["defect"] * 5)  # only the final read differs
+    assert set(mixed) == {"FAIL"}, mixed
+    for i in range(5):  # CR-4: a wrong balance in one counter read, under defect counters and under compliant counters
+        for mode, db_mode in (("defect", "defect"), ("fixed", "fixed")):
+            assert set(run([mode] * 6, [db_mode] * 5, wrong_balance=i)) == {"FAIL"}, (i, mode)
+    assert set(run(["defect"] * 6, ["defect"] * 5, read=500)) == {"FAIL"}, "non-200 read"
+    assert set(run(["fixed"] * 6, ["fixed"] * 5, read=500)) == {"FAIL"}, "non-200 read"
+    assert set(run(["defect"] * 6, ["defect"] * 5, other_fail=True)) == {"FAIL"}, "balances or ledger wrong must not be KNOWN"
+    assert set(run(["fixed"] * 6, ["fixed"] * 5, other_fail=True)) == {"FAIL"}, "balances or ledger wrong must not be FIXED either"
+    print("selftest ok: GPL-07 one outcome (defect -> KNOWN, card -> FIXED, every API/database mix -> FAIL, non-200 read -> FAIL, other failed check -> FAIL)")
+
+
 def main() -> int:
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
+        return 0
     ev = Evidence.from_argv("GPL", "01-sessions", "GPL-01", evidence_dir=evidence_dir(),
                             run_id=os.environ.get("E2E_RUN_ID"), results_dir=os.environ.get("E2E_RESULTS_DIR"))
     conn = None

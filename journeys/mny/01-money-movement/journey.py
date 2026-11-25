@@ -80,6 +80,7 @@ class Journey:
         self.rid = uuid.uuid4().hex[:8]
         self.sc, self.n = None, 0
         self.known_ref = None  # set while the checks of a confirmed wallet defect run (D-W19)
+        self.group = []  # held rows of that defect: (name, meets the card, exactly the defect, observed)
 
     # -- helpers ---------------------------------------------------------------------------------
     def u(self, tag):
@@ -94,17 +95,16 @@ class Journey:
         self.ev.scenario_id = sc
         self.n += 1
         if self.known_ref:
-            # confirmed defect (D-W19, JS-01): FIXED once the card's expectation is met, KNOWN only while the wallet shows EXACTLY the confirmed
-            # defect (`defect`), FAIL for every other observation
-            name = f"{sc} {self.n} {text}"
-            if cond:
-                self.ev.known(name, False, f"{obs} -- {self.known_ref}")
-            elif defect:
-                self.ev.known(name, True, f"{obs} -- {self.known_ref}")
-            else:
-                self.ev.check(name, False, obs)
+            # confirmed defect (D-W19, JS-01): the rows are held and classified ONCE by flush_known()
+            self.group.append((f"{sc} {self.n} {text}", bool(cond), bool(defect), obs))
             return bool(cond)
         return self.ev.check(f"{sc} {self.n} {text}", cond, obs)
+
+    def flush_known(self):
+        """One outcome for every held observation of the confirmed defect: KNOWN only if all are the exact signature, FIXED only if all meet the card, else FAIL."""
+        out = self.ev.known_group(self.group, self.known_ref, self.ev.scenario_clean(self.sc))
+        self.group, self.known_ref = [], None
+        return out
 
     @staticmethod
     def body(r):
@@ -176,9 +176,9 @@ class Journey:
         self.chk(sc, f"{text}: API balance {bal} locked {locked}" + (f" {counters}" if counters else ""), ok,
                  f"HTTP {r.status_code} real={self.num(w, 'real_balance') if w else None} locked={self.num(w, 'locked_balance') if w else None}", defect=dok)
         exp = [(t, D(a), D(b), D(c), ref) for t, a, b, c, ref in rows]
-        got = [(x["type"], ledger.dec(x["amount"]), ledger.dec(x["balance_before"]), ledger.dec(x["balance_after"]), x["reference"])
-               for x in self.rawrows(user, cur)]
-        full = all(x["status"] == "completed" and x["currency"] == cur for x in self.rawrows(user, cur))
+        raw = self.rawrows(user, cur)  # fetched ONCE: the amounts and the status/currency come from the same rows
+        got = [(x["type"], ledger.dec(x["amount"]), ledger.dec(x["balance_before"]), ledger.dec(x["balance_after"]), x["reference"]) for x in raw]
+        full = all(x["status"] == "completed" and x["currency"] == cur for x in raw)
         aexp = [(t, D(a), D(b), D(c), ref) for t, a, b, c, ref in alt[1]] if alt is not None else None
         if not ordered:
             exp, got = sorted(exp, key=lambda t: (t[2], t[3])), sorted(got, key=lambda t: (t[2], t[3]))
@@ -445,7 +445,7 @@ class Journey:
         self.chk(sc, "database: every stored amount and balance of the wallet is a multiple of 10^12 (at most 6 decimals)",
                  q is not None and len(q) >= 1 and all(v % 10**12 == 0 for row in q for v in row) and q[0][0] == 1123456 * 10**12,
                  f"rows={q}", defect=q is not None and sorted(tuple(int(v) for v in row) for row in q) == stored)
-        self.known_ref = None
+        self.flush_known()
 
         model_totals.record(self.ev, user, "USDT", D="1.123456")  # the card: the 7-decimal credit is refused
 
@@ -490,7 +490,100 @@ class Journey:
             step()
 
 
+class _Resp:
+    def __init__(self, status, body):
+        self.status_code, self.headers, self.text = status, {}, json.dumps(body)
+
+
+def selftest() -> None:
+    """Regression probes for MNY-07 (JS-01), no lab: the REAL mny07 runs against a fake wallet whose answer, API read-back and database
+    state are set independently. Exact defect -> KNOWN; exact card -> FIXED; every mix, and a non-200 read -> FAIL."""
+    import itertools
+    import tempfile
+    from types import SimpleNamespace
+
+    states = {  # per stage (credits sent so far): balance and ledger rows (type, amount, before, after)
+        "defect": [(D(0), []), (D("1.1234567"), [("credit", "1.1234567", "0", "1.1234567")]),
+                   (D("2.2469127"), [("credit", "1.1234567", "0", "1.1234567"), ("credit", "1.123456", "1.1234567", "2.2469127")])],
+        "fixed": [(D(0), []), (D(0), []), (D("1.123456"), [("credit", "1.123456", "0", "1.123456")])],
+    }
+
+    class Wallet:
+        cfg = SimpleNamespace(tenant_id="t", brand_id="b")
+
+        def __init__(self, resp, api, dbs, read=200, create=201):
+            self.resp, self.api, self.dbs, self.read, self.stage, self.user, self.create = resp, api, dbs, read, 0, None, create
+
+        def create_wallet(self, user, cur="USDT"):
+            self.user = user
+            return _Resp(self.create, {"user_id": user, "currency": cur, "real_balance": "0"})
+
+        def credit(self, user, amount, **_):
+            self.stage += 1
+            if self.stage == 1:
+                return _Resp(200, {"status": "ok", "balance": "1.1234567", "currency": "USDT", "user_id": user, "balance_type": "auto"}) if self.resp == "defect" \
+                    else _Resp(422, {"error": "invalid_amount"})
+            bal = "2.2469127" if self.resp == "defect" else "1.123456"
+            return _Resp(200, {"status": "ok", "balance": bal, "currency": "USDT", "user_id": user, "balance_type": "auto"})
+
+        def get_wallet(self, user, cur="USDT"):
+            if self.read != 200:
+                return _Resp(self.read, {"error": "boom"})
+            return _Resp(200, {"user_id": user, "currency": cur, "real_balance": str(states[self.api][self.stage][0]), "locked_balance": "0"})
+
+        def transactions(self, user, cur="USDT", page=1, per_page=100):
+            self.tx_calls = getattr(self, "tx_calls", 0) + 1
+            data = [{"type": t, "amount": a, "balance_before": b, "balance_after": c, "reference": "deposit", "status": "completed", "currency": cur}
+                    for t, a, b, c in states[self.api][self.stage][1]]
+            return _Resp(200, {"data": data[::-1], "meta": {"pages": 1}})
+
+    class Conn:
+        def __init__(self, w):
+            self.w = w
+
+        def execute(self, sql, params=()):
+            bal, rows = states[self.w.dbs][self.w.stage]
+            u = lambda x: int(D(x) * SCALE)
+            if sql.startswith("select real_balance"):
+                out = [(u(bal), 0)]
+            elif sql.startswith("select e.type"):
+                out = [(t, u(a), u(b), u(c), "deposit", "completed") for t, a, b, c in rows]
+            else:  # the stored amounts and balances of the wallet
+                out = [(u(a), u(c), u(bal)) for _t, a, _b, c in rows]
+            return SimpleNamespace(fetchall=lambda: out)
+
+    def run(resp, api, dbs, read=200, create=201):
+        with tempfile.TemporaryDirectory() as d:
+            ev = Evidence("MNY", "01-money-movement", "MNY-07", evidence_dir=Path(d) / "e", results_dir=Path(d) / "r", run_id="selftest", wallet_commit="x", quiet=True)
+            w = Wallet(resp, api, dbs, read, create)
+            model_totals.record = lambda *a, **k: None
+            j = Journey(ev, w, Conn(w))
+            j.mny07()
+            ev.tx_calls = w.tx_calls
+            return ev
+
+    for combo in itertools.product(("defect", "fixed"), repeat=3):
+        want = "KNOWN" if set(combo) == {"defect"} else "FIXED" if set(combo) == {"fixed"} else "FAIL"
+        ev = run(*combo)
+        defect_rows = [r["status"] for r in ev.rows if r["status"] in ("KNOWN", "FIXED", "FAIL") and r["check_no"] > 4]
+        assert set(defect_rows) == {want}, (combo, want, defect_rows)
+        assert len(defect_rows) == 9, (combo, len(defect_rows))
+    for combo in (("defect", "defect", "defect"), ("fixed", "fixed", "fixed")):
+        ev = run(*combo, read=500)
+        assert ev.failures and "KNOWN" not in {r["status"] for r in ev.rows} and "FIXED" not in {r["status"] for r in ev.rows}, combo
+    # CR-3: exactly one ledger read per three() (1 in fund + 2 in mny07), reused for the amounts and the status/currency
+    assert run("defect", "defect", "defect").tx_calls == 3
+    # a failed ordinary check of the scenario (here: the wallet creation answers 500) forbids FIXED as well as KNOWN
+    for combo in (("defect",) * 3, ("fixed",) * 3):
+        ev = run(*combo, create=500)
+        assert "FAIL" in {r["status"] for r in ev.rows} and not {"KNOWN", "FIXED"} & {r["status"] for r in ev.rows}, combo
+    print("selftest ok: MNY-07 one outcome (defect -> KNOWN, card -> FIXED, every response/API/database mix -> FAIL, non-200 read -> FAIL)")
+
+
 def main() -> int:
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
+        return 0
     ev = Evidence.from_argv(
         "MNY",
         "01-money-movement",

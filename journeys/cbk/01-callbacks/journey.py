@@ -315,16 +315,24 @@ class Journey:
         model_totals.record_rows(self.ev, user, "USDT", rows)
 
     # -- CBK-05 ----------------------------------------------------------------------------------
-    def cbk05_known(self, sc, ok, defect, obs):
+    def cbk05_outcome(self, sc, user, bet, rollback, j):
+        """The ONE outcome of the confirmed defect (D-W19, ANSWER-4, JS-01), from every observation: bet and rollback answers `(status, balance)`,
+        the wallet read, the reverse event row and the journals `j`. KNOWN only for the exact signature (HTTP 200 everywhere, balances 90 then 100,
+        reverse row present, NO reverse journal); FIXED only when the reverse journal is balanced (10 = 10) with those same answers; else FAIL.
+        Both also need EVERY other check of CBK-05 to have passed (every wallet read, ledger and database row, the debit journal): one FAIL row forces FAIL."""
+        rj = [x for x in j if x[1] == "reverse" and x[2] == "rollback"]
+        wr = self.c.get_wallet(user, "USDT")
+        wallet_status, w = wr.status_code, self.body(wr) or {}
+        reverse_row = any(e[1] == "reverse" and e[5] == "rollback" for e in self.events(user))
+        answers = bet == (200, 90) and rollback == (200, 100) and wallet_status == 200 and self.num(w, "real_balance") == 100
+        fixed = answers and len(rj) == 1 and rj[0][4] == rj[0][5] == rj[0][3] == D(10) * SCALE and rj[0][6] >= 2
+        defect = answers and reverse_row and rj == []
         self.n += 1
-        name = f"{sc} {self.n} database: exactly one journal for the reverse row, balanced (10 = 10)"
-        ref = "confirmed by Bogdan Voitenco, 2026-11-24, control/s2/ANSWER-4.md"
-        if ok:
-            self.ev.known(name, False, f"{obs} -- {ref}")
-        elif defect:
-            self.ev.known(name, True, f"{obs} -- {ref}")
-        else:
-            self.ev.check(name, False, obs)
+        obs = (f"bet HTTP {bet[0]} balance {bet[1]}; rollback HTTP {rollback[0]} balance {rollback[1]}; wallet read HTTP {wallet_status} real_balance {self.num(w, 'real_balance')}; "
+               f"reverse journals={[tuple(map(str, x)) for x in rj]} all journals={[tuple(map(str, x)) for x in j]}")
+        return self.ev.known_group(
+            [(f"{sc} {self.n} database: exactly one journal for the reverse row, balanced (10 = 10)", fixed, defect, obs)],
+            "confirmed by Bogdan Voitenco, 2026-11-24, control/s2/ANSWER-4.md", self.ev.scenario_clean(sc))
 
     def cbk05(self):
         sc = "CBK-05"
@@ -341,21 +349,8 @@ class Journey:
         self.three(sc, "after (b)", user, 100, rows)
         j = self.journals(user)
         dj = [x for x in j if x[1] == "debit" and x[2] == "bet"]
-        rj = [x for x in j if x[1] == "reverse" and x[2] == "rollback"]
         self.chk(sc, "database: exactly one gameplay_debit journal for the debit row, balanced (10 = 10)", len(dj) == 1 and dj[0][0] == "gameplay_debit" and dj[0][4] == dj[0][5] == dj[0][3] == D(10) * SCALE and dj[0][6] >= 2, f"debit journals={[tuple(map(str, x)) for x in dj]}")
-        # confirmed wallet defect (D-W19, ANSWER-4): KNOWN while the reverse row has no journal, FIXED once it has one
-        ok = len(rj) == 1 and rj[0][4] == rj[0][5] == rj[0][3] == D(10) * SCALE and rj[0][6] >= 2
-        # JS-01: KNOWN only for the exact confirmed signature (HTTP 200 bet and rollback, balance restored, the reverse row present, NO journal for it);
-        # a reverse journal with a wrong total or count, or any other observation, is a FAIL; FIXED once the card's expectation is met
-        wr = self.c.get_wallet(user, "USDT")
-        wallet_status, w = wr.status_code, self.body(wr) or {}
-        reverse_row = any(e[1] == "reverse" and e[5] == "rollback" for e in self.events(user))
-        # both the KNOWN and the FIXED outcome need the signature's answers: bet and rollback HTTP 200 with balances 90 and 100 (exact Decimal)
-        answers = bet_status == 200 and bet_balance == 90 and rollback_status == 200 and rollback_balance == 100 and wallet_status == 200 and self.num(w, "real_balance") == 100
-        defect = answers and reverse_row and rj == []
-        self.cbk05_known(sc, ok and answers, defect,
-                         f"bet HTTP {bet_status} balance {bet_balance}; rollback HTTP {rollback_status} balance {rollback_balance}; wallet read HTTP {wallet_status} real_balance {self.num(w, 'real_balance')}; "
-                         f"reverse journals={[tuple(map(str, x)) for x in rj]} all journals={[tuple(map(str, x)) for x in j]}")
+        self.cbk05_outcome(sc, user, (bet_status, bet_balance), (rollback_status, rollback_balance), j)
 
         model_totals.record_rows(self.ev, user, "USDT", rows)
 
@@ -366,7 +361,109 @@ class Journey:
             f()
 
 
+def selftest() -> None:
+    """Regression probes for CBK-05 (JS-01), no lab: the REAL cbk05() runs, with the real three(), ok_answer(), journals() and cbk05_outcome(),
+    against a fake wallet (no key, no lab, no database). Exact defect -> KNOWN; exact card -> FIXED; every fault in any observation -> FAIL."""
+    import tempfile
+    from types import SimpleNamespace
+
+    ten, S = D(10) * SCALE, SCALE
+
+    class Resp:
+        def __init__(self, status, body):
+            self.status_code, self.headers, self.text = status, {}, json.dumps(body)
+
+    class Wallet:
+        """stage 0 = wallet created, 1 = credited 100, 2 = bet 10 (90), 3 = rolled back (100). Faults: read_fail = {nth wallet read: status}."""
+        cfg = SimpleNamespace(tenant_id="t", brand_id="b")
+
+        def __init__(self, journal, read_fail=None, bet_balance="90", rollback_balance="100", ledger_amount="10", db_balance=None):
+            self.journal, self.read_fail, self.bal, self.led, self.dbbal = journal, read_fail or {}, (bet_balance, rollback_balance), ledger_amount, db_balance
+            self.stage, self.reads = 0, 0
+
+        rows = (("credit", "100", "0", "100", "deposit"), ("debit", "10", "100", "90", "bet"), ("reverse", "10", "90", "100", "rollback"))
+
+        def balance(self):
+            return [D(0), D(100), D(90), D(100)][self.stage]
+
+        def create_wallet(self, user):
+            return Resp(201, {"user_id": user, "currency": "USDT", "real_balance": "0"})
+
+        def credit(self, user, amount, idem=None):
+            self.stage = 1
+            return Resp(200, {"balance": "100"})
+
+        def provider_callback(self, action, body, **_):
+            self.stage = 2 if action == "bet" else 3
+            return Resp(200, {"status": "ok", "balance": self.bal[0] if action == "bet" else self.bal[1], "currency": "USDT"})
+
+        def get_wallet(self, user, cur="USDT"):
+            self.reads += 1
+            if self.read_fail.get(self.reads):
+                return Resp(self.read_fail[self.reads], {"error": "boom"})
+            return Resp(200, {"real_balance": str(self.balance())})
+
+        def transactions(self, user, cur="USDT", page=1, per_page=100):
+            data = [{"type": t, "amount": self.led if t == "debit" else a, "balance_before": b, "balance_after": c, "reference": r, "status": "completed", "currency": cur}
+                    for t, a, b, c, r in self.rows[: self.stage]]
+            return Resp(200, {"data": data[::-1], "meta": {"pages": 1}})
+
+        def execute(self, sql, params=()):
+            u = lambda x: int(D(x) * S)
+            ev = self.rows[: self.stage]
+            if sql.startswith("select real_balance"):
+                out = [(u(self.balance() if self.dbbal is None or self.stage < 2 else self.dbbal), 0)]
+            elif sql.startswith("select e.id"):
+                out = [(f"e{i}", t, u(a), u(b), u(c), r, "completed", f"k{i}", "{}") for i, (t, a, b, c, r) in enumerate(ev)]
+            else:  # journals: the debit journal exists once the bet is placed; the reverse journal only in the fixed wallet
+                out = ([("gameplay_debit", "debit", "bet", ten, ten, ten, 2, "k1")] if self.stage >= 2 else []) + \
+                      ([("gameplay_reverse", "reverse", "rollback", ten, ten, ten, 2, "k2")] if self.stage >= 3 and self.journal else [])
+            return SimpleNamespace(fetchall=lambda: out)
+
+    def flow(journal, **faults):
+        with tempfile.TemporaryDirectory() as d:
+            ev = Evidence("CBK", "01-callbacks", "CBK-05", evidence_dir=Path(d) / "e", results_dir=Path(d) / "r", run_id="selftest", wallet_commit="x", quiet=True)
+            w = Wallet(journal, **faults)
+            jr = Journey.__new__(Journey)
+            jr.ev, jr.c, jr.conn, jr.tenant, jr.brand, jr.rid, jr.sc, jr.n, jr.priv = ev, w, w, "t", "b", "r", None, 0, None
+            model_totals.record_rows = lambda *a, **k: None
+            jr.cbk05()
+            last = ev.rows[-1]
+            assert last["check_name"].startswith("CBK-05") and "journal for the reverse row" in last["check_name"], last
+            statuses = {r["status"] for r in ev.rows if r["status"] in ("KNOWN", "FIXED")}
+            return last["status"], statuses, ev.failures
+
+    assert flow(False) == ("KNOWN", {"KNOWN"}, 0)
+    assert flow(True) == ("FIXED", {"FIXED"}, 0)
+    for journal in (False, True):
+        # an earlier non-200 read followed by recovery (reads 1..: create, credit, (a), (b), the outcome's own read)
+        for nth in (1, 2, 3, 4, 5):
+            for status in (500, 404):
+                got, known_fixed, fails = flow(journal, read_fail={nth: status})
+                assert got == "FAIL" and not known_fixed and fails >= 1, (journal, nth, status, got)
+        # inconsistent response bodies and state: a wrong balance in an answer, a wrong ledger amount, a wrong database balance
+        for fault in ({"bet_balance": "80"}, {"rollback_balance": "90"}, {"ledger_amount": "9"}, {"db_balance": D(95)}):
+            got, known_fixed, fails = flow(journal, **fault)
+            assert got == "FAIL" and not known_fixed and fails >= 1, (journal, fault, got)
+    # the outcome function alone: a failed ordinary row of the scenario forces FAIL, signature or card
+    ten_j = [("gameplay_debit", "debit", "bet", ten, ten, ten, 2, "k1")]
+    with tempfile.TemporaryDirectory() as d:
+        for j, want in ((ten_j, "FAIL"), ([*ten_j, ("gameplay_reverse", "reverse", "rollback", ten, ten, ten, 2, "k2")], "FAIL")):
+            ev = Evidence("CBK", "01-callbacks", "CBK-05", evidence_dir=Path(d) / "e", results_dir=Path(d) / "r", run_id="selftest", wallet_commit="x", quiet=True)
+            jr = Journey.__new__(Journey)
+            jr.ev, jr.c, jr.n = ev, Wallet(True), 0
+            jr.c.stage = 3
+            jr.events = lambda user: [("e", "reverse", 0, 0, 0, "rollback")]
+            ev.check("CBK-05 9 after (b): API wallet balance 100", False, "HTTP 500")
+            assert jr.cbk05_outcome("CBK-05", "u", (200, 90), (200, 100), j) == want
+            ev.results_path.unlink()
+    print("selftest ok: CBK-05 one outcome over the complete flow (defect -> KNOWN, card -> FIXED, earlier non-200 read, wrong answer, ledger or database -> FAIL)")
+
+
 def main() -> int:
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
+        return 0
     ev = Evidence.from_argv("CBK", "01-callbacks", "CBK-01", evidence_dir=evidence_dir(),
                             run_id=os.environ.get("E2E_RUN_ID"), results_dir=os.environ.get("E2E_RESULTS_DIR"))
     conn = None

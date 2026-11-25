@@ -194,3 +194,26 @@ def test_text_after_a_quoted_secret_is_kept():
 def test_evidence_dir_is_required(tmp_path):
     with pytest.raises(TypeError):
         Evidence("A", "j", "S", results_dir=tmp_path)
+
+
+def test_classify_one_outcome():
+    from harness.evidence import classify
+
+    F, K, M = (True, False), (False, True), (False, False)
+    assert classify([K, K]) == "KNOWN" and classify([F, F]) == "FIXED"
+    assert classify([K, F]) == "FAIL" and classify([F, K]) == "FAIL"  # a mix
+    assert classify([K, M]) == "FAIL" and classify([F, M]) == "FAIL" and classify([]) == "FAIL"
+    assert classify([(True, True)]) == "FAIL"  # ambiguous
+    assert classify([K, K], clean=False) == "FAIL" and classify([F, F], clean=False) == "FAIL"
+
+
+def test_known_group_rows_share_the_outcome(tmp_path):
+    for rows, want in (
+        ([("a", False, True, "x"), ("b", False, True, "y")], "KNOWN"),
+        ([("a", True, False, "x"), ("b", True, False, "y")], "FIXED"),
+        ([("a", False, True, "x"), ("b", True, False, "y")], "FAIL"),
+    ):
+        ev = make(tmp_path)
+        assert ev.known_group(rows, "ref") == want
+        assert {x["status"] for x in ev.rows} == {want}
+        ev.results_path.unlink()
