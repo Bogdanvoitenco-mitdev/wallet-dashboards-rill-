@@ -17,7 +17,7 @@ rows:
       - width: 12
         markdown:
           content: |
-            **Wallets** (demo stand). 1. Click a currency. 2. Click a category row (its first column, e.g. `suspicious · r2_settle`). 3. Read the operations, newest first; amounts and balances are exact; locked, available and (for R2 rows) real balances are calculated from the ledger. Level 3 refreshes a few seconds after a click. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.
+            **Wallets** (demo stand). 1. Click a currency. 2. Click a category row (its first column, e.g. `suspicious · r2_settle`). 3. Read the operations, newest first; amounts and balances are exact; locked, available and (for R2 rows) real balances are calculated from the ledger. The data refreshes every 2 minutes (new demo data shows within about 2 minutes). Level 3 refreshes a few seconds after a click. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.
   - height: 330px
     items:
       - width: 12

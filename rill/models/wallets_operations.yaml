@@ -13,6 +13,9 @@ type: model
 # R2 command rows carry the amount and the AVAILABLE balance before/after read from the stored receipt (see rows_r2); the final select adds locked (from the ledger) and real (= available + locked) for them, so level 3 shows real, locked and available for every row that has them.
 # Level 3 shows amount_exact and the six balance columns real_/locked_/available_ before/after _exact (exact decimal text, trailing zeros trimmed); category_key is the combined level-2 key.
 # real = available + locked; for R2 rows real and locked are CALCULATED from the ledger (the receipt only stores the available balance).
+# SINGLE SOURCE (S5/T7): this one statement also returns the wallet rows (row_kind wallet) and balance_sum_text, so one refresh = one PostgreSQL snapshot for the operation side and the wallet side.
+# It is the only model that reads the demo database on a schedule (every 2 minutes); wallets_rows (duckdb) is a plain copy of it and the metrics view follows. wallets_wallets is superseded (kept as a file
+# because a deleted file is not noticed by the running Rill): it has no schedule and nothing depends on it.
 # One operation has AT MOST ONE suspicious row: its reasons are combined in the reason text, sub_category is `new` when any reason is new, else `known cause`.
 connector: postgres_demo
 sql: |
@@ -148,7 +151,8 @@ sql: |
     select s.id::text, 'callback', '-', 'rejected', 'rejected', null, 'Provider callback refused: ' || coalesce(s.details->>'reason', s.event_type), 'callback:' || coalesce(s.details->>'reason', s.event_type),
            null::text, null::text, null::text, s.tenant_id, null::text, s.inserted_at, 'callback ' || coalesce(s.details->>'method', '') || ' ' || coalesce(s.details->>'path', ''), null::text,
            null::numeric(38,18), null::numeric(38,18), null::numeric(38,18), true
-    from security_events s where s.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and s.event_type = 'signature_rejected')
+    from security_events s where s.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and s.event_type = 'signature_rejected'),
+  opsfinal as (
   select s.*,
          -- exact text, trailing zeros trimmed (the dashboard shows these text columns, not summed measures, so nothing is rounded)
          trim_scale(s.amount)::text as amount_exact,
@@ -181,6 +185,26 @@ sql: |
       left join lateral (select jb.id as jid, jb.inserted_at as jat from wallet_operation_results r join jbal jb on jb.id = r.ledger_journal_id
                          where u.source = 'r2_command' and r.id::text = u.op_id and r.status = 'committed') jj on true
     ) m
-  ) s
+  ) s),
+  -- wallet rows of the demo tenant, from the SAME statement (one PostgreSQL snapshot): the dashboard's wallet and operation numbers always come from one moment
+  wal as (
+    select 'wallet' as row_kind, w.id::text as op_id, 'wallet' as source, w.currency, 'wallet' as category, w.status as wallet_status, w.id::text as wallet_id, w.user_id, w.player_id,
+           w.tenant_id, w.brand_id, w.inserted_at as op_date,
+           (w.real_balance * 0.000000000000000001)::numeric(38,18) as real_balance, (w.locked_balance * 0.000000000000000001)::numeric(38,18) as locked_balance
+    from wallets w where w.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and w.brand_id = 'demo-brand'),
+  sums as (select currency, sum(real_balance) as total from wal group by 1)
+  -- one result: operation rows and wallet rows (columns of the other side NULL), plus balance_sum_text = the exact balance sum of the currency (trimmed decimal text) on every row of that currency
+  select r.*, case when sm.total is null then null else trim_scale(sm.total)::text end as balance_sum_text
+  from (
+    select o.*, null::text as wallet_status, null::numeric(38,18) as real_balance, null::numeric(38,18) as locked_balance from opsfinal o
+    union all
+    select w.row_kind, w.op_id, w.source, w.currency, w.category, null::text, null::text, null::text, null::text, w.wallet_id, w.user_id, w.player_id, w.tenant_id, w.brand_id, w.op_date,
+           null::varchar, null::varchar, null::numeric, null::numeric, null::numeric, null::boolean, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric,
+           null::numeric, null::numeric, null::text, null::text, null::text, null::text, null::text, null::text, null::text, null::text, w.wallet_status, w.real_balance, w.locked_balance
+    from wal w) r
+  left join sums sm on sm.currency = r.currency
+refresh:
+  every: 2m  # the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes (same pattern as the lab models)
+  run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
 output:
   connector: duckdb

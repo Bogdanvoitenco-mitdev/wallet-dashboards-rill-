@@ -1,0 +1,34 @@
+== refresh observation, Docker Rill container log (UTC)
+2026-11-26T11:55:14.976 WARN Reconcile failed {"name": "wallets_operations", "type": "Model", "elapsed": "7.642s", "retrigger_on": "2026-11-26T11:57:14Z", "error": "failed to create model: create: cre
+2026-11-26T11:55:14.977 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "1ms", "error": "dependency error: resource Model/wallets_operations has an error", "dependency_er
+2026-11-26T11:55:16.914 WARN Reconcile failed {"name": "wallets_metrics", "type": "MetricsView", "elapsed": "1.937s", "error": "table \"wallets_rows\" does not exist"}
+2026-11-26T11:55:21.868 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "2ms", "error": "dependency error: resource Model/wallets_operations has an error", "dependency_er
+2026-11-26T11:55:21.932 WARN Reconcile failed {"name": "wallets_metrics", "type": "MetricsView", "elapsed": "64ms", "error": "table \"wallets_rows\" does not exist"}
+2026-11-26T11:55:21.937 INFO Reconciled resource {"name": "wallets_wallets", "type": "Model", "elapsed": "71ms"}
+2026-11-26T11:56:29.705 INFO Reconciled resource {"name": "wallets_operations", "type": "Model", "elapsed": "10.484s", "retrigger_on": "2026-11-26T11:58:29Z"}
+2026-11-26T11:56:38.988 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "9.283s"}
+2026-11-26T11:56:41.824 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed": "2.836s"}
+2026-11-26T11:58:42.569 INFO Reconciled resource {"name": "wallets_operations", "type": "Model", "elapsed": "12.57s", "retrigger_on": "2026-11-26T12:00:42Z"}
+2026-11-26T11:58:46.514 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "3.944s"}
+2026-11-26T11:58:46.552 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed": "37ms"}
+2026-11-26T12:00:57.491 INFO Reconciled resource {"name": "wallets_operations", "type": "Model", "elapsed": "14.492s", "retrigger_on": "2026-11-26T12:02:57Z"}
+2026-11-26T12:01:01.505 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "4.01s"}
+2026-11-26T12:01:01.521 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed": "15ms"}
+2026-11-26T12:03:08.231 INFO Reconciled resource {"name": "wallets_operations", "type": "Model", "elapsed": "10.224s", "retrigger_on": "2026-11-26T12:05:08Z"}
+2026-11-26T12:03:17.058 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "8.827s"}
+2026-11-26T12:03:17.071 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed": "12ms"}
+2026-11-26T12:05:23.219 INFO Reconciled resource {"name": "wallets_operations", "type": "Model", "elapsed": "14.218s", "retrigger_on": "2026-11-26T12:07:23Z"}
+2026-11-26T12:05:27.095 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "3.875s"}
+2026-11-26T12:05:27.104 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed": "9ms"}
+
+== gaps between scheduled refreshes of wallets_operations (the single source)
+wallets_operations 11:56:29 took 10.484s 
+wallets_operations 11:58:42 took 12.57s gap 133s
+wallets_operations 12:00:57 took 14.492s gap 135s
+wallets_operations 12:03:08 took 10.224s gap 131s
+wallets_operations 12:05:23 took 14.218s gap 135s
+
+== any reconcile of wallets_wallets after its one-off 11:55:21 (expect none):
+       0
+Reconcile failed lines for wallets resources after 11:57 (expect 0):        0
+demo DB counts (wallets events journals results security_events), read-only: 308 4641 4633 2644 126

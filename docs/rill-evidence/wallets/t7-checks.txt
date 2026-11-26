@@ -1,0 +1,46 @@
+check time (UTC): 12:06:01
+Canvas wallets IDLE no error
+Component wallets--component-0-0 IDLE no error
+Component wallets--component-1-0 IDLE no error
+Component wallets--component-2-0 IDLE no error
+Component wallets--component-3-0 IDLE no error
+Connector postgres IDLE no error
+Connector postgres_demo IDLE no error
+Explore coverage IDLE no error
+Explore e2e_runs IDLE no error
+Explore gameplay PENDING no error
+Explore money_flow PENDING no error
+Explore refusals IDLE no error
+Explore wallet_invariants IDLE no error
+MetricsView wallets_metrics IDLE no error
+Model wallets_operations IDLE no error
+Model wallets_rows IDLE no error
+Model wallets_wallets IDLE no error
+resources 40 by status {'IDLE': 35, 'PENDING': 2, 'RUNNING': 3} | with reconcileError: []
+GET /canvas/wallets -> HTTP 200
+$ other dashboards / lab models / metrics: git diff vs HEAD
+changed lines:        0
+$ .tools/rill validate rill
+exit=0
+$ tools/check_all.sh
+exit=0
+135 passed in 3.53s
+ALL OK
+$ stack/demo.sh status
+exit=0
+$ stack/lab.sh status
+exit=0
+$ stack/demo.sh seed --verify-only
+demo_seed: manifest vs database: EQUAL
+demo_seed: suspicious_new (INV-02/03 without a confirmed cause) in the database: 0
+lab counts identical
+qa/s5-t7-refresh
+ M README.md
+ M docs/DEMO.md
+ M rill/dashboards/wallets.yaml
+ M rill/models/wallets_operations.yaml
+ M rill/models/wallets_rows.yaml
+ M rill/models/wallets_wallets.yaml
+?? docs/rill-evidence/wallets/t7-checks.txt
+?? docs/rill-evidence/wallets/t7-refresh-log.txt
+?? docs/rill-evidence/wallets/t7-rill-queries.txt

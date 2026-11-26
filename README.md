@@ -75,7 +75,7 @@ A 7th Rill dashboard, **Wallets**, shows wallets and their operations (balances,
 
 Read it in three levels: click a **currency** (wallets, exact balance sum, operations, suspicious, rejected), then a **category** row (first column, e.g. `suspicious · r2_settle`, `reversed · refund`, `rejected · insufficient_funds`), then read the **operations**, newest first, with exact amounts and the real, locked and available balances before and after (locked, available and, for R2 rows, real are calculated from the ledger; real = available + locked), wallet, user, reason and error code.
 Healthy: no `suspicious` / `new` rows; every number equals `demo/manifest.json` (300 wallets, 4891 operations). Limits: the wallet cannot freeze a wallet through its API (frozen is always 0) and stamps server time (no 30 day spread).
-Details, ports, ids, manifest and the wipe rules (`down --wipe` only on an explicit decision): [docs/DEMO.md](docs/DEMO.md). The click-through walk-through is done by a human or the sprint orchestrator after S5 (no browser was used to build it).
+Details, ports, ids, manifest and the wipe rules (`down --wipe` only on an explicit decision): [docs/DEMO.md](docs/DEMO.md). The click-through walk-through is done by a human or the sprint orchestrator after S5 (no browser was used to build it). The dashboard refreshes every 2 minutes, so data written through the API shows within about 2 minutes.
 
 ## Start the lab
 

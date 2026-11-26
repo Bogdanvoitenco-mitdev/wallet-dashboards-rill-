@@ -1,4 +1,5 @@
 type: model
+# SUPERSEDED (S5/T7): the wallet rows are now produced by wallets_operations in ONE statement with the operations (one snapshot); this model has no schedule and nothing depends on it (kept only because a deleted file is not noticed by the running Rill).
 # S5/T3: one row per wallet of the DEMO tenant (not the wallet's own dev-seed wallets of tenant 115ae229-...), exact numeric(38,18) whole units, demo database through the read-only role.
 connector: postgres_demo
 sql: |
