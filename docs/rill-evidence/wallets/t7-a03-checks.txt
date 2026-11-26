@@ -1,0 +1,14 @@
+61 numbers compared, 0 different
+validate exit=0
+check_all exit=0 ALL OK
+demo status=0
+lab status=0
+demo_seed: manifest vs database: EQUAL
+lab counts identical
+other dashboards/lab models diff lines:        0
+Reconcile failed for wallets since 12:20:        0
+ M rill/models/wallets_rows.yaml
+?? docs/rill-evidence/wallets/probe_refresh.py
+?? docs/rill-evidence/wallets/t7-a03-checks.txt
+?? docs/rill-evidence/wallets/t7-probe-log.txt
+?? docs/rill-evidence/wallets/t7-probe.csv
