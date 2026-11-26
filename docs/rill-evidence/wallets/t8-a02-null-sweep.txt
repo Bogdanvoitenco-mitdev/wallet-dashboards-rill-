@@ -1,0 +1,26 @@
+== B1 sweep (UTC): every column of the three tables and every display dimension of the metrics view
+table columns that are dimensions: ['currency', 'balance_sum_text', 'level_key', 'level_rank', 'level', 'level_reason', 'op_date', 'level', 'currency', 'category', 'sub_category', 'op_type', 'amount_exact', 'limit_exact', 'real_before_exact', 'real_after_exact', 'locked_before_exact', 'locked_after_exact', 'cancelled', 'user_id', 'player_id', 'wallet_id', 'tenant_id', 'brand_id', 'level_reason', 'reason', 'error_code', 'op_id']
+table dimension columns WITHOUT coalesce: ['currency', 'level_key', 'level_rank', 'level', 'level_reason', 'op_date', 'level', 'currency', 'category', 'sub_category', 'op_type', 'tenant_id', 'level_reason', 'reason', 'op_id']
+operation-row NULL counts per model column (psql, read-only, earlier in this round): cause 5756, error_code 5767, wallet_id 151, user_id 149, player_id 149, brand_id 149, reference 295, exact texts 210, cancelled 5742, limit_exact 5891, balance_sum_text 149, wallet_now_status 151; every other column 0
+nullable columns and their metrics-view treatment:
+  cause:  coalesce(...,'')
+  error_code:  coalesce(...,'')
+  wallet_id:  coalesce(...,'')
+  user_id:  coalesce(...,'')
+  player_id:  coalesce(...,'')
+  brand_id:  coalesce(...,'')
+  reference:  coalesce(...,'')
+  amount_exact:  coalesce(...,'')
+  real_before_exact:  coalesce(...,'')
+  real_after_exact:  coalesce(...,'')
+  locked_before_exact:  coalesce(...,'')
+  locked_after_exact:  coalesce(...,'')
+  cancelled:  coalesce(...,'')
+  limit_exact:  coalesce(...,'')
+  balance_sum_text:  coalesce(...,'')
+  wallet_now_status:  coalesce(...,'')
+  wallet_status:  coalesce(...,'')
+all dimensions with a plain column (not wrapped): ['row_kind', 'currency', 'category', 'sub_category', 'reason', 'op_type', 'source', 'tenant_id', 'op_id', 'category_key', 'level', 'level_name', 'level_reason', 'level_key', 'level_rank', 'op_primary', 'op_date']
+op_date,op_type,brand_id,user_id,wallet_id,reference,cancelled,limit_exact,amount_exact,real_before_exact,error_code,cause,balance_sum_text,wallet_now_status
+2026-11-26T13:21:48.704187Z,callback POST /api/wallet/bet,,,,,,,,,callback:missing_signature,,,
+2026-11-26T13:21:18.665467Z,callback POST /api/wallet/bet,,,,,,,,,callback:invalid_signature,,,

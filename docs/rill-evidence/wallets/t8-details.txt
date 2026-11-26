@@ -1,0 +1,55 @@
+== T8 evidence part 2 (CSV: an empty cell is an empty string, not the text null) UTC 13:23:48
+$ select op_date, level, op_type, amount_exact, limit_exact, real_before_exact, real_after_exact, locked_after_exact, available_after_exact, cancelled, error_code, cause from wallets_metrics where row_kind = 'operation' and op_primary in ('Y') and op_type = 'bet_limit_change' order by op_date desc
+op_date,level,op_type,amount_exact,limit_exact,real_before_exact,real_after_exact,locked_after_exact,available_after_exact,cancelled,error_code,cause
+2026-11-26T13:22:01.583536Z,⚪ Normal,bet_limit_change,,1000977,,,,,,,bet_limit_change
+2026-11-26T13:21:27.289421Z,⚪ Normal,bet_limit_change,,2000912,,,,,,,bet_limit_change
+2026-11-26T13:21:17.109499Z,⚪ Normal,bet_limit_change,,5000894,,,,,,,bet_limit_change
+
+$ select op_date, level, op_type, reference, amount_exact, cancelled, level_reason from wallets_metrics where row_kind = 'operation' and op_primary in ('Y') and level_rank = 2 and op_type = 'reverse' order by op_date desc
+op_date,level,op_type,reference,amount_exact,cancelled,level_reason
+2026-11-26T13:21:59.983147Z,🟠 Known defect,reverse,rollback,2,debit bet · 010d4151-14e6-4eb9-a3b4-448fa4335d69,reverse without a ledger journal (CBK-05/MNY-05)
+2026-11-26T13:21:31.561464Z,🟠 Known defect,reverse,reverse,2,credit deposit · d426c9ed-bd1a-4c89-99b4-9f1ff2d1dbd1,reverse without a ledger journal (CBK-05/MNY-05)
+2026-11-26T13:21:27.821604Z,🟠 Known defect,reverse,reverse,2,credit deposit · 777b1b53-1a7f-4bc8-a259-f7a38f59274f,reverse without a ledger journal (CBK-05/MNY-05)
+2026-11-26T13:21:26.758257Z,🟠 Known defect,reverse,rollback,2,debit bet · 1f179504-063d-4ceb-b5e7-27a675e4828b,reverse without a ledger journal (CBK-05/MNY-05)
+
+$ select op_date, level, op_type, amount_exact, cancelled from wallets_metrics where row_kind = 'operation' and op_primary in ('Y') and level_rank = 2 and op_type <> 'reverse' order by op_date desc
+op_date,level,op_type,amount_exact,cancelled
+2026-11-26T13:21:14.97306Z,🟠 Known defect,credit,323.7314691,
+2026-11-26T13:17:39.810469Z,🟠 Known defect,credit,354.1943434,
+2026-11-26T13:14:11.486232Z,🟠 Known defect,credit,366.7871685,
+
+$ select count(*) from wallets_metrics where row_kind = 'operation' and cancelled in ('') and level_rank = 2 and op_type = 'reverse'
+
+-- drill-down: all operations of ONE problem wallet (first row of Problem wallets: demo_user_1012 USDT)
+$ select op_date, level, op_type, amount_exact, real_after_exact, level_reason from wallets_metrics where row_kind = 'operation' and op_primary in ('Y') and wallet_id in ('6e57ad91-d95f-4740-a856-4c50c947fef7') order by op_date desc
+op_date,level,op_type,amount_exact,real_after_exact,level_reason
+2026-11-26T13:22:10.761665Z,⚪ Normal,debit,20,620.7871685,credit or debit
+2026-11-26T13:21:49.764473Z,⚪ Normal,debit,5,640.7871685,credit or debit
+2026-11-26T13:21:25.096466Z,⚪ Normal,debit,1,645.7871685,credit or debit
+2026-11-26T13:21:21.883792Z,⚪ Normal,debit,10,646.7871685,credit or debit
+2026-11-26T13:19:48.342425Z,⚪ Normal,credit,200,656.7871685,credit or debit
+2026-11-26T13:19:28.931995Z,⚪ Normal,debit,50,456.7871685,credit or debit
+2026-11-26T13:19:20.064119Z,🟠 Known defect,reverse,5,506.7871685,reverse without a ledger journal (CBK-05/MNY-05)
+2026-11-26T13:16:43.31949Z,⚪ Normal,credit,20,511.7871685,credit or debit
+2026-11-26T13:16:26.147833Z,⚪ Normal,credit,20,491.7871685,credit or debit
+2026-11-26T13:15:37.515836Z,🟠 Known defect,reverse,5,471.7871685,reverse without a ledger journal (CBK-05/MNY-05)
+2026-11-26T13:15:36.990453Z,⚪ Normal,debit,5,466.7871685,credit or debit
+2026-11-26T13:15:25.207557Z,⚪ Normal,credit,5,471.7871685,credit or debit
+
+-- period semantics: wallets that have an operation in a time range (09:04:00Z-09:06:00Z) vs all time
+$ select currency, active_wallets_period, wallets_balance_gt_0_period, operations from wallets_metrics where row_kind = 'operation' and op_date >= '2026-11-26T09:04:00Z' and op_date < '2026-11-26T09:06:00Z'
+currency,active_wallets_period,wallets_balance_gt_0_period,operations
+-,0,0,55
+MBTC,25,25,137
+USDC,80,80,399
+ETH,45,44,232
+USDT,145,138,1160
+
+$ select currency, active_wallets_period, wallets_balance_gt_0_period, operations from wallets_metrics where row_kind = 'operation' and op_date >= '2026-11-26T13:00:00Z'
+currency,active_wallets_period,wallets_balance_gt_0_period,operations
+-,0,0,24
+MBTC,5,5,48
+USDC,10,10,172
+ETH,10,10,94
+USDT,25,25,609
+

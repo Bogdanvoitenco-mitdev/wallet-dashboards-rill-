@@ -1,0 +1,11 @@
+runtime Canvas 'wallets' (read back from the Docker Rill API):
+ filters: {"filtersEnabled": true, "pinnedFilters": ["tenant_id", "brand_id", "level_name"], "requiredFilters": []}
+ rows: 5 components: ['wallets--component-0-0', 'wallets--component-1-0', 'wallets--component-2-0', 'wallets--component-3-0', 'wallets--component-4-0']
+ - wallets--component-0-0: markdown, 7 lines, first line '**Legend**'
+ - wallets--component-1-0: bar_chart {"color": {"colorMapping": [{"color": "#d62728", "value": "🔴 Critical"}, {"color": "#ff7f0e", "value": "🟠 Known defect"}, {"color": "#1f77b4", "value": "ℹ️ Refusal"}], "field": "level", "legendOrientation": "top", "limit": 4, "type": "nominal"}, "dimension_filters": "row_kind IN ('operation') AND level_rank IN (1, 2, 4)", "metrics_view": "wallets_metrics", "title": "Problems by reason", "x": {"field": "operations", "type": "quantitative", "zeroBasedOrigin": true}, "y": {"field": "level_key", "limit": 20, "sort": "-x", "type": "nominal"}}
+ - wallets--component-2-0: table '1. Currency' columns=['currency', 'active_wallets_period', 'frozen_wallets_period', 'wallets_balance_gt_0_period', 'balance_sum_text', 'operations', 'critical_ops', 'known_ops', 'refusal_ops', 'normal_ops']
+ - wallets--component-3-0: table '2. Level · reason (one row per operation; click the first column)' columns=['level_key', 'level_rank', 'level', 'level_reason', 'operations']
+ - wallets--component-4-0: table '3. Operations (newest first)' columns=['op_date', 'level', 'currency', 'category', 'sub_category', 'op_type', 'amount_exact', 'limit_exact', 'real_before_exact', 'real_after_exact', 'locked_before_exact', 'locked_after_exact', 'cancelled', 'user_id', 'player_id', 'wallet_id', 'tenant_id', 'brand_id', 'level_reason', 'reason', 'error_code', 'op_id']
+Available column anywhere: False
+level count measures: [('critical_ops', '🔴 Critical (count)'), ('known_ops', '🟠 Known defect (count)'), ('normal_ops', '⚪ Normal (count)'), ('refusal_ops', 'ℹ️ Refusal (count)')]
+level dimensions: [('level', 'Level (icon)'), ('level_name', 'Level'), ('level_reason', 'Level reason'), ('level_key', 'Level · reason (click)'), ('level_rank', '#')]

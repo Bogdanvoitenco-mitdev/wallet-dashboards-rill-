@@ -1,0 +1,119 @@
+== AC12/13/14 evidence through the Docker Rill metrics view (UTC 13:52:23)
+-- level values in the filter dimension (Critical has no rows now: the 🔴 count column shows 0)
+$ select level_name, operations from wallets_metrics where row_kind = 'operation' order by operations desc
+  LEVEL NAME     OPERATIONS  
+ -------------- ------------ 
+  Normal         5567        
+  Refusal        167         
+  Known defect   104         
+
+$ select level_name, count(*) from wallets_metrics where row_kind = 'wallet'
+Error: failed to execute query: rpc error: code = InvalidArgument desc = metrics sql: unsupported expression in select field (InvalidArgument)
+
+$ select currency, active_wallets_period, wallets_balance_gt_0_period, operations, critical_ops, known_ops, normal_ops, refusal_ops from wallets_metrics where level_name in ('Known defect') and row_kind = 'operation'
+  CURRENCY (4)    ACTIVE WALLETS PERIOD   WALLETS BALANCE GT 0 PERIOD   OPERATIONS   CRITICAL OPS   KNOWN OPS   NORMAL OPS   REFUSAL OPS  
+ --------------- ----------------------- ----------------------------- ------------ -------------- ----------- ------------ ------------- 
+  MBTC            8                       8                             9            0              9           0            0            
+  USDC            22                      22                            29           0              29          0            0            
+  ETH             13                      13                            15           0              15          0            0            
+  USDT            43                      42                            51           0              51          0            0            
+
+$ select currency, active_wallets_period, wallets_balance_gt_0_period, operations, critical_ops, known_ops, normal_ops, refusal_ops from wallets_metrics where level_name in ('Normal') and row_kind = 'operation'
+  CURRENCY (4)    ACTIVE WALLETS PERIOD   WALLETS BALANCE GT 0 PERIOD   OPERATIONS   CRITICAL OPS   KNOWN OPS   NORMAL OPS   REFUSAL OPS  
+ --------------- ----------------------- ----------------------------- ------------ -------------- ----------- ------------ ------------- 
+  ETH             55                      54                            640          0              0           640          0            
+  USDC            90                      90                            1035         0              0           1035         0            
+  USDT            175                     168                           3538         0              0           3538         0            
+  MBTC            30                      30                            354          0              0           354          0            
+
+$ select currency, active_wallets_period, wallets_balance_gt_0_period, operations, critical_ops, known_ops, normal_ops, refusal_ops from wallets_metrics where level_name in ('Refusal') and row_kind = 'operation'
+  CURRENCY   ACTIVE WALLETS PERIOD   WALLETS BALANCE GT 0 PERIOD   OPERATIONS   CRITICAL OPS   KNOWN OPS   NORMAL OPS   REFUSAL OPS  
+ ---------- ----------------------- ----------------------------- ------------ -------------- ----------- ------------ ------------- 
+  USDT       16                      15                            18           0              0           0            18           
+  -          0                       0                             149          0              0           0            149          
+
+-- wallet rows with the Level filter (worst level): wallet rows per level, and the old wallet-row measure
+$ select level_name, active_wallets from wallets_metrics where row_kind = 'wallet' order by level_name
+  LEVEL NAME     ACTIVE WALLETS  
+ -------------- ---------------- 
+  Known defect   86              
+  Normal         254             
+  Refusal        10              
+
+-- the chart's data: operations per level over time (hour grain) and the totals per level (must equal table 1)
+$ select level, operations from wallets_metrics where row_kind = 'operation' order by level
+  LEVEL             OPERATIONS  
+ ----------------- ------------ 
+  ℹ️ Refusal         167         
+  ⚪ Normal         5567        
+  🟠 Known defect   104         
+
+$ select level, date_trunc('hour', op_date) as hour, operations from wallets_metrics where row_kind = 'operation' order by hour, level
+  LEVEL (6)         HOUR                   OPERATIONS  
+ ----------------- ---------------------- ------------ 
+  ℹ️ Refusal         2026-11-26T09:00:00Z   142         
+  ⚪ Normal         2026-11-26T09:00:00Z   4664        
+  🟠 Known defect   2026-11-26T09:00:00Z   85          
+  ℹ️ Refusal         2026-11-26T13:00:00Z   25          
+  ⚪ Normal         2026-11-26T13:00:00Z   903         
+  🟠 Known defect   2026-11-26T13:00:00Z   19          
+
+$ select known_ops, normal_ops, refusal_ops, critical_ops, operations from wallets_metrics where row_kind = 'operation'
+  KNOWN OPS   NORMAL OPS   REFUSAL OPS   CRITICAL OPS   OPERATIONS  
+ ----------- ------------ ------------- -------------- ------------ 
+  104         5567         167           0              5838        
+
+== AC15: 'Problems by reason' bars = table 2 without Normal (UTC 14:10:01); same dimension_filters as the chart component
+$ select level_key, level, operations from wallets_metrics where row_kind = 'operation' and level_rank in (1, 2, 4) order by operations desc
+  LEVEL KEY (8)                                         LEVEL             OPERATIONS  
+ ----------------------------------------------------- ----------------- ------------ 
+  🟠 Known defect · reverse without a ledger journal    🟠 Known defect   96          
+  (CBK-05/MNY-05)                                                                     
+  ℹ️ Refusal · refused callback:invalid_signature        ℹ️ Refusal         80          
+  ℹ️ Refusal · refused callback:missing_signature        ℹ️ Refusal         69          
+  ℹ️ Refusal · R2 command rejected: hold_not_found       ℹ️ Refusal         8           
+  🟠 Known defect · MNY-07 amount has more decimals     🟠 Known defect   8           
+  than the currency allows                                                            
+  ℹ️ Refusal · R2 command rejected: insufficient_funds   ℹ️ Refusal         7           
+  ℹ️ Refusal · R2 command rejected: wallet_not_found     ℹ️ Refusal         2           
+  ℹ️ Refusal · R2 command rejected:                      ℹ️ Refusal         1           
+  operation_already_reserved                                                          
+
+$ select level_key, level_rank, operations from wallets_metrics where row_kind = 'operation' order by level_rank, operations desc
+  LEVEL KEY (14)                                              LEVEL RANK   OPERATIONS  
+ ----------------------------------------------------------- ------------ ------------ 
+  🟠 Known defect · reverse without a ledger journal          2            96          
+  (CBK-05/MNY-05)                                                                      
+  🟠 Known defect · MNY-07 amount has more decimals           2            8           
+  than the currency allows                                                             
+  ⚪ Normal · credit or debit                                 3            5228        
+  ⚪ Normal · refund                                          3            168         
+  ⚪ Normal · R2 reserve: real balance unchanged              3            71          
+  ⚪ Normal · bet limit change                                3            43          
+  ⚪ Normal · R2 settle: real balance lowered by the amount   3            31          
+  ⚪ Normal · R2 release: real balance unchanged              3            26          
+  ℹ️ Refusal · refused callback:invalid_signature              4            80          
+  ℹ️ Refusal · refused callback:missing_signature              4            69          
+  ℹ️ Refusal · R2 command rejected: hold_not_found             4            8           
+  ℹ️ Refusal · R2 command rejected: insufficient_funds         4            7           
+  ℹ️ Refusal · R2 command rejected: wallet_not_found           4            2           
+  ℹ️ Refusal · R2 command rejected:                            4            1           
+  operation_already_reserved                                                           
+
+-- with a currency click (USDT): chart and table 2 queries
+$ select level_key, operations from wallets_metrics where row_kind = 'operation' and level_rank in (1, 2, 4) and currency in ('USDT') order by operations desc
+  LEVEL KEY (6)                                         OPERATIONS  
+ ----------------------------------------------------- ------------ 
+  🟠 Known defect · reverse without a ledger journal    43          
+  (CBK-05/MNY-05)                                                   
+  ℹ️ Refusal · R2 command rejected: hold_not_found       8           
+  🟠 Known defect · MNY-07 amount has more decimals     8           
+  than the currency allows                                          
+  ℹ️ Refusal · R2 command rejected: insufficient_funds   7           
+  ℹ️ Refusal · R2 command rejected: wallet_not_found     2           
+  ℹ️ Refusal · R2 command rejected:                      1           
+  operation_already_reserved                                        
+
+$ select level_key, operations from wallets_metrics where row_kind = 'operation' and currency in ('USDT') order by level_rank, operations desc
+Error: failed to execute query: rpc error: code = InvalidArgument desc = can't sort by "level_rank": name not present in context (InvalidArgument)
+

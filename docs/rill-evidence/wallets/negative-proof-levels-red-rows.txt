@@ -1,0 +1,7 @@
+1 | 🔴 Critical · R2 reserve changed the real balance | R2 reserve changed the real balance | 4772c944-3377-454c-aba2-98890e6ff724 | withdrawal_reserve | 4dd8ea6c-c511-4a57-987b-7cffae54c50f
+1 | 🔴 Critical · R2 settle did not lower the real balance by exactly its amount | R2 settle did not lower the real balance by exactly its amount | ba213ecb-3746-44c0-a404-150b2a71515d | withdrawal_settle | 75308456-c0d4-4577-a16a-562a2986b04d
+1 | 🔴 Critical · credit or debit without a ledger journal | credit or debit without a ledger journal | 506bc857-1b54-4a14-86eb-eb084dd13ab5 | credit | cccb22f6-b0ed-4f9a-92eb-f78ae36282f8
+1 | 🔴 Critical · event chain break; event with a negative balance | event chain break; event with a negative balance | 350b5079-0b94-4732-a89b-008edb04b9b3 | credit | 247e0b54-f41c-456b-b7c1-9943457d1614
+1 | 🔴 Critical · journal unbalanced or without postings | journal unbalanced or without postings | 23a0c5c3-0492-4440-9460-e763bff6e356 | credit | 3259942b-ec6f-4e01-b09b-f9391a8ee14e
+1 | 🔴 Critical · negative balance or locked above real | negative balance or locked above real | 7154bf3f-59c7-4be0-9a4a-81fd9a8983cc | credit | bd5da111-3991-496c-a264-58f7a294d653
+1 | 🔴 Critical · wallet balance differs from its newest event | wallet balance differs from its newest event | 68386653-e339-4bdd-9afd-4dbdf1140a1f | debit | ad39b006-4850-497a-a6c9-1e5aabe9f9c7

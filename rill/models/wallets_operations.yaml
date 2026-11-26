@@ -11,17 +11,20 @@ type: model
 # (INV-01); a credit or debit without a ledger journal, or a journal with unequal debit and credit totals or without postings (INV-04). The journal is found through the event
 # (source_event_id), through the R2 command (wallet_operation_results.ledger_journal_id) or, when it belongs to neither, it is its own row (source journal).
 # R2 command rows carry the amount and the AVAILABLE balance before/after read from the stored receipt (see rows_r2); the final select adds locked (from the ledger) and real (= available + locked) for them, so level 3 shows real, locked and available for every row that has them.
-# Level 3 shows amount_exact and the six balance columns real_/locked_/available_ before/after _exact (exact decimal text, trailing zeros trimmed); category_key is the combined level-2 key.
+# The exact decimal text columns (amount_exact, real_/locked_/available_ before/after _exact, trailing zeros trimmed; the dashboard shows real and locked, available = real - locked is not shown); category_key is the combined level-2 key.
 # real = available + locked; for R2 rows real and locked are CALCULATED from the ledger (the receipt only stores the available balance).
 # SINGLE SOURCE (S5/T7): this one statement also returns the wallet rows (row_kind wallet) and balance_sum_text, so one refresh = one PostgreSQL snapshot for the operation side and the wallet side.
 # It is the only model that reads the demo database on a schedule (every 2 minutes); wallets_rows (duckdb) is a plain copy of it and the metrics view follows. wallets_wallets is superseded (kept as a file
 # because a deleted file is not noticed by the running Rill): it has no schedule and nothing depends on it.
 # One operation has AT MOST ONE suspicious row: its reasons are combined in the reason text, sub_category is `new` when any reason is new, else `known cause`.
+# LEVELS (S5/T8): every operation row also carries ONE level (level_rank 1 critical = wallet error, 2 known defect, 3 normal, 4 refusal), its reason, level_key, op_primary ('Y' on one row per operation), cancelled (reverse/rollback: original type, reference, id),
+# limit_exact (bet_limit_change: the limit; such rows have no real/locked/available), the wallet's CURRENT status and real balance (wallet_now_*, for period semantics) and level_name (the plain level for the Level filter);
+# WALLET rows carry the worst level of their operations (Critical > Known defect > Refusal > Normal), so a Level filter keeps their counts. Level 3 of the dashboard shows real and locked only (available = real - locked stays in the result). The new columns are at the end of the result; all earlier columns are unchanged.
 connector: postgres_demo
 sql: |
   with ev as (
     select e.id, e.tenant_id, e.brand_id, e.player_id, e.user_id, e.wallet_id, e.currency, e.type, e.reference, e.amount, e.balance_before, e.balance_after,
-           e.inserted_at, c.decimals,
+           e.inserted_at, c.decimals, e.metadata,
            lag(e.balance_after) over w as prev_after, lag(e.type) over w as prev_type
     from transaction_events e join ref_currencies c on c.code = e.currency
     where e.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and e.brand_id = 'demo-brand'
@@ -74,21 +77,22 @@ sql: |
   jr as (
     select e.id, count(j.id) as journals, count(j.id) filter (where j.bad) as unbalanced
     from ev e left join jbal j on j.source_event_id = e.id group by e.id),
+  -- lrank/short (S5/T8): the level of each reason (1 critical = wallet error, 2 known wallet defect, 3 normal) and its short text; an operation gets its LOWEST rank, the short texts of that rank combined
   flags_all as (
-    select id, 1 as prec, 'reversed' as category, 'refund' as sub_category, null::text as cause, 'Gameplay refund of a bet (credit, reference refund)' as reason from ev where type = 'credit' and reference = 'refund'
-    union all select id, 1, 'reversed', 'rollback', null, 'Provider rollback of a bet (reverse event, reference rollback)' from ev where type = 'reverse' and reference = 'rollback'
-    union all select id, 1, 'reversed', 'reverse', null, 'API reversal of a credit or debit (reverse event, reference reverse)' from ev where type = 'reverse' and reference = 'reverse'
-    union all select id, 2, 'suspicious', 'known cause', 'mny07_precision', 'MNY-07: amount has more decimals than the currency allows (wallet accepts them)' from ev
+    select id, 1 as prec, 'reversed' as category, 'refund' as sub_category, null::text as cause, 'Gameplay refund of a bet (credit, reference refund)' as reason, 3 as lrank, 'refund'::text as short from ev where type = 'credit' and reference = 'refund'
+    union all select id, 1, 'reversed', 'rollback', null, 'Provider rollback of a bet (reverse event, reference rollback)', 3, 'rollback' from ev where type = 'reverse' and reference = 'rollback'
+    union all select id, 1, 'reversed', 'reverse', null, 'API reversal of a credit or debit (reverse event, reference reverse)', 3, 'reverse' from ev where type = 'reverse' and reference = 'reverse'
+    union all select id, 2, 'suspicious', 'known cause', 'mny07_precision', 'MNY-07: amount has more decimals than the currency allows (wallet accepts them)', 2, 'MNY-07 amount has more decimals than the currency allows' from ev
               where type in ('credit', 'debit') and amount % (10::numeric ^ (18 - decimals)) <> 0
-    union all select id, 2, 'suspicious', 'known cause', 'bet_limit_change', 'Bet limit change: the balance columns hold limit values (INV-02/03 known cause)' from ev where type = 'bet_limit_change'
-    union all select id, 2, 'suspicious', 'known cause', 'reverse_without_journal', 'CBK-05/MNY-05: reverse event without a ledger journal' from ev e
+    union all select id, 2, 'suspicious', 'known cause', 'bet_limit_change', 'Bet limit change: the balance columns hold limit values (INV-02/03 known cause)', 3, 'bet limit change' from ev where type = 'bet_limit_change'
+    union all select id, 2, 'suspicious', 'known cause', 'reverse_without_journal', 'CBK-05/MNY-05: reverse event without a ledger journal', 2, 'reverse without a ledger journal (CBK-05/MNY-05)' from ev e
               where type = 'reverse' and not exists (select 1 from ledger_journals j where j.source_event_id = e.id and j.tenant_id = e.tenant_id and j.brand_id = e.brand_id)
-    union all select id, 2, 'suspicious', 'new', null, 'Event chain break: balance_before differs from the previous balance_after, no confirmed cause' from brk where not known
-    union all select event_id, 2, 'suspicious', 'new', null, 'Wallet balance differs from its newest event, no confirmed cause' from wbad where differs and not known
-    union all select event_id, 2, 'suspicious', 'new', null, 'Wallet balance negative or locked balance above real balance' from wbad where negative
-    union all select id, 2, 'suspicious', 'new', null, 'Event with a negative balance' from ev where balance_before < 0 or balance_after < 0
-    union all select id, 2, 'suspicious', 'new', null, 'Credit or debit without a ledger journal' from jr join ev using (id) where ev.type in ('credit', 'debit') and jr.journals = 0
-    union all select id, 2, 'suspicious', 'new', null, 'Journal with unequal debit and credit totals or without postings' from jr where unbalanced > 0),
+    union all select id, 2, 'suspicious', 'new', null, 'Event chain break: balance_before differs from the previous balance_after, no confirmed cause', 1, 'event chain break' from brk where not known
+    union all select event_id, 2, 'suspicious', 'new', null, 'Wallet balance differs from its newest event, no confirmed cause', 1, 'wallet balance differs from its newest event' from wbad where differs and not known
+    union all select event_id, 2, 'suspicious', 'new', null, 'Wallet balance negative or locked balance above real balance', 1, 'negative balance or locked above real' from wbad where negative
+    union all select id, 2, 'suspicious', 'new', null, 'Event with a negative balance', 1, 'event with a negative balance' from ev where balance_before < 0 or balance_after < 0
+    union all select id, 2, 'suspicious', 'new', null, 'Credit or debit without a ledger journal', 1, 'credit or debit without a ledger journal' from jr join ev using (id) where ev.type in ('credit', 'debit') and jr.journals = 0
+    union all select id, 2, 'suspicious', 'new', null, 'Journal with unequal debit and credit totals or without postings', 1, 'journal unbalanced or without postings' from jr where unbalanced > 0),
   -- at most one suspicious row per operation: the reasons are combined, the known cause (the causes are exclusive by event type) is kept
   flags as (
     select id, prec, category, sub_category, cause, reason from flags_all where category <> 'suspicious'
@@ -155,7 +159,7 @@ sql: |
   opsfinal as (
   select s.*,
          -- exact text, trailing zeros trimmed (the dashboard shows these text columns, not summed measures, so nothing is rounded)
-         trim_scale(s.amount)::text as amount_exact,
+         case when s.op_type = 'bet_limit_change' then null else trim_scale(s.amount)::text end as amount_exact,
          trim_scale(s.real_before)::text as real_before_exact, trim_scale(s.real_after)::text as real_after_exact,
          trim_scale(s.locked_before)::text as locked_before_exact, trim_scale(s.locked_after)::text as locked_after_exact,
          trim_scale(s.available_before)::text as available_before_exact, trim_scale(s.available_after)::text as available_after_exact,
@@ -170,8 +174,8 @@ sql: |
     -- (before derived as in rows_r2), locked is the cumulative held postings through the command's own journal (after) or before it, real = available + locked (calculated).
     -- Rejected R2 commands, refused callbacks and orphan journals have none of these (empty).
     select m.*,
-           case when m.source = 'event' then m.balance_before when m.lk_b is not null and m.balance_before is not null then m.balance_before + (m.lk_b * 0.000000000000000001) end as real_before,
-           case when m.source = 'event' then m.balance_after when m.lk_a is not null and m.balance_after is not null then m.balance_after + (m.lk_a * 0.000000000000000001) end as real_after,
+           case when m.source = 'event' and m.op_type = 'bet_limit_change' then null when m.source = 'event' then m.balance_before when m.lk_b is not null and m.balance_before is not null then m.balance_before + (m.lk_b * 0.000000000000000001) end as real_before,
+           case when m.source = 'event' and m.op_type = 'bet_limit_change' then null when m.source = 'event' then m.balance_after when m.lk_a is not null and m.balance_after is not null then m.balance_after + (m.lk_a * 0.000000000000000001) end as real_after,
            case when m.source = 'event' then (m.lk_ev * 0.000000000000000001) when m.lk_b is not null then (m.lk_b * 0.000000000000000001) end as locked_before,
            case when m.source = 'event' then (m.lk_ev * 0.000000000000000001) when m.lk_a is not null then (m.lk_a * 0.000000000000000001) end as locked_after,
            case when m.source = 'event' then m.balance_before - (m.lk_ev * 0.000000000000000001) when m.source = 'r2_command' then m.balance_before end as available_before,
@@ -186,22 +190,73 @@ sql: |
                          where u.source = 'r2_command' and r.id::text = u.op_id and r.status = 'committed') jj on true
     ) m
   ) s),
+  -- LEVELS (S5/T8), exactly one per operation: 1 critical (wallet error), 2 known wallet defect, 3 normal, 4 refusal. An operation gets the LOWEST rank of its reasons (a critical reason wins over a known one),
+  -- and the short texts of that rank are combined. Events: from flags_all (an unflagged event is an ordinary credit or debit). R2 commands, orphan journals and callbacks: from their row.
+  -- Critical rule (e), R2 only, uses the T6 real balance (real = available + locked): a settle must lower the real balance by exactly its amount, a reserve or release must leave it unchanged;
+  -- a committed command whose real balance or amount cannot be derived (no receipt or journal) is critical too, because rule (e) cannot be checked.
+  lv_ev0 as (
+    select id, lrank, short from flags_all
+    union all select ev.id, 3, 'credit or debit' from ev where not exists (select 1 from flags_all f where f.id = ev.id)),
+  lv_ev as (
+    select a.id::text as op_id, 'event'::text as source, m.mn as lrank, string_agg(distinct a.short, '; ') as short
+    from lv_ev0 a join (select id, min(lrank) as mn from lv_ev0 group by id) m on m.id = a.id and a.lrank = m.mn group by a.id, m.mn),
+  lv_oth as (
+    select x.op_id, x.source,
+           case when x.category = 'rejected' then 4 when x.red <> '' then 1 else 3 end as lrank,
+           case when x.category = 'rejected' then x.refusal when x.red <> '' then x.red
+                else case x.op_type when 'withdrawal_settle' then 'R2 settle: real balance lowered by the amount'
+                                    else 'R2 ' || replace(x.op_type, 'withdrawal_', '') || ': real balance unchanged' end end as short
+    from (select o.op_id, o.source, o.category, o.op_type,
+                 case when o.source = 'r2_command' then 'R2 command rejected: ' || coalesce(o.error_code, 'rejected') else 'refused ' || coalesce(o.error_code, 'callback') end as refusal,
+                 case when o.source = 'journal' then 'journal unbalanced or without postings'
+                      when o.source = 'r2_command' then concat_ws('; ',
+                           case when o.sub_category = 'new' then 'journal unbalanced or without postings' end,
+                           case when o.real_before is null or o.real_after is null or (o.op_type = 'withdrawal_settle' and o.amount is null) then 'R2 real balance cannot be checked (no receipt amount or ledger link)'
+                                when o.op_type = 'withdrawal_settle' and o.real_before - o.real_after <> o.amount then 'R2 settle did not lower the real balance by exactly its amount'
+                                when o.op_type <> 'withdrawal_settle' and o.real_after <> o.real_before then 'R2 ' || replace(o.op_type, 'withdrawal_', '') || ' changed the real balance' end)
+                      else '' end as red
+          from opsfinal o where o.source <> 'event') x),
+  lvx as (
+    select l.source, l.op_id, l.lrank as level_rank, l.short as level_reason,
+           case l.lrank when 1 then '🔴 Critical' when 2 then '🟠 Known defect' when 3 then '⚪ Normal' else 'ℹ️ Refusal' end as level,
+           case l.lrank when 1 then '🔴 Critical' when 2 then '🟠 Known defect' when 3 then '⚪ Normal' else 'ℹ️ Refusal' end || ' · ' || l.short as level_key,
+           case l.lrank when 1 then 'Critical' when 2 then 'Known defect' when 3 then 'Normal' else 'Refusal' end as level_name,
+           -- what a reverse / rollback cancelled: the original type, its reference and its id from transaction_events.metadata (original_type, original_event_id); gameplay refunds carry no such key
+           case when e.metadata ? 'original_event_id' then coalesce(e.metadata->>'original_type', '?') || coalesce(' ' || oe.reference, '') || ' · ' || (e.metadata->>'original_event_id') end as cancelled,
+           case when e.type = 'bet_limit_change' and e.metadata ? 'new_limit' then trim_scale(((e.metadata->>'new_limit')::numeric * 0.000000000000000001)::numeric(38,18))::text end as limit_exact,
+           ww.status as wallet_now_status, (ww.real_balance * 0.000000000000000001)::numeric(38,18) as wallet_now_real
+    from (select * from lv_ev union all select op_id, source, lrank, short from lv_oth) l
+    left join ev e on l.source = 'event' and e.id::text = l.op_id
+    left join ev oe on oe.id::text = (e.metadata->>'original_event_id')
+    left join (select distinct on (source, op_id) source, op_id, wallet_id from opsfinal order by source, op_id) ow on ow.source = l.source and ow.op_id = l.op_id
+    left join wallets ww on ww.id::text = ow.wallet_id and ww.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and ww.brand_id = 'demo-brand'),
   -- wallet rows of the demo tenant, from the SAME statement (one PostgreSQL snapshot): the dashboard's wallet and operation numbers always come from one moment
   wal as (
     select 'wallet' as row_kind, w.id::text as op_id, 'wallet' as source, w.currency, 'wallet' as category, w.status as wallet_status, w.id::text as wallet_id, w.user_id, w.player_id,
            w.tenant_id, w.brand_id, w.inserted_at as op_date,
            (w.real_balance * 0.000000000000000001)::numeric(38,18) as real_balance, (w.locked_balance * 0.000000000000000001)::numeric(38,18) as locked_balance
     from wallets w where w.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and w.brand_id = 'demo-brand'),
+  -- the WORST level of the wallet's operations (Critical > Known defect > Refusal > Normal; a wallet without operations is Normal), so a Level filter keeps the wallets that have such operations
+  wlv as (
+    select ow.wallet_id, min(case x.level_rank when 1 then 1 when 2 then 2 when 4 then 3 else 4 end) as worst
+    from (select distinct on (source, op_id) source, op_id, wallet_id from opsfinal order by source, op_id) ow join lvx x on x.source = ow.source and x.op_id = ow.op_id
+    where ow.wallet_id is not null group by ow.wallet_id),
   sums as (select currency, sum(real_balance) as total from wal group by 1)
   -- one result: operation rows and wallet rows (columns of the other side NULL), plus balance_sum_text = the exact balance sum of the currency (trimmed decimal text) on every row of that currency
   select r.*, case when sm.total is null then null else trim_scale(sm.total)::text end as balance_sum_text
   from (
-    select o.*, null::text as wallet_status, null::numeric(38,18) as real_balance, null::numeric(38,18) as locked_balance from opsfinal o
+    select o.*, null::text as wallet_status, null::numeric(38,18) as real_balance, null::numeric(38,18) as locked_balance,
+           x.level_rank, x.level_reason, x.level, x.level_key, case when o.is_primary then 'Y' else '' end as op_primary, x.cancelled, x.limit_exact, x.wallet_now_status, x.wallet_now_real, x.level_name
+    from opsfinal o left join lvx x on x.source = o.source and x.op_id = o.op_id
     union all
     select w.row_kind, w.op_id, w.source, w.currency, w.category, null::text, null::text, null::text, null::text, w.wallet_id, w.user_id, w.player_id, w.tenant_id, w.brand_id, w.op_date,
            null::varchar, null::varchar, null::numeric, null::numeric, null::numeric, null::boolean, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric,
-           null::numeric, null::numeric, null::text, null::text, null::text, null::text, null::text, null::text, null::text, null::text, w.wallet_status, w.real_balance, w.locked_balance
-    from wal w) r
+           null::numeric, null::numeric, null::text, null::text, null::text, null::text, null::text, null::text, null::text, null::text, w.wallet_status, w.real_balance, w.locked_balance,
+           case coalesce(v.worst, 4) when 1 then 1 when 2 then 2 when 3 then 4 else 3 end, null::text,
+           case coalesce(v.worst, 4) when 1 then '🔴 Critical' when 2 then '🟠 Known defect' when 3 then 'ℹ️ Refusal' else '⚪ Normal' end,
+           null::text, null::text, null::text, null::text, null::text, null::numeric,
+           case coalesce(v.worst, 4) when 1 then 'Critical' when 2 then 'Known defect' when 3 then 'Refusal' else 'Normal' end
+    from wal w left join wlv v on v.wallet_id = w.wallet_id) r
   left join sums sm on sm.currency = r.currency
 refresh:
   every: 2m  # the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes (same pattern as the lab models)

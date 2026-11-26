@@ -1,0 +1,43 @@
+wallets negative proof (levels) 20261126T133728Z (scratch database wallet_e2e_demo_scratch_97019_25e325cd3a74 in wallet-e2e-demo-postgres-1)
+demo database counts before (wallets events journals postings results security_events), stable across two reads 12 s apart: 358 5543 5532 11095 3160 152
+lab database counts before: 3533 130325 130072 260281 121261 3502
+== the untouched demo database (read-only): levels and critical rows of the model
+operations per level on the demo database (1 critical, 2 known defect, 3 normal, 4 refusal):
+2 | 104
+3 | 5567
+4 | 167
+critical rows on the demo database: 0 (expected 0)
+scratch copy counts: 358 5543 5532 11095 3160 152 (demo at the time of the copy: 358 5543 5532 11095 3160 152)
+baseline on the scratch copy: critical rows 0 (expected 0); operations per level:
+2 | 104
+3 | 5567
+4 | 167
+scratch: injected (a) chain break, (b) wallet balance off by 1, (c) locked above real, (d1) credit without journal, (d2) journal 3 debit / 2 credit, (e1) R2 settle receipt amount +1, (e2) R2 reserve postings +1
+== the Wallets model on the SCRATCH copy: operations per level, then the critical rows
+1 | 7
+2 | 104
+3 | 5563
+4 | 167
+1 | 🔴 Critical · R2 reserve changed the real balance | R2 reserve changed the real balance | 4772c944-3377-454c-aba2-98890e6ff724 | withdrawal_reserve | 4dd8ea6c-c511-4a57-987b-7cffae54c50f
+1 | 🔴 Critical · R2 settle did not lower the real balance by exactly its amount | R2 settle did not lower the real balance by exactly its amount | ba213ecb-3746-44c0-a404-150b2a71515d | withdrawal_settle | 75308456-c0d4-4577-a16a-562a2986b04d
+1 | 🔴 Critical · credit or debit without a ledger journal | credit or debit without a ledger journal | 506bc857-1b54-4a14-86eb-eb084dd13ab5 | credit | cccb22f6-b0ed-4f9a-92eb-f78ae36282f8
+1 | 🔴 Critical · event chain break; event with a negative balance | event chain break; event with a negative balance | 350b5079-0b94-4732-a89b-008edb04b9b3 | credit | 247e0b54-f41c-456b-b7c1-9943457d1614
+1 | 🔴 Critical · journal unbalanced or without postings | journal unbalanced or without postings | 23a0c5c3-0492-4440-9460-e763bff6e356 | credit | 3259942b-ec6f-4e01-b09b-f9391a8ee14e
+1 | 🔴 Critical · negative balance or locked above real | negative balance or locked above real | 7154bf3f-59c7-4be0-9a4a-81fd9a8983cc | credit | bd5da111-3991-496c-a264-58f7a294d653
+1 | 🔴 Critical · wallet balance differs from its newest event | wallet balance differs from its newest event | 68386653-e339-4bdd-9afd-4dbdf1140a1f | debit | ad39b006-4850-497a-a6c9-1e5aabe9f9c7
+critical rows on the scratch copy: 7 (expected 7)
+OK   rule a: critical row 'event chain break' on wallet 350b5079-0b94-4732-a89b-008edb04b9b3
+OK   rule b: critical row 'wallet balance differs from its newest event' on wallet 68386653-e339-4bdd-9afd-4dbdf1140a1f
+OK   rule c: critical row 'negative balance or locked above real' on wallet 7154bf3f-59c7-4be0-9a4a-81fd9a8983cc
+OK   rule d1: critical row 'credit or debit without a ledger journal' on wallet 506bc857-1b54-4a14-86eb-eb084dd13ab5
+OK   rule d2: critical row 'journal unbalanced or without postings' on wallet 23a0c5c3-0492-4440-9460-e763bff6e356
+OK   rule e1: critical row 'R2 settle did not lower the real balance by exactly its amount' on wallet ba213ecb-3746-44c0-a404-150b2a71515d
+OK   rule e2: critical row 'R2 reserve changed the real balance' on wallet 4772c944-3377-454c-aba2-98890e6ff724
+level 2: baseline 104, scratch 104
+level 4: baseline 167, scratch 167
+== the same evaluation on the untouched demo database again (read-only)
+critical rows on the demo database after the proof: 0 (expected 0)
+scratch database present after the drop: 0 (expected 0); databases now: casino_wallet_prod,postgres,template0,template1
+demo database counts after: 358 5543 5532 11095 3160 152
+lab database counts after: 3533 130325 130072 260281 121261 3502
+NEGATIVE PROOF OBSERVED: each of the critical rules (a)..(e) is shown as a critical row with its reason and wallet in the scratch copy (7 critical rows, nothing else moved); demo database 0 critical rows before and after, counts equal; lab counts equal; scratch removed

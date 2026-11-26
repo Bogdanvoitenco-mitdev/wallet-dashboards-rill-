@@ -1,0 +1,22 @@
+2026-11-26T14:32:16.904 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "15.664s
+2026-11-26T14:32:16.905 INFO Reconciling resource {"name": "wallets_metrics", "type": "MetricsView"}
+2026-11-26T14:32:19.025 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed":
+2026-11-26T14:34:02.007 INFO Reconciling resource {"name": "wallets_operations", "type": "Model"}
+2026-11-26T14:34:21.552 INFO Reconciled resource {"name": "wallets_operations", "type": "Model", "elapsed": "1
+2026-11-26T14:34:21.552 INFO Reconciling resource {"name": "wallets_rows", "type": "Model"}
+2026-11-26T14:34:25.650 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "4.098s"
+2026-11-26T14:34:25.650 INFO Reconciling resource {"name": "wallets_metrics", "type": "MetricsView"}
+2026-11-26T14:34:33.237 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed":
+2026-11-26T14:36:22.008 INFO Reconciling resource {"name": "wallets_operations", "type": "Model"}
+2026-11-26T14:36:35.662 INFO Reconciled resource {"name": "wallets_operations", "type": "Model", "elapsed": "1
+2026-11-26T14:36:35.662 INFO Reconciling resource {"name": "wallets_rows", "type": "Model"}
+2026-11-26T14:36:41.792 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "6.13s"}
+2026-11-26T14:36:41.793 INFO Reconciling resource {"name": "wallets_metrics", "type": "MetricsView"}
+2026-11-26T14:36:41.814 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed":
+2026-11-26T14:38:36.006 INFO Reconciling resource {"name": "wallets_operations", "type": "Model"}
+2026-11-26T14:38:53.387 INFO Reconciled resource {"name": "wallets_operations", "type": "Model", "elapsed": "1
+2026-11-26T14:38:53.387 INFO Reconciling resource {"name": "wallets_rows", "type": "Model"}
+2026-11-26T14:38:59.247 INFO Reconciled resource {"name": "wallets_rows", "type": "Model", "elapsed": "5.859s"
+2026-11-26T14:38:59.247 INFO Reconciling resource {"name": "wallets_metrics", "type": "MetricsView"}
+2026-11-26T14:39:01.462 INFO Reconciled resource {"name": "wallets_metrics", "type": "MetricsView", "elapsed":
+2026-11-26T14:40:54.001 INFO Reconciling resource {"name": "wallets_operations", "type": "Model"}

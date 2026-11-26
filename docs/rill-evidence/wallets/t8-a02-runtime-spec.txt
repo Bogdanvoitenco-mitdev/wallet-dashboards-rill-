@@ -1,0 +1,113 @@
+runtime components: ['markdown', 'custom_chart', 'table', 'table', 'table'] | errors: ['', '', '', '', ''] | canvas error: 
+chart renderer: custom_chart
+metrics_sql: ["SELECT reason_short, level, operations FROM wallets_metrics WHERE row_kind = 'operation' AND level_rank IN (1, 2, 4) ORDER BY operations DESC LIMIT 20\n"]
+vega_spec: {
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": "container",
+  "height": "container",
+  "autosize": {
+    "type": "fit"
+  },
+  "title": "Problems by reason",
+  "data": {
+    "name": "query1"
+  },
+  "encoding": {
+    "y": {
+      "field": "reason_short",
+      "type": "nominal",
+      "sort": "-x",
+      "title": null,
+      "axis": {
+        "labelLimit": 420,
+        "labelFontSize": 12
+      }
+    },
+    "x": {
+      "field": "operations",
+      "type": "quantitative",
+      "title": "Operations",
+      "axis": {
+        "format": "d",
+        "tickMinStep": 1
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "height": {
+          "band": 0.7
+        }
+      },
+      "encoding": {
+        "color": {
+          "field": "level",
+          "type": "nominal",
+          "title": "Level",
+          "scale": {
+            "domain": [
+              "🔴 Critical",
+              "🟠 Known defect",
+              "ℹ️ Refusal"
+            ],
+            "range": [
+              "#d62728",
+              "#ff7f0e",
+              "#1f77b4"
+            ]
+          },
+          "legend": {
+            "orient": "top"
+          }
+        },
+        "tooltip": [
+          {
+            "field": "reason_short",
+            "type": "nominal",
+            "title": "Reason"
+          },
+          {
+            "field": "level",
+            "type": "nominal",
+            "title": "Level"
+          },
+          {
+            "field": "operations",
+            "type": "quantitative",
+            "title": "Operations"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 4,
+        "fontSize": 12
+      },
+      "encoding": {
+        "text": {
+          "field": "operations",
+          "type": "quantitative",
+          "format": "d"
+        }
+      }
+    }
+  ]
+}
+
+canvas row heights: [230, 440, 330, 360, 620]
+  REASON SHORT (8)                 LEVEL             OPERATIONS  
+ -------------------------------- ----------------- ------------ 
+  CBK-05 reverse without journal   🟠 Known defect   96          
+  Invalid callback signature       ℹ️ Refusal         80          
+  Missing callback signature       ℹ️ Refusal         69          
+  MNY-07 extra decimals            🟠 Known defect   8           
+  R2: hold not found               ℹ️ Refusal         8           
+  R2: insufficient funds           ℹ️ Refusal         7           
+  R2: wallet not found             ℹ️ Refusal         2           
+  R2: already reserved             ℹ️ Refusal         1           

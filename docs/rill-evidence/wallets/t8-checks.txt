@@ -1,0 +1,35 @@
+check time (UTC): 14:08:58
+rill validate rill: exit=0
+tools/check_all.sh: exit=0 ALL OK
+stack/demo.sh status: exit=0
+stack/lab.sh status: exit=0
+stack/demo.sh seed --verify-only (manifest.json only; the demo now also holds batch 2, so a difference is expected here):
+demo_seed: manifest vs database: 42 DIFFERENCES
+   /currencies/ETH/operations/normal: manifest 528 != database 620
+lab counts (before = T7-A02 file, same lab, untouched): identical
+other dashboards / lab models / metrics diff lines:        0
+Reconcile failed lines for wallets since the first T8 save (13:13 UTC):        0
+ M README.md
+ M docs/DEMO.md
+ M docs/REPORT.md
+ M docs/rill-evidence/wallets/compare_manifest.py
+ M docs/rill-evidence/wallets/manifest-vs-dashboard.md
+ M rill/dashboards/wallets.yaml
+ M rill/metrics/wallets_metrics.yaml
+ M rill/models/wallets_operations.yaml
+?? docs/rill-evidence/wallets/negative-proof-levels-red-rows.txt
+?? docs/rill-evidence/wallets/negative-proof-levels.log
+?? docs/rill-evidence/wallets/negative_proof_levels.sh
+?? docs/rill-evidence/wallets/probe_refresh_t8.py
+?? docs/rill-evidence/wallets/t8-ac12-14.txt
+?? docs/rill-evidence/wallets/t8-canvas-runtime-spec.txt
+?? docs/rill-evidence/wallets/t8-checks.txt
+?? docs/rill-evidence/wallets/t8-details.txt
+?? docs/rill-evidence/wallets/t8-level-db.txt
+?? docs/rill-evidence/wallets/t8-levels.txt
+?? docs/rill-evidence/wallets/t8-probe-log.txt
+?? docs/rill-evidence/wallets/t8-probe.csv
+qa/s5-t8-error-levels
+scratch databases left in demo / lab postgres:
+postgres,template1,template0,casino_wallet_prod
+postgres,template1,template0,casino_wallet_prod

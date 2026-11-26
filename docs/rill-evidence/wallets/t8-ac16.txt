@@ -1,0 +1,54 @@
+== AC16 short chart labels through Rill (UTC 14:13:18)
+-- bars (the chart query: reason_short on the axis, colour = level) and table 2 (level_key), both without Normal for the comparison
+$ select reason_short, level, operations from wallets_metrics where row_kind = 'operation' and level_rank in (1, 2, 4) order by operations desc
+  REASON SHORT (8)                 LEVEL             OPERATIONS  
+ -------------------------------- ----------------- ------------ 
+  CBK-05 reverse without journal   🟠 Known defect   96          
+  Invalid callback signature       ℹ️ Refusal         80          
+  Missing callback signature       ℹ️ Refusal         69          
+  MNY-07 extra decimals            🟠 Known defect   8           
+  R2: hold not found               ℹ️ Refusal         8           
+  R2: insufficient funds           ℹ️ Refusal         7           
+  R2: wallet not found             ℹ️ Refusal         2           
+  R2: already reserved             ℹ️ Refusal         1           
+
+$ select level_key, operations from wallets_metrics where row_kind = 'operation' and level_rank in (1, 2, 4) order by operations desc
+  LEVEL KEY (8)                                         OPERATIONS  
+ ----------------------------------------------------- ------------ 
+  🟠 Known defect · reverse without a ledger journal    96          
+  (CBK-05/MNY-05)                                                   
+  ℹ️ Refusal · refused callback:invalid_signature        80          
+  ℹ️ Refusal · refused callback:missing_signature        69          
+  ℹ️ Refusal · R2 command rejected: hold_not_found       8           
+  🟠 Known defect · MNY-07 amount has more decimals     8           
+  than the currency allows                                          
+  ℹ️ Refusal · R2 command rejected: insufficient_funds   7           
+  ℹ️ Refusal · R2 command rejected: wallet_not_found     2           
+  ℹ️ Refusal · R2 command rejected:                      1           
+  operation_already_reserved                                        
+
+$ select reason_short, operations from wallets_metrics where row_kind = 'operation' and level_rank in (1, 2, 4) and currency in ('USDT') order by operations desc
+  REASON SHORT (6)                 OPERATIONS  
+ -------------------------------- ------------ 
+  CBK-05 reverse without journal   43          
+  R2: hold not found               8           
+  MNY-07 extra decimals            8           
+  R2: insufficient funds           7           
+  R2: wallet not found             2           
+  R2: already reserved             1           
+
+runtime components: ['markdown', 'bar_chart', 'table', 'table', 'table']
+runtime bar_chart spec: {"color": {"colorMapping": [{"color": "#d62728", "value": "🔴 Critical"}, {"color": "#ff7f0e", "value": "🟠 Known defect"}, {"color": "#1f77b4", "value": "ℹ️ Refusal"}], "field": "level", "legendOrientation": "top", "limit": 4, "type": "nominal"}, "dimension_filters": "row_kind IN ('operation') AND level_rank IN (1, 2, 4)", "metrics_view": "wallets_metrics", "title": "Problems by reason", "vl_config": "{\"axisY\": {\"labelLimit\": 420, \"labelFontSize\": 12}, \"view\": {\"continuousHeight\": 320}}\n", "x": {"field": "operations", "type": "quantitative", "zeroBasedOrigin": true}, "y": {"field": "reason_short", "limit": 20, "sort": "-x", "type": "nominal"}}
+canvas row heights: [230, 440, 330, 360, 620]
+== red reasons from the scratch-copy negative proof (negative-proof-levels-red-rows.txt) -> short chart labels (the same replace chain as the metrics view expression, applied in Python)
+R2 reserve changed the real balance  ->  R2 reserve: real changed  (24 chars)
+R2 settle did not lower the real balance by exactly its amount  ->  R2 settle: wrong real change  (28 chars)
+credit or debit without a ledger journal  ->  No ledger journal  (17 chars)
+event chain break; event with a negative balance  ->  Event chain break; Negative event balance  (41 chars)
+journal unbalanced or without postings  ->  Unbalanced journal  (18 chars)
+negative balance or locked above real  ->  Negative balance / locked above real  (36 chars)
+wallet balance differs from its newest event  ->  Wallet differs from newest event  (32 chars)
+all distinct: True | longest label: 41 chars | replace steps: 18
+== AC17: runtime components after the stacked_bar switch: ['markdown', 'stacked_bar', 'table', 'table', 'table']
+runtime chart spec: {"color": {"colorMapping": [{"color": "#d62728", "value": "🔴 Critical"}, {"color": "#ff7f0e", "value": "🟠 Known defect"}, {"color": "#1f77b4", "value": "ℹ️ Refusal"}], "field": "level", "legendOrientation": "top", "limit": 4, "type": "nominal"}, "dimension_filters": "row_kind IN ('operation') AND level_rank IN (1, 2, 4)", "metrics_view": "wallets_metrics", "title": "Problems by reason", "vl_config": "{\"axisY\": {\"labelLimit\": 420, \"labelFontSize\": 12}, \"view\": {\"continuousHeight\": 320}}\n", "x": {"field": "operations", "type": "quantitative", "zeroBasedOrigin": true}, "y": {"field": "reason_short", "limit": 20, "sort": "-x", "type": "nominal"}}
+component state errors: ['', '', '', '', '']

@@ -1,0 +1,48 @@
+== T8 evidence through the Docker Rill metrics view (UTC 13:23:33); demo stand after batch 2 (cumulative manifests)
+$ select critical_ops, critical_wallets, known_ops, normal_ops, refusal_ops from wallets_metrics where row_kind = 'operation'
+  CRITICAL OPS   CRITICAL WALLETS   KNOWN OPS   NORMAL OPS   REFUSAL OPS  
+ -------------- ------------------ ----------- ------------ ------------- 
+  0              0                  104         5567         167          
+
+$ select level_key, level_rank, operations from wallets_metrics where row_kind = 'operation' order by level_rank
+  LEVEL KEY (14)                                              LEVEL RANK   OPERATIONS  
+ ----------------------------------------------------------- ------------ ------------ 
+  🟠 Known defect · reverse without a ledger journal          2            96          
+  (CBK-05/MNY-05)                                                                      
+  🟠 Known defect · MNY-07 amount has more decimals           2            8           
+  than the currency allows                                                             
+  ⚪ Normal · bet limit change                                3            43          
+  ⚪ Normal · R2 reserve: real balance unchanged              3            71          
+  ⚪ Normal · refund                                          3            168         
+  ⚪ Normal · R2 settle: real balance lowered by the amount   3            31          
+  ⚪ Normal · credit or debit                                 3            5228        
+  ⚪ Normal · R2 release: real balance unchanged              3            26          
+  ℹ️ Refusal · refused callback:missing_signature              4            69          
+  ℹ️ Refusal · refused callback:invalid_signature              4            80          
+  ℹ️ Refusal · R2 command rejected:                            4            1           
+  operation_already_reserved                                                           
+  ℹ️ Refusal · R2 command rejected: insufficient_funds         4            7           
+  ℹ️ Refusal · R2 command rejected: hold_not_found             4            8           
+  ℹ️ Refusal · R2 command rejected: wallet_not_found           4            2           
+
+$ select currency, active_wallets_period, frozen_wallets_period, wallets_balance_gt_0_period, operations, critical_ops, known_ops, normal_ops, refusal_ops from wallets_metrics where row_kind = 'operation'
+  CURRENCY (5)    ACTIVE WALLETS PERIOD   FROZEN WALLETS PERIOD   WALLETS BALANCE GT 0 PERIOD   OPERATIONS   CRITICAL OPS   KNOWN OPS   NORMAL OPS   REFUSAL OPS  
+ --------------- ----------------------- ----------------------- ----------------------------- ------------ -------------- ----------- ------------ ------------- 
+  -               0                       0                       0                             149          0              0           0            149          
+  MBTC            30                      0                       30                            363          0              9           354          0            
+  USDC            90                      0                       90                            1064         0              29          1035         0            
+  ETH             55                      0                       54                            655          0              15          640          0            
+  USDT            175                     0                       168                           3607         0              51          3538         18           
+
+$ select wallet_id, user_id, currency, problem_critical, problem_known, problem_refusals, last_problem, problem_order from wallets_metrics where row_kind = 'operation' and level_rank in (1, 2, 4) and wallet_id not in ('') order by problem_order desc
+  WALLET ID (8)                          USER ID          CURRENCY   PROBLEM CRITICAL   PROBLEM KNOWN   PROBLEM REFUSALS   LAST PROBLEM     PROBLEM ORDER  
+ -------------------------------------- ---------------- ---------- ------------------ --------------- ------------------ ---------------- --------------- 
+  6e57ad91-d95f-4740-a856-4c50c947fef7   demo_user_1012   USDT       0                  3               0                  20261126131920   3000           
+  fde8c87b-923f-4aec-bf1e-48f18781e29e   demo_user_0147   USDT       0                  3               0                  20261126090806   3000           
+  1055b3a5-7920-4e04-818e-a4a4939f42a5   demo_user_0068   USDT       0                  2               1                  20261126090654   2001           
+  d2d40225-3afe-45b2-946e-8ba932b9fb9e   demo_user_1050   MBTC       0                  2               0                  20261126131603   2000           
+  ae3f7dcd-b993-46a0-b478-c35efcccdf9e   demo_user_0053   USDC       0                  2               0                  20261126090620   2000           
+  cab9d937-ea11-4abc-8279-408cbab80c2a   demo_user_0085   USDC       0                  2               0                  20261126090816   2000           
+  55ff1b79-49c1-4d2b-822e-c25fbc2dc995   demo_user_0126   ETH        0                  2               0                  20261126090649   2000           
+  35905a2f-d919-48ff-923d-da405d0148bd   demo_user_0091   USDT       0                  2               0                  20261126090822   2000           
+

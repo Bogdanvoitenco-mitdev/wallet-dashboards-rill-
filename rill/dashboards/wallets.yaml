@@ -1,47 +1,165 @@
 type: canvas
 display_name: "Wallets"
-# Demo stand only (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand; see docs/DEMO.md). Three levels: click a currency row (level 1), then a category row (level 2): the
-# click filters the whole canvas, level 3 lists the operations. Default range: all time.
+# S5/T8: error levels. Demo stand only (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand; see docs/DEMO.md). Three tables: click a currency row (table 1), then a level row (table 2): the
+# click filters the whole canvas, table 3 lists the operations. Looking at one wallet = the "+" filter on User id / Wallet id. Default range: all time.
 filters:
   enable: true
   pinned:
     - tenant_id
     - brand_id
+    - level_name
 time_ranges:
   - inf
+  - P7D
+  - P1D
+  - PT6H
 defaults:
   time_range: inf
 rows:
-  - height: 110px
+  - height: 230px
     items:
       - width: 12
         markdown:
           content: |
-            **Wallets** (demo stand). 1. Click a currency. 2. Click a category row (its first column, e.g. `suspicious · r2_settle`). 3. Read the operations, newest first; amounts and balances are exact; locked, available and (for R2 rows) real balances are calculated from the ledger. The data refreshes every 2 minutes (new demo data shows within about 2 minutes). Level 3 refreshes a few seconds after a click. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.
+            **Legend**
+            - 🔴 **Critical**: the wallet made an error, the money does not add up. Act now.
+            - 🟠 **Known defect**: a confirmed wallet bug (CBK-05/MNY-05 reverse without a ledger journal, MNY-07 extra decimals). No action unless the count grows.
+            - ⚪ **Normal**: expected behaviour (ordinary operations, bet-limit changes, R2 withdrawal steps, reversals with a journal).
+            - ℹ️ **Refusal**: the wallet correctly refused (insufficient funds, hold not found, invalid or missing callback signature).
+            - **Real balance**: all money on the wallet. **Locked**: the part reserved for a withdrawal.
+            - Data refreshes every 2 minutes.
+  - height: 440px
+    items:
+      - width: 12
+        custom_chart:
+          metrics_sql:
+            - |
+              SELECT reason_short, level, operations FROM wallets_metrics WHERE row_kind = 'operation' AND level_rank IN (1, 2, 4) ORDER BY operations DESC LIMIT 20
+          vega_spec: |
+            {
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "width": "container",
+              "height": "container",
+              "autosize": {
+                "type": "fit"
+              },
+              "title": "Problems by reason",
+              "data": {
+                "name": "query1"
+              },
+              "encoding": {
+                "y": {
+                  "field": "reason_short",
+                  "type": "nominal",
+                  "sort": "-x",
+                  "title": null,
+                  "axis": {
+                    "labelLimit": 420,
+                    "labelFontSize": 12
+                  }
+                },
+                "x": {
+                  "field": "operations",
+                  "type": "quantitative",
+                  "title": "Operations",
+                  "axis": {
+                    "format": "d",
+                    "tickMinStep": 1
+                  }
+                }
+              },
+              "layer": [
+                {
+                  "mark": {
+                    "type": "bar",
+                    "height": {
+                      "band": 0.7
+                    }
+                  },
+                  "encoding": {
+                    "color": {
+                      "field": "level",
+                      "type": "nominal",
+                      "title": "Level",
+                      "scale": {
+                        "domain": [
+                          "🔴 Critical",
+                          "🟠 Known defect",
+                          "ℹ️ Refusal"
+                        ],
+                        "range": [
+                          "#d62728",
+                          "#ff7f0e",
+                          "#1f77b4"
+                        ]
+                      },
+                      "legend": {
+                        "orient": "top"
+                      }
+                    },
+                    "tooltip": [
+                      {
+                        "field": "reason_short",
+                        "type": "nominal",
+                        "title": "Reason"
+                      },
+                      {
+                        "field": "level",
+                        "type": "nominal",
+                        "title": "Level"
+                      },
+                      {
+                        "field": "operations",
+                        "type": "quantitative",
+                        "title": "Operations"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "mark": {
+                    "type": "text",
+                    "align": "left",
+                    "baseline": "middle",
+                    "dx": 4,
+                    "fontSize": 12
+                  },
+                  "encoding": {
+                    "text": {
+                      "field": "operations",
+                      "type": "quantitative",
+                      "format": "d"
+                    }
+                  }
+                }
+              ]
+            }
   - height: 330px
     items:
       - width: 12
         table:
           metrics_view: wallets_metrics
           title: "1. Currency"
-          columns: [currency, active_wallets, frozen_wallets, wallets_balance_gt_0, balance_sum_text, operations, suspicious, rejected]
-  - height: 320px
+          columns: [currency, active_wallets_period, frozen_wallets_period, wallets_balance_gt_0_period, balance_sum_text, operations, critical_ops, known_ops, refusal_ops, normal_ops]
+  - height: 360px
     items:
       - width: 12
         table:
           metrics_view: wallets_metrics
-          title: "2. Category (an operation can be in two categories; click the first column)"
+          title: "2. Level · reason (one row per operation; click the first column)"
           dimension_filters: row_kind IN ('operation')
-          columns: [category_key, category, sub_category, cause, category_rows]
+          sort_by: level_rank
+          sort_dir: asc
+          columns: [level_key, level_rank, level, level_reason, operations]
   - height: 620px
     items:
       - width: 12
         table:
           metrics_view: wallets_metrics
           title: "3. Operations (newest first)"
-          dimension_filters: row_kind IN ('operation')
+          dimension_filters: row_kind IN ('operation') AND op_primary IN ('Y')
           click_to_filter: false
           hide_totals_row: true
           sort_by: op_date
           sort_dir: desc
-          columns: [op_date, currency, category, sub_category, op_type, amount_exact, real_before_exact, real_after_exact, locked_before_exact, locked_after_exact, available_before_exact, available_after_exact, user_id, player_id, wallet_id, tenant_id, brand_id, reason, error_code, op_id]
+          columns: [op_date, level, currency, category, sub_category, op_type, amount_exact, limit_exact, real_before_exact, real_after_exact, locked_before_exact, locked_after_exact, cancelled, user_id, player_id, wallet_id, tenant_id, brand_id, level_reason, reason, error_code, op_id]

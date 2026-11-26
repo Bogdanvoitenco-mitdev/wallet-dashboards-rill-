@@ -1,0 +1,7 @@
+== read-only psql evaluation of the model SQL on the demo DB (UTC 13:52:43): operations and distinct wallets per level, and wallet rows per worst level (row_kind | level | rows | distinct wallets)
+operation | Known defect | 104 | 86
+operation | Normal | 5567 | 350
+operation | Refusal | 167 | 16
+wallet | Known defect | 86 | 86
+wallet | Normal | 254 | 254
+wallet | Refusal | 10 | 10
