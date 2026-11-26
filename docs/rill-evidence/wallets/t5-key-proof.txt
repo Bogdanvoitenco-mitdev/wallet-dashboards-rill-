@@ -1,0 +1,31 @@
+== synthetic proof: the model's OWN CASE expression (extracted from the yaml) over VALUES, read-only
+suspicious | known cause | mny07_precision |  | suspicious · mny07_precision
+suspicious | new | mny07_precision |  | suspicious · new · mny07_precision
+suspicious | new |  |  | suspicious · new · none
+suspicious | known cause | r2_settle |  | suspicious · r2_settle
+suspicious | new | r2_settle |  | suspicious · new · r2_settle
+reversed | refund |  |  | reversed · refund
+reversed | rollback |  |  | reversed · rollback
+reversed | reverse |  |  | reversed · reverse
+rejected | rejected |  | insufficient_funds | rejected · insufficient_funds
+rejected | rejected |  | callback:invalid_signature | rejected · callback:invalid_signature
+normal | normal |  |  | normal
+== live data: key -> (category, sub_category, cause) is functional (rows below must be 0)
+0
+== live data: any (category, sub_category, cause) with more than one key (only the rejected error codes may split)
+rejected | rejected | - | 6
+== live data: all keys with counts (all currencies)
+normal | normal | normal | - | 4463
+rejected · callback:invalid_signature | rejected | rejected | - | 67
+rejected · callback:missing_signature | rejected | rejected | - | 58
+rejected · hold_not_found | rejected | rejected | - | 7
+rejected · insufficient_funds | rejected | rejected | - | 7
+rejected · operation_already_reserved | rejected | rejected | - | 1
+rejected · wallet_not_found | rejected | rejected | - | 2
+reversed · refund | reversed | refund | - | 141
+reversed · reverse | reversed | reverse | - | 33
+reversed · rollback | reversed | rollback | - | 47
+suspicious · bet_limit_change | suspicious | known cause | bet_limit_change | 36
+suspicious · mny07_precision | suspicious | known cause | mny07_precision | 5
+suspicious · r2_settle | suspicious | known cause | r2_settle | 24
+suspicious · reverse_without_journal | suspicious | known cause | reverse_without_journal | 80

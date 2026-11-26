@@ -12,33 +12,36 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 90px
+  - height: 110px
     items:
       - width: 12
         markdown:
           content: |
-            **Wallets** (demo stand). 1. Click a currency. 2. Click a category. 3. Read the operations. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.
+            **Wallets** (demo stand). 1. Click a currency. 2. Click a category row (its first column, e.g. `suspicious · r2_settle`). 3. Read the operations, newest first; amounts and balances are exact. Level 3 refreshes a few seconds after a click. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.
   - height: 330px
     items:
       - width: 12
         table:
           metrics_view: wallets_metrics
           title: "1. Currency"
-          columns: [currency, active_wallets, frozen_wallets, wallets_balance_gt_0, balance_sum, operations, suspicious, rejected]
-  - height: 300px
+          columns: [currency, active_wallets, frozen_wallets, wallets_balance_gt_0, balance_sum_text, operations, suspicious, rejected]
+  - height: 320px
     items:
       - width: 12
         table:
           metrics_view: wallets_metrics
-          title: "2. Category (an operation can be in two categories)"
+          title: "2. Category (an operation can be in two categories; click the first column)"
           dimension_filters: row_kind IN ('operation')
-          columns: [category, sub_category, cause, category_rows]
+          columns: [category_key, category, sub_category, cause, category_rows]
   - height: 620px
     items:
       - width: 12
         table:
           metrics_view: wallets_metrics
-          title: "3. Operations"
+          title: "3. Operations (newest first)"
           dimension_filters: row_kind IN ('operation')
           click_to_filter: false
-          columns: [op_date, currency, category, sub_category, op_type, amount, balance_before, balance_after, user_id, player_id, wallet_id, tenant_id, brand_id, reason, error_code, op_id]
+          hide_totals_row: true
+          sort_by: op_date
+          sort_dir: desc
+          columns: [op_date, currency, category, sub_category, op_type, amount_exact, balance_before_exact, balance_after_exact, user_id, player_id, wallet_id, tenant_id, brand_id, reason, error_code, op_id]

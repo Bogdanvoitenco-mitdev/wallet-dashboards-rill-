@@ -1,0 +1,12 @@
+== component specs as the runtime holds them (readback via HTTP)
+component-0-0 markdown {"content": "**Wallets** (demo stand). 1. Click a currency. 2. Click a category row (its first column, e.g. `suspicious · r2_settle`). 3. Read the operations, newest first; amounts and balances are exact. Level 3 refreshes a few seconds after a click. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.\n"}
+component-1-0 table {"columns": ["currency", "active_wallets", "frozen_wallets", "wallets_balance_gt_0", "balance_sum_text", "operations", "suspicious", "rejected"], "title": "1. Currency"}
+component-2-0 table {"columns": ["category_key", "category", "sub_category", "cause", "category_rows"], "dimension_filters": "row_kind IN ('operation')", "title": "2. Category (an operation can be in two categories; click the first column)"}
+component-3-0 table {"click_to_filter": false, "columns": ["op_date", "currency", "category", "sub_category", "op_type", "amount_exact", "balance_before_exact", "balance_after_exact", "user_id", "player_id", "wallet_id", "tenant_id", "brand_id", "reason", "error_code", "op_id"], "dimension_filters": "row_kind IN ('operation')", "hide_totals_row": true, "sort_by": "op_date", "sort_dir": "desc", "title": "3. Operations (newest first)"}
+
+== the aggregation the level-3 table can send: metrics-view API, sort by the DIMENSION op_date desc (HTTP POST)
+HTTP body keys ['schema', 'data', 'trace']
+{'amount_exact': '4829.5', 'op_date': '2026-11-26T09:08:26.86386Z', 'op_type': 'debit'}
+{'amount_exact': '864.95', 'op_date': '2026-11-26T09:08:26.815694Z', 'op_type': 'debit'}
+{'amount_exact': '4919', 'op_date': '2026-11-26T09:08:26.768728Z', 'op_type': 'debit'}
+

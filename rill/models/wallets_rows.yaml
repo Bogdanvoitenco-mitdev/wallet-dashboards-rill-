@@ -2,7 +2,12 @@ type: model
 # S5/T3: the rows of the Wallets dashboard: operation rows and wallet rows side by side (row_kind), columns not present on one side are NULL.
 # Static demo data: no refresh schedule (the models read the demo database once, when Rill loads them).
 connector: duckdb
+# balance_sum_text: the exact balance sum of the currency (trimmed decimal text) repeated on every row of that currency, so level 1 can show it as one text column without splitting the rows.
 sql: |
-  select * from wallets_operations
-  union all by name
-  select * from wallets_wallets
+  with base as (
+    select * from wallets_operations
+    union all by name
+    select * from wallets_wallets),
+  sums as (select currency, sum(real_balance) as total from wallets_wallets group by 1)
+  select b.*, case when s.total is null then null else rtrim(rtrim(cast(s.total as varchar), '0'), '.') end as balance_sum_text
+  from base b left join sums s on s.currency = b.currency

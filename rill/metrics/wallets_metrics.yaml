@@ -22,6 +22,11 @@ dimensions:
   - {name: tenant_id, display_name: Tenant, column: tenant_id}
   - {name: brand_id, display_name: Brand, column: brand_id}
   - {name: op_id, display_name: Operation id, column: op_id}
+  - {name: category_key, display_name: Category (click), column: category_key}
+  - {name: amount_exact, display_name: Amount, column: amount_exact}
+  - {name: balance_before_exact, display_name: Balance before, column: balance_before_exact}
+  - {name: balance_after_exact, display_name: Balance after, column: balance_after_exact}
+  - {name: balance_sum_text, display_name: "Balance sum (exact, currency precision)", column: balance_sum_text}
   - {name: op_date, display_name: Operation date, column: op_date}
 measures:
   - {name: active_wallets, display_name: Active wallets, expression: "count(*) filter (where row_kind = 'wallet' and wallet_status = 'active')"}

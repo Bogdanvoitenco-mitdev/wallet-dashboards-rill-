@@ -73,7 +73,7 @@ A 7th Rill dashboard, **Wallets**, shows wallets and their operations (balances,
     stack/demo.sh up && stack/demo.sh seed      # demo stand on 127.0.0.1 (wallet 4002, postgres 5434), then the demo data through the wallet API (about 5 minutes)
     stack/rill.sh up                            # if Rill is not running; then open http://localhost:9009 -> Wallets
 
-Read it in three levels: click a **currency** (wallets, balance, operations, suspicious, rejected), then a **category** (normal, reversed, suspicious known cause or new, rejected by error code), then read the **operations** with their wallet, user, amounts, reason and error code.
+Read it in three levels: click a **currency** (wallets, exact balance sum, operations, suspicious, rejected), then a **category** row (first column, e.g. `suspicious · r2_settle`, `reversed · refund`, `rejected · insufficient_funds`), then read the **operations**, newest first, with exact amounts and balances, wallet, user, reason and error code.
 Healthy: no `suspicious` / `new` rows; every number equals `demo/manifest.json` (300 wallets, 4891 operations). Limits: the wallet cannot freeze a wallet through its API (frozen is always 0) and stamps server time (no 30 day spread).
 Details, ports, ids, manifest and the wipe rules (`down --wipe` only on an explicit decision): [docs/DEMO.md](docs/DEMO.md). The click-through walk-through is done by a human or the sprint orchestrator after S5 (no browser was used to build it).
 

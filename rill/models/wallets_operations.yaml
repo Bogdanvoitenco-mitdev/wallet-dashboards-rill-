@@ -11,6 +11,7 @@ type: model
 # (INV-01); a credit or debit without a ledger journal, or a journal with unequal debit and credit totals or without postings (INV-04). The journal is found through the event
 # (source_event_id), through the R2 command (wallet_operation_results.ledger_journal_id) or, when it belongs to neither, it is its own row (source journal).
 # R2 command rows carry amount and balance before/after read from the stored receipt (see rows_r2): the balance columns of an R2 row are the AVAILABLE balance (real - locked); event rows show the real balance.
+# Level 3 shows amount_exact, balance_before_exact and balance_after_exact (exact decimal text, trailing zeros trimmed); category_key is the combined level-2 key.
 # One operation has AT MOST ONE suspicious row: its reasons are combined in the reason text, sub_category is `new` when any reason is new, else `known cause`.
 connector: postgres_demo
 sql: |
@@ -140,6 +141,14 @@ sql: |
            null::text, null::text, null::text, s.tenant_id, null::text, s.inserted_at, 'callback ' || coalesce(s.details->>'method', '') || ' ' || coalesce(s.details->>'path', ''), null::text,
            null::numeric(38,18), null::numeric(38,18), null::numeric(38,18), true
     from security_events s where s.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and s.event_type = 'signature_rejected')
-  select 'operation' as row_kind, * from rows_ev union all select 'operation', * from rows_r2 union all select 'operation', * from rows_journal union all select 'operation', * from rows_cb
+  select u.*,
+         -- the exact stored value as text, trailing zeros trimmed (the dashboard shows these text columns, not summed measures, so nothing is rounded)
+         trim_scale(u.amount)::text as amount_exact, trim_scale(u.balance_before)::text as balance_before_exact, trim_scale(u.balance_after)::text as balance_after_exact,
+         -- one clickable key per level-2 row, so a click lists exactly that row: normal | reversed · <refund|rollback|reverse> | rejected · <error code> |
+         -- suspicious · <known cause> (sub-category known cause) | suspicious · new · <known cause or none> (sub-category new: a row that also carries a known cause keeps it, after "new")
+         case u.category when 'normal' then 'normal' when 'reversed' then 'reversed · ' || u.sub_category
+                         when 'suspicious' then case when u.sub_category = 'known cause' then 'suspicious · ' || u.cause else 'suspicious · new · ' || coalesce(u.cause, 'none') end
+                         when 'rejected' then 'rejected · ' || coalesce(u.error_code, 'rejected') end as category_key
+  from (select 'operation' as row_kind, * from rows_ev union all select 'operation', * from rows_r2 union all select 'operation', * from rows_journal union all select 'operation', * from rows_cb) u
 output:
   connector: duckdb

@@ -1,0 +1,45 @@
+== read-only psql on the demo DB: the wallets_operations model SQL (new text columns), no Rill involved
+-- MNY-07 rows: model amount_exact vs the stored integer (x 1e-18) read straight from transaction_events
+d81135fb-4a79-429d-937b-e502f6959b6d | 212.9631711 | 5 | 217.9631711 | 212.9631711 | 217.9631711 | t
+e916db31-19b8-4d65-8658-fedf74371b80 | 288.2545677 | 205 | 493.2545677 | 288.2545677 | 493.2545677 | t
+0100add7-9a82-489c-8960-e5aa26f5cfc0 | 121.4481818 | 999 | 1120.4481818 | 121.4481818 | 1120.4481818 | t
+5591e788-0377-450a-ad71-295d83edbe83 | 471.6829788 | 70 | 541.6829788 | 471.6829788 | 541.6829788 | t
+b1b64824-7dfe-4452-811a-c474c15f9c13 | 305.0197152 | 31.8 | 336.8197152 | 305.0197152 | 336.8197152 | t
+-- ETH refund rows (first 5, newest first): before and after differ
+2026-11-26 09:08:11.106248 | ETH | refund | 0.0003 | 1.80354 | 1.80384 | demo_user_0125
+2026-11-26 09:07:26.424789 | ETH | refund | 0.0003 | 1.81149 | 1.81179 | demo_user_0125
+2026-11-26 09:07:17.740578 | ETH | refund | 0.003 | 1.79085 | 1.79385 | demo_user_0128
+2026-11-26 09:06:49.798166 | ETH | refund | 0.003 | 1.83714 | 1.84014 | demo_user_0129
+2026-11-26 09:06:49.563422 | ETH | refund | 0.0006 | 1.83969 | 1.84029 | demo_user_0138
+-- small ETH amounts (smallest 5 non-zero) exact
+2026-11-26 09:06:48.787558 | 0.00003 | 1.86084 | 1.86087
+2026-11-26 09:06:49.3099 | 0.00006 | 0.05964 | 0.0597
+2026-11-26 09:05:13.74275 | 0.00006 | 0.08688 | 0.08694
+2026-11-26 09:05:13.74275 | 0.00006 | 0.08688 | 0.08694
+2026-11-26 09:06:49.3099 | 0.00006 | 0.05964 | 0.0597
+-- level 2 keys for USDT (the combined dimension) and counts
+normal | 2793
+reversed · refund | 102
+suspicious · reverse_without_journal | 36
+suspicious · r2_settle | 24
+reversed · rollback | 23
+suspicious · bet_limit_change | 21
+reversed · reverse | 13
+rejected · hold_not_found | 7
+rejected · insufficient_funds | 7
+suspicious · mny07_precision | 5
+rejected · wallet_not_found | 2
+rejected · operation_already_reserved | 1
+-- r2_settle USDT rows (click filter category_key = suspicious · r2_settle)
+24 | 10.25 | 50.25
+-- ordering: newest first (first 3 rows of the level-3 list, no filter)
+2026-11-26 09:08:26.86386 | debit | 4829.5
+2026-11-26 09:08:26.815694 | debit | 864.95
+2026-11-26 09:08:26.768728 | debit | 4919
+-- rows with null exact text although the number exists (must be 0)
+0
+-- level-1 balance sum, exact text per currency (the value balance_sum_text carries)
+ETH | 19.828335
+MBTC | 277.0585
+USDC | 78112.35
+USDT | 338899.9554426

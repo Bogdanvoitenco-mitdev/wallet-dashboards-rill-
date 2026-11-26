@@ -1,0 +1,38 @@
+== Rill (Docker, wallets_metrics via metrics_sql) after the key change
+-- USDT keys
+  CATEGORY KEY (12)                       CATEGORY ROWS  
+ --------------------------------------- --------------- 
+  rejected · insufficient_funds           7              
+  rejected · wallet_not_found             2              
+  rejected · operation_already_reserved   1              
+  reversed · rollback                     23             
+  normal                                  2793           
+  suspicious · r2_settle                  24             
+  reversed · reverse                      13             
+  suspicious · bet_limit_change           21             
+  suspicious · mny07_precision            5              
+  reversed · refund                       102            
+  rejected · hold_not_found               7              
+  suspicious · reverse_without_journal    36             
+-- r2_settle USDT
+  CATEGORY ROWS  
+ --------------- 
+  24             
+-- mny07 USDT
+  CATEGORY ROWS  
+ --------------- 
+  5              
+-- ETH reversed · refund
+  CATEGORY ROWS  
+ --------------- 
+  13             
+-- any 'suspicious · new ·' key on the live data (expect none)
+No data found
+-- MNY-07 rows still exact (re-run: the first attempt of this one query ordered by a column it did not select)
+  OP DATE (5)                   AMOUNT EXACT   BALANCE AFTER EXACT  
+ ----------------------------- -------------- --------------------- 
+  2026-11-26T09:08:06.666815Z   305.0197152    336.8197152          
+  2026-11-26T09:07:19.559118Z   471.6829788    541.6829788          
+  2026-11-26T09:06:45.422664Z   121.4481818    1120.4481818         
+  2026-11-26T09:05:20.639858Z   288.2545677    493.2545677          
+  2026-11-26T09:04:46.916375Z   212.9631711    217.9631711          
