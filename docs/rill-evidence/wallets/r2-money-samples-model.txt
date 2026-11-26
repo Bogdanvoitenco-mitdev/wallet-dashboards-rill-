@@ -1,0 +1,11 @@
+== sample rows through the model (one per committed command type), op_id
+  OP TYPE              OP ID                                  USER ID          WALLET ID                              AMOUNT   BALANCE BEFORE   BALANCE AFTER   REASON                                                  
+ -------------------- -------------------------------------- ---------------- -------------------------------------- -------- ---------------- --------------- -------------------------------------------------------- 
+  withdrawal_release   e69cbc33-0729-4dd8-868f-c8407425037a   demo_user_0040   e508d83b-9345-445f-9a83-8031ac53ddbd   10.25    189.75           200             R2 release committed; balances shown are the AVAILABLE  
+                                                                                                                                                                balance (real - locked), not the real balance           
+  withdrawal_reserve   c9f6e198-e605-48a5-b7e8-dd6d1b274ebe   demo_user_0113   ba213ecb-3746-44c0-a404-150b2a71515d   50.25    500              449.75          R2 reserve committed; balances shown are the AVAILABLE  
+                                                                                                                                                                balance (real - locked), not the real balance           
+  withdrawal_settle    75308456-c0d4-4577-a16a-562a2986b04d   demo_user_0113   ba213ecb-3746-44c0-a404-150b2a71515d   50.25    449.75           449.75          R2 settle moves real_balance without an event row       
+                                                                                                                                                                (INV-02/03 known cause); balances shown are the         
+                                                                                                                                                                AVAILABLE balance (real - locked), not the real         
+                                                                                                                                                                balance                                                 

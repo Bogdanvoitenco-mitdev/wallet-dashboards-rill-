@@ -10,6 +10,7 @@ type: model
 # rill/models/lab_invariants.yaml (a violation with a confirmed cause stays with the cause row and is not a second suspicious row); a negative balance or locked above real
 # (INV-01); a credit or debit without a ledger journal, or a journal with unequal debit and credit totals or without postings (INV-04). The journal is found through the event
 # (source_event_id), through the R2 command (wallet_operation_results.ledger_journal_id) or, when it belongs to neither, it is its own row (source journal).
+# R2 command rows carry amount and balance before/after read from the stored receipt (see rows_r2): the balance columns of an R2 row are the AVAILABLE balance (real - locked); event rows show the real balance.
 # One operation has AT MOST ONE suspicious row: its reasons are combined in the reason text, sub_category is `new` when any reason is new, else `known cause`.
 connector: postgres_demo
 sql: |
@@ -104,11 +105,22 @@ sql: |
            case when r.status = 'rejected' then 'R2 command rejected by the wallet'
                 else concat_ws('; ', case when r.operation_type = 'withdrawal_settle' then 'R2 settle moves real_balance without an event row (INV-02/03 known cause)' end,
                                      case when jb.bad then 'Journal with unequal debit and credit totals or without postings' end,
-                                     case when r.operation_type <> 'withdrawal_settle' and not coalesce(jb.bad, false) then 'R2 ' || replace(r.operation_type, 'withdrawal_', '') || ' committed' end) end as reason,
+                                     case when r.operation_type <> 'withdrawal_settle' and not coalesce(jb.bad, false) then 'R2 ' || replace(r.operation_type, 'withdrawal_', '') || ' committed' end,
+                                     'balances shown are the AVAILABLE balance (real - locked), not the real balance') end as reason,
            r.error_code, w.id::text as wallet_id, r.player_id as user_id, r.player_id, r.tenant_id, r.brand_id, coalesce(r.committed_at, r.inserted_at) as op_date,
-           r.operation_type as op_type, null::text as reference, null::numeric(38,18) as amount, null::numeric(38,18) as balance_before, null::numeric(38,18) as balance_after,
+           r.operation_type as op_type, null::text as reference,
+           -- R2 money comes from the stored receipt (result_payload), exact numeric: amount = the gross leg moved (the first debit leg of posted_legs: reserve available -> held, settle held -> clearing + fee,
+           -- release held -> available); balance_after = resulting_balances[0].available_units, the AVAILABLE balance (real - locked) after the command; balance_before is derived from it:
+           -- reserve = after + amount, settle = after (held money was already out of the available balance), release = after - amount. A rejected command stores no legs and no balance: NULL.
+           case when r.status <> 'rejected' then (pl.amount_units * 0.000000000000000001)::numeric(38,18) end as amount,
+           case when r.status <> 'rejected' and pl.after_units is not null and pl.amount_units is not null then
+                ((pl.after_units + case r.operation_type when 'withdrawal_reserve' then pl.amount_units when 'withdrawal_release' then -pl.amount_units else 0 end) * 0.000000000000000001)::numeric(38,18) end as balance_before,
+           case when r.status <> 'rejected' and pl.after_units is not null then (pl.after_units * 0.000000000000000001)::numeric(38,18) end as balance_after,
            true as is_primary
     from wallet_operation_results r
+    left join lateral (select (select (l->>'amount_units')::numeric from jsonb_array_elements(coalesce(r.result_payload->'posted_legs', '[]'::jsonb)) l
+                                where l->>'side' = 'debit' order by (l->>'sequence')::int limit 1) as amount_units,
+                              (r.result_payload->'resulting_balances'->0->>'available_units')::numeric as after_units) pl on true
     left join wallet_operations o on o.id = r.operation_id and o.tenant_id = r.tenant_id and o.brand_id = r.brand_id
     left join jbal jb on jb.id = r.ledger_journal_id
     left join wallets w on w.tenant_id = r.tenant_id and w.brand_id = r.brand_id and w.user_id = r.player_id and w.currency = coalesce(o.gameplay_currency, 'USDT')

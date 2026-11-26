@@ -1,0 +1,4 @@
+== the same rows read from result_payload (read-only psql): amount = first debit leg, available after = resulting_balances[0]
+withdrawal_release | e69cbc33-0729-4dd8-868f-c8407425037a | demo_user_0040 | 10.2500000000000000 | 200.0000000000000000 | demo-op-1-443
+withdrawal_reserve | c9f6e198-e605-48a5-b7e8-dd6d1b274ebe | demo_user_0113 | 50.2500000000000000 | 449.7500000000000000 | demo-op-1-330
+withdrawal_settle | 75308456-c0d4-4577-a16a-562a2986b04d | demo_user_0113 | 50.2500000000000000 | 449.7500000000000000 | demo-op-1-330

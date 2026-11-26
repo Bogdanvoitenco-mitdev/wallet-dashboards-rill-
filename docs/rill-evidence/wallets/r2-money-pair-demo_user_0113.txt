@@ -1,0 +1,7 @@
+  OP TYPE (5)          AMOUNT   BALANCE BEFORE   BALANCE AFTER  
+ -------------------- -------- ---------------- --------------- 
+  withdrawal_reserve   50.25    500              449.75         
+  withdrawal_settle    50.25    449.75           449.75         
+  withdrawal_reserve   200.25   399.75           199.5          
+  withdrawal_settle    200.25   199.5            199.5          
+  withdrawal_reserve   null     null             null           

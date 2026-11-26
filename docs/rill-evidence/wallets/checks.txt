@@ -1,7 +1,18 @@
-check time (UTC): 09:34:18
 $ .tools/rill validate rill
 exit=0
-$ runtime resources (Docker Rill, HTTP)
+$ rows by source/category and suspicious new (demo data)
+  SOURCE (9)    CATEGORY     SUB CATEGORY   N      PRIM  
+ ------------- ------------ -------------- ------ ------ 
+  callback      rejected     rejected       125    125   
+  event         normal       normal         4379   4379  
+  event         reversed     refund         141    141   
+  event         reversed     reverse        33     33    
+  event         reversed     rollback       47     47    
+  event         suspicious   known cause    121    41    
+  r2_command    normal       normal         84     84    
+  r2_command    rejected     rejected       17     17    
+  r2_command    suspicious   known cause    24     24    
+$ resources
 Canvas wallets IDLE no error
 Component wallets--component-0-0 IDLE no error
 Component wallets--component-1-0 IDLE no error
@@ -11,21 +22,11 @@ MetricsView wallets_metrics IDLE no error
 Model wallets_operations IDLE no error
 Model wallets_rows IDLE no error
 Model wallets_wallets IDLE no error
-resources 40 by status {'IDLE': 29, 'PENDING': 6, 'RUNNING': 5} | resources with reconcileError: []
-container log 'Reconcile failed' lines: 0
-container log lines with "cancelled": 40
-2026-11-26T09:32:21.502	[34mINFO[0m	Reconciled resource	{"name": "wallet_invariants_metrics", "type": "MetricsView", "elapsed": "2.047s", "cancelled": true}
-2026-11-26T09:32:52.003	[34mINFO[0m	Reconciled resource	{"name": "invariants_data", "type": "Model", "elapsed": "9.749s", "cancelled": true}
-GET /canvas/wallets -> HTTP 200
-?? docs/rill-evidence/wallets/
-?? rill/dashboards/wallets.yaml
-?? rill/metrics/wallets_metrics.yaml
-?? rill/models/wallets_operations.yaml
-?? rill/models/wallets_rows.yaml
-?? rill/models/wallets_wallets.yaml
+resources 40 with reconcile error: []
+Reconcile failed lines: 0
 $ tools/check_all.sh
 exit=0
-135 passed in 3.81s
+135 passed in 3.73s
 ALL OK
 $ stack/demo.sh status
 exit=0
@@ -35,3 +36,12 @@ $ stack/demo.sh seed --verify-only
 demo_seed: manifest vs database: EQUAL
 demo_seed: suspicious_new (INV-02/03 without a confirmed cause) in the database: 0
 lab counts identical
+OK scan_secrets: no JWT, PEM or Authorization value found
+ M docs/rill-evidence/wallets/checks.txt
+ M rill/models/wallets_operations.yaml
+?? docs/rill-evidence/wallets/r2-money-after.txt
+?? docs/rill-evidence/wallets/r2-money-before.txt
+?? docs/rill-evidence/wallets/r2-money-pair-demo_user_0113.txt
+?? docs/rill-evidence/wallets/r2-money-samples-model.txt
+?? docs/rill-evidence/wallets/r2-money-samples-payload.txt
+ 2 files changed, 38 insertions(+), 17 deletions(-)

@@ -1,0 +1,9 @@
+== AFTER the fix: R2 command rows in the dashboard model (wallets_rows, Docker Rill)
+  OP TYPE (6)          STATUS      ROWS    WITH AMOUNT   WITH BEFORE   WITH AFTER  
+ -------------------- ----------- ------- ------------- ------------- ------------ 
+  withdrawal_release   committed   24      24            24            24          
+  withdrawal_release   rejected    3       0             0             0           
+  withdrawal_reserve   committed   60      60            60            60          
+  withdrawal_reserve   rejected    10      0             0             0           
+  withdrawal_settle    committed   24      24            24            24          
+  withdrawal_settle    rejected    4       0             0             0           
