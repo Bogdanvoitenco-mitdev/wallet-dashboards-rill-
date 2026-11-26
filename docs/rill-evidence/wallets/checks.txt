@@ -1,0 +1,37 @@
+check time (UTC): 09:34:18
+$ .tools/rill validate rill
+exit=0
+$ runtime resources (Docker Rill, HTTP)
+Canvas wallets IDLE no error
+Component wallets--component-0-0 IDLE no error
+Component wallets--component-1-0 IDLE no error
+Component wallets--component-2-0 IDLE no error
+Component wallets--component-3-0 IDLE no error
+MetricsView wallets_metrics IDLE no error
+Model wallets_operations IDLE no error
+Model wallets_rows IDLE no error
+Model wallets_wallets IDLE no error
+resources 40 by status {'IDLE': 29, 'PENDING': 6, 'RUNNING': 5} | resources with reconcileError: []
+container log 'Reconcile failed' lines: 0
+container log lines with "cancelled": 40
+2026-11-26T09:32:21.502	[34mINFO[0m	Reconciled resource	{"name": "wallet_invariants_metrics", "type": "MetricsView", "elapsed": "2.047s", "cancelled": true}
+2026-11-26T09:32:52.003	[34mINFO[0m	Reconciled resource	{"name": "invariants_data", "type": "Model", "elapsed": "9.749s", "cancelled": true}
+GET /canvas/wallets -> HTTP 200
+?? docs/rill-evidence/wallets/
+?? rill/dashboards/wallets.yaml
+?? rill/metrics/wallets_metrics.yaml
+?? rill/models/wallets_operations.yaml
+?? rill/models/wallets_rows.yaml
+?? rill/models/wallets_wallets.yaml
+$ tools/check_all.sh
+exit=0
+135 passed in 3.81s
+ALL OK
+$ stack/demo.sh status
+exit=0
+$ stack/lab.sh status
+exit=0
+$ stack/demo.sh seed --verify-only
+demo_seed: manifest vs database: EQUAL
+demo_seed: suspicious_new (INV-02/03 without a confirmed cause) in the database: 0
+lab counts identical

@@ -1,0 +1,133 @@
+type: model
+# S5/T3: one row per operation of the DEMO tenant (de0de0de-0000-4000-8000-000000000001, brand demo-brand) from the demo database through the read-only role (connector postgres_demo).
+# The tenant and brand filter is in every SELECT below: the wallet's own 8 dev-seed wallets (tenant 115ae229-...) never appear.
+# Operation = a money event (transaction_events), an R2 withdrawal command (wallet_operation_results, USDT) or a refused callback (security_events signature_rejected).
+# Categories are the manifest's (demo/manifest.json "classification", tools/demo_seed.py): an event may be in two categories (a reverse without journal is `reversed` AND
+# `suspicious`): such an event has one row per category and exactly one is_primary row, so counting is_primary rows counts each operation once.
+# Money is numeric(38,18) in whole units (the wallet stores integers x 10^18), scaled by the exact numeric 0.000000000000000001, never float and never a division.
+# Suspicious: KNOWN causes are mny07_precision (MNY-07), bet_limit_change and r2_settle (INV-02/03, ANSWER-6), reverse_without_journal (CBK-05/MNY-05); every other
+# violation is `new`: an INV-02 wallet balance that differs from its newest event, an INV-03 chain break, both with the SAME confirmed-cause predicates as
+# rill/models/lab_invariants.yaml (a violation with a confirmed cause stays with the cause row and is not a second suspicious row); a negative balance or locked above real
+# (INV-01); a credit or debit without a ledger journal, or a journal with unequal debit and credit totals or without postings (INV-04). The journal is found through the event
+# (source_event_id), through the R2 command (wallet_operation_results.ledger_journal_id) or, when it belongs to neither, it is its own row (source journal).
+# One operation has AT MOST ONE suspicious row: its reasons are combined in the reason text, sub_category is `new` when any reason is new, else `known cause`.
+connector: postgres_demo
+sql: |
+  with ev as (
+    select e.id, e.tenant_id, e.brand_id, e.player_id, e.user_id, e.wallet_id, e.currency, e.type, e.reference, e.amount, e.balance_before, e.balance_after,
+           e.inserted_at, c.decimals,
+           lag(e.balance_after) over w as prev_after, lag(e.type) over w as prev_type
+    from transaction_events e join ref_currencies c on c.code = e.currency
+    where e.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and e.brand_id = 'demo-brand'
+    window w as (partition by e.wallet_id order by e.inserted_at, e.id)),
+  settle as (
+    select j.wallet_id, j.inserted_at, p.amount
+    from ledger_journals j join ledger_postings p on p.journal_id = j.id and p.tenant_id = j.tenant_id and p.brand_id = j.brand_id
+    where j.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and j.brand_id = 'demo-brand' and j.journal_type = 'settlement' and p.side = 'debit'),
+  -- INV-03 (as in lab_invariants.yaml): the event does not start where the previous one ended; known = a bet_limit_change, or it starts at the last real-money balance minus the settles
+  brk as (
+    select x.id,
+           (x.type = 'bet_limit_change'
+            or (x.balance_before = coalesce(b.balance_after, 0) - coalesce((select sum(s.amount) from settle s where s.wallet_id = x.wallet_id
+                                                                          and (b.inserted_at is null or s.inserted_at > b.inserted_at) and s.inserted_at < x.inserted_at), 0)
+                and (x.prev_type = 'bet_limit_change' or exists (select 1 from settle s where s.wallet_id = x.wallet_id
+                                                                 and (b.inserted_at is null or s.inserted_at > b.inserted_at) and s.inserted_at < x.inserted_at)))) as known
+    from ev x
+    left join lateral (select e2.balance_after, e2.inserted_at from ev e2 where e2.wallet_id = x.wallet_id and e2.type <> 'bet_limit_change'
+                       and (e2.inserted_at, e2.id) < (x.inserted_at, x.id) order by e2.inserted_at desc, e2.id desc limit 1) b on true
+    where x.prev_after is not null and x.balance_before <> x.prev_after),
+  -- INV-02 (as in lab_invariants.yaml): the wallet's real balance differs from its newest event; known = a bet_limit_change newest event or a settle after the last real-money event
+  newest as (
+    select distinct on (w.id) w.id as wallet_id, w.real_balance, w.locked_balance, n.id as event_id, n.type as newest_type, n.balance_after
+    from wallets w join ev n on n.wallet_id = w.id
+    where w.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and w.brand_id = 'demo-brand'
+    order by w.id, n.inserted_at desc, n.id desc),
+  wbad as (
+    select nw.event_id,
+           (nw.real_balance = coalesce(b.balance_after, 0) - coalesce((select sum(s.amount) from settle s where s.wallet_id = nw.wallet_id
+                                                                      and (b.inserted_at is null or s.inserted_at > b.inserted_at)), 0)
+            and (nw.newest_type = 'bet_limit_change' or exists (select 1 from settle s where s.wallet_id = nw.wallet_id and (b.inserted_at is null or s.inserted_at > b.inserted_at)))) as known,
+           nw.real_balance <> nw.balance_after as differs,
+           (nw.real_balance < 0 or nw.locked_balance < 0 or nw.locked_balance > nw.real_balance) as negative
+    from newest nw
+    left join lateral (select e2.balance_after, e2.inserted_at from ev e2 where e2.wallet_id = nw.wallet_id and e2.type <> 'bet_limit_change'
+                       order by e2.inserted_at desc, e2.id desc limit 1) b on true),
+  -- INV-04 for every journal of the demo tenant, linked to an event or not: unequal debit and credit totals, or no postings at all
+  jbal as (
+    select j.id, j.source_event_id, j.wallet_id, j.journal_type, j.inserted_at,
+           coalesce(sum(case when p.side = 'debit' then p.amount else 0 end), 0) <> coalesce(sum(case when p.side = 'credit' then p.amount else 0 end), 0) or count(p.id) = 0 as bad
+    from ledger_journals j left join ledger_postings p on p.journal_id = j.id and p.tenant_id = j.tenant_id and p.brand_id = j.brand_id
+    where j.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and j.brand_id = 'demo-brand' group by j.id),
+  jr as (
+    select e.id, count(j.id) as journals, count(j.id) filter (where j.bad) as unbalanced
+    from ev e left join jbal j on j.source_event_id = e.id group by e.id),
+  flags_all as (
+    select id, 1 as prec, 'reversed' as category, 'refund' as sub_category, null::text as cause, 'Gameplay refund of a bet (credit, reference refund)' as reason from ev where type = 'credit' and reference = 'refund'
+    union all select id, 1, 'reversed', 'rollback', null, 'Provider rollback of a bet (reverse event, reference rollback)' from ev where type = 'reverse' and reference = 'rollback'
+    union all select id, 1, 'reversed', 'reverse', null, 'API reversal of a credit or debit (reverse event, reference reverse)' from ev where type = 'reverse' and reference = 'reverse'
+    union all select id, 2, 'suspicious', 'known cause', 'mny07_precision', 'MNY-07: amount has more decimals than the currency allows (wallet accepts them)' from ev
+              where type in ('credit', 'debit') and amount % (10::numeric ^ (18 - decimals)) <> 0
+    union all select id, 2, 'suspicious', 'known cause', 'bet_limit_change', 'Bet limit change: the balance columns hold limit values (INV-02/03 known cause)' from ev where type = 'bet_limit_change'
+    union all select id, 2, 'suspicious', 'known cause', 'reverse_without_journal', 'CBK-05/MNY-05: reverse event without a ledger journal' from ev e
+              where type = 'reverse' and not exists (select 1 from ledger_journals j where j.source_event_id = e.id and j.tenant_id = e.tenant_id and j.brand_id = e.brand_id)
+    union all select id, 2, 'suspicious', 'new', null, 'Event chain break: balance_before differs from the previous balance_after, no confirmed cause' from brk where not known
+    union all select event_id, 2, 'suspicious', 'new', null, 'Wallet balance differs from its newest event, no confirmed cause' from wbad where differs and not known
+    union all select event_id, 2, 'suspicious', 'new', null, 'Wallet balance negative or locked balance above real balance' from wbad where negative
+    union all select id, 2, 'suspicious', 'new', null, 'Event with a negative balance' from ev where balance_before < 0 or balance_after < 0
+    union all select id, 2, 'suspicious', 'new', null, 'Credit or debit without a ledger journal' from jr join ev using (id) where ev.type in ('credit', 'debit') and jr.journals = 0
+    union all select id, 2, 'suspicious', 'new', null, 'Journal with unequal debit and credit totals or without postings' from jr where unbalanced > 0),
+  -- at most one suspicious row per operation: the reasons are combined, the known cause (the causes are exclusive by event type) is kept
+  flags as (
+    select id, prec, category, sub_category, cause, reason from flags_all where category <> 'suspicious'
+    union all
+    select id, 2, 'suspicious', case when bool_or(sub_category = 'new') then 'new' else 'known cause' end, max(cause), string_agg(reason, '; ' order by reason)
+    from flags_all where category = 'suspicious' group by id),
+  rows_ev as (
+    select ev.id::text as op_id, 'event' as source, ev.currency, f.category, f.sub_category, f.cause, f.reason, null::text as error_code, ev.wallet_id::text as wallet_id,
+           ev.user_id, ev.player_id, ev.tenant_id, ev.brand_id, ev.inserted_at as op_date, ev.type as op_type, ev.reference,
+           (ev.amount * 0.000000000000000001)::numeric(38,18) as amount,
+           (ev.balance_before * 0.000000000000000001)::numeric(38,18) as balance_before,
+           (ev.balance_after * 0.000000000000000001)::numeric(38,18) as balance_after,
+           row_number() over (partition by ev.id order by f.prec, f.sub_category, f.reason) = 1 as is_primary
+    from ev join flags f on f.id = ev.id
+    union all
+    select ev.id::text, 'event', ev.currency, 'normal', 'normal', null, 'Credit or debit with no known cause and no violation', null, ev.wallet_id::text, ev.user_id, ev.player_id, ev.tenant_id, ev.brand_id, ev.inserted_at,
+           ev.type, ev.reference, (ev.amount * 0.000000000000000001)::numeric(38,18), (ev.balance_before * 0.000000000000000001)::numeric(38,18),
+           (ev.balance_after * 0.000000000000000001)::numeric(38,18), true
+    from ev where not exists (select 1 from flags f where f.id = ev.id)),
+  -- R2 withdrawal commands: no event row; the wallet operation holds the currency (USDT), the wallet is found by player and currency
+  rows_r2 as (
+    select r.id::text as op_id, 'r2_command' as source, coalesce(o.gameplay_currency, 'USDT') as currency,
+           case when r.status = 'rejected' then 'rejected' when r.operation_type = 'withdrawal_settle' or coalesce(jb.bad, false) then 'suspicious' else 'normal' end as category,
+           case when r.status = 'rejected' then 'rejected' when coalesce(jb.bad, false) then 'new' when r.operation_type = 'withdrawal_settle' then 'known cause' else 'normal' end as sub_category,
+           case when r.status <> 'rejected' and r.operation_type = 'withdrawal_settle' then 'r2_settle' end as cause,
+           case when r.status = 'rejected' then 'R2 command rejected by the wallet'
+                else concat_ws('; ', case when r.operation_type = 'withdrawal_settle' then 'R2 settle moves real_balance without an event row (INV-02/03 known cause)' end,
+                                     case when jb.bad then 'Journal with unequal debit and credit totals or without postings' end,
+                                     case when r.operation_type <> 'withdrawal_settle' and not coalesce(jb.bad, false) then 'R2 ' || replace(r.operation_type, 'withdrawal_', '') || ' committed' end) end as reason,
+           r.error_code, w.id::text as wallet_id, r.player_id as user_id, r.player_id, r.tenant_id, r.brand_id, coalesce(r.committed_at, r.inserted_at) as op_date,
+           r.operation_type as op_type, null::text as reference, null::numeric(38,18) as amount, null::numeric(38,18) as balance_before, null::numeric(38,18) as balance_after,
+           true as is_primary
+    from wallet_operation_results r
+    left join wallet_operations o on o.id = r.operation_id and o.tenant_id = r.tenant_id and o.brand_id = r.brand_id
+    left join jbal jb on jb.id = r.ledger_journal_id
+    left join wallets w on w.tenant_id = r.tenant_id and w.brand_id = r.brand_id and w.user_id = r.player_id and w.currency = coalesce(o.gameplay_currency, 'USDT')
+    where r.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and r.brand_id = 'demo-brand' and r.operation_type like 'withdrawal_%'),
+  -- a bad journal that belongs to neither an event nor an R2 command: its own row
+  rows_journal as (
+    select jb.id::text as op_id, 'journal' as source, w.currency, 'suspicious' as category, 'new' as sub_category, null::text as cause,
+           'Journal with unequal debit and credit totals or without postings, linked to no event and no command' as reason, null::text as error_code, jb.wallet_id::text as wallet_id,
+           w.user_id, w.player_id, w.tenant_id, w.brand_id, jb.inserted_at as op_date, jb.journal_type as op_type, null::text as reference,
+           null::numeric(38,18) as amount, null::numeric(38,18) as balance_before, null::numeric(38,18) as balance_after, true as is_primary
+    from jbal jb left join wallets w on w.id = jb.wallet_id and w.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and w.brand_id = 'demo-brand'
+    where jb.bad and jb.source_event_id is null
+      and not exists (select 1 from wallet_operation_results r where r.ledger_journal_id = jb.id and r.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and r.brand_id = 'demo-brand')),
+  -- refused callbacks: the wallet records no currency, brand, wallet or player for a refused signature
+  rows_cb as (
+    select s.id::text, 'callback', '-', 'rejected', 'rejected', null, 'Provider callback refused: ' || coalesce(s.details->>'reason', s.event_type), 'callback:' || coalesce(s.details->>'reason', s.event_type),
+           null::text, null::text, null::text, s.tenant_id, null::text, s.inserted_at, 'callback ' || coalesce(s.details->>'method', '') || ' ' || coalesce(s.details->>'path', ''), null::text,
+           null::numeric(38,18), null::numeric(38,18), null::numeric(38,18), true
+    from security_events s where s.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and s.event_type = 'signature_rejected')
+  select 'operation' as row_kind, * from rows_ev union all select 'operation', * from rows_r2 union all select 'operation', * from rows_journal union all select 'operation', * from rows_cb
+output:
+  connector: duckdb

@@ -1,0 +1,44 @@
+type: canvas
+display_name: "Wallets"
+# Demo stand only (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand; see docs/DEMO.md). Three levels: click a currency row (level 1), then a category row (level 2): the
+# click filters the whole canvas, level 3 lists the operations. Default range: all time.
+filters:
+  enable: true
+  pinned:
+    - tenant_id
+    - brand_id
+time_ranges:
+  - inf
+defaults:
+  time_range: inf
+rows:
+  - height: 90px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            **Wallets** (demo stand). 1. Click a currency. 2. Click a category. 3. Read the operations. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.
+  - height: 330px
+    items:
+      - width: 12
+        table:
+          metrics_view: wallets_metrics
+          title: "1. Currency"
+          columns: [currency, active_wallets, frozen_wallets, wallets_balance_gt_0, balance_sum, operations, suspicious, rejected]
+  - height: 300px
+    items:
+      - width: 12
+        table:
+          metrics_view: wallets_metrics
+          title: "2. Category (an operation can be in two categories)"
+          dimension_filters: row_kind IN ('operation')
+          columns: [category, sub_category, cause, category_rows]
+  - height: 620px
+    items:
+      - width: 12
+        table:
+          metrics_view: wallets_metrics
+          title: "3. Operations"
+          dimension_filters: row_kind IN ('operation')
+          click_to_filter: false
+          columns: [op_date, currency, category, sub_category, op_type, amount, balance_before, balance_after, user_id, player_id, wallet_id, tenant_id, brand_id, reason, error_code, op_id]

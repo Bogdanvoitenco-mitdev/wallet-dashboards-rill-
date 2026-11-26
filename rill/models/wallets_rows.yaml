@@ -1,0 +1,8 @@
+type: model
+# S5/T3: the rows of the Wallets dashboard: operation rows and wallet rows side by side (row_kind), columns not present on one side are NULL.
+# Static demo data: no refresh schedule (the models read the demo database once, when Rill loads them).
+connector: duckdb
+sql: |
+  select * from wallets_operations
+  union all by name
+  select * from wallets_wallets

@@ -1,0 +1,40 @@
+== level 1 (the Currency table)
+  CURRENCY (5)    ACTIVE WALLETS   FROZEN WALLETS   WALLETS BALANCE GT 0   BALANCE SUM      OPERATIONS   SUSPICIOUS   REJECTED  
+ --------------- ---------------- ---------------- ---------------------- ---------------- ------------ ------------ ---------- 
+  USDC            80               0                80                     78112.35         892          34           0         
+  -               0                0                0                      null             125          0            125       
+  ETH             45               0                44                     19.828335        561          20           0         
+  USDT            150              0                143                    338899.9554426   2998         86           17        
+  MBTC            25               0                25                     277.0585         315          5            0         
+== level 2 after clicking USDT (filter currency = USDT)
+  CATEGORY (9)    SUB CATEGORY   CAUSE                     CATEGORY ROWS  
+ --------------- -------------- ------------------------- --------------- 
+  suspicious      known cause    mny07_precision           5              
+  normal          normal         null                      2793           
+  reversed        rollback       null                      23             
+  suspicious      known cause    bet_limit_change          21             
+  suspicious      known cause    reverse_without_journal   36             
+  reversed        reverse        null                      13             
+  rejected        rejected       null                      17             
+  suspicious      known cause    r2_settle                 24             
+  reversed        refund         null                      102            
+== level 3 after clicking USDT + rejected, then USDT + suspicious + mny07 (first rows, the D-W49 columns)
+  OP DATE (4)                   CURRENCY   CATEGORY   SUB CATEGORY   OP TYPE              USER ID          PLAYER ID        WALLET ID                              TENANT ID                              BRAND ID     REASON                              ERROR CODE           AMOUNT   BALANCE BEFORE   BALANCE AFTER  
+ ----------------------------- ---------- ---------- -------------- -------------------- ---------------- ---------------- -------------------------------------- -------------------------------------- ------------ ----------------------------------- -------------------- -------- ---------------- --------------- 
+  2026-11-26T09:04:20.599571Z   USDT       rejected   rejected       withdrawal_reserve   demo_user_0083   demo_user_0083   e7cd6d03-baac-4e94-9b93-7ff32b87c228   de0de0de-0000-4000-8000-000000000001   demo-brand   R2 command rejected by the wallet   insufficient_funds   null     null             null           
+  2026-11-26T09:04:49.388181Z   USDT       rejected   rejected       withdrawal_reserve   demo_user_0133   demo_user_0133   f2a5f997-f04c-4a5c-8fd4-ac821469cb6a   de0de0de-0000-4000-8000-000000000001   demo-brand   R2 command rejected by the wallet   insufficient_funds   null     null             null           
+  2026-11-26T09:05:25.072108Z   USDT       rejected   rejected       withdrawal_settle    demo_user_0124   demo_user_0124   1046e523-e9ee-41d0-97d5-6a1505162119   de0de0de-0000-4000-8000-000000000001   demo-brand   R2 command rejected by the wallet   hold_not_found       null     null             null           
+  2026-11-26T09:05:47.044108Z   USDT       rejected   rejected       withdrawal_reserve   demo_user_0042   demo_user_0042   53114031-d0b1-44b0-b9d8-ccb057ee3008   de0de0de-0000-4000-8000-000000000001   demo-brand   R2 command rejected by the wallet   insufficient_funds   null     null             null           
+  OP DATE                       CURRENCY   CATEGORY     OP TYPE   USER ID          WALLET ID                              TENANT ID                              BRAND ID     REASON                                               AMOUNT        BALANCE BEFORE   BALANCE AFTER  
+ ----------------------------- ---------- ------------ --------- ---------------- -------------------------------------- -------------------------------------- ------------ ---------------------------------------------------- ------------- ---------------- --------------- 
+  2026-11-26T09:04:46.916375Z   USDT       suspicious   credit    demo_user_0038   cd0b80e3-de66-4820-bfa2-41bdc1a4cbe1   de0de0de-0000-4000-8000-000000000001   demo-brand   MNY-07: amount has more decimals than the currency   212.9631711   5                217.9631711    
+                                                                                                                                                                              allows (wallet accepts them)                                                                       
+  2026-11-26T09:05:20.639858Z   USDT       suspicious   credit    demo_user_0105   a991e062-9b9e-49f0-9143-eef4dc2785b1   de0de0de-0000-4000-8000-000000000001   demo-brand   MNY-07: amount has more decimals than the currency   288.2545677   205              493.2545677    
+                                                                                                                                                                              allows (wallet accepts them)                                                                       
+  2026-11-26T09:06:45.422664Z   USDT       suspicious   credit    demo_user_0054   effe30d7-4c15-462d-bdbf-ad0b2be47158   de0de0de-0000-4000-8000-000000000001   demo-brand   MNY-07: amount has more decimals than the currency   121.4481818   999              1120.4481818   
+                                                                                                                                                                              allows (wallet accepts them)                                                                       
+== tenants and brands in the model (dev-seed tenant must be absent)
+  TENANT ID                              BRAND ID     ACTIVE WALLETS   OPERATIONS  
+ -------------------------------------- ------------ ---------------- ------------ 
+  de0de0de-0000-4000-8000-000000000001   null         0                125         
+  de0de0de-0000-4000-8000-000000000001   demo-brand   300              4766        

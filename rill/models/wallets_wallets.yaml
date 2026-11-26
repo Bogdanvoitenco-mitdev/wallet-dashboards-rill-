@@ -1,0 +1,10 @@
+type: model
+# S5/T3: one row per wallet of the DEMO tenant (not the wallet's own dev-seed wallets of tenant 115ae229-...), exact numeric(38,18) whole units, demo database through the read-only role.
+connector: postgres_demo
+sql: |
+  select 'wallet' as row_kind, w.id::text as op_id, 'wallet' as source, w.currency, 'wallet' as category, w.status as wallet_status, w.id::text as wallet_id, w.user_id, w.player_id,
+         w.tenant_id, w.brand_id, w.inserted_at as op_date,
+         (w.real_balance * 0.000000000000000001)::numeric(38,18) as real_balance, (w.locked_balance * 0.000000000000000001)::numeric(38,18) as locked_balance
+  from wallets w where w.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and w.brand_id = 'demo-brand'
+output:
+  connector: duckdb

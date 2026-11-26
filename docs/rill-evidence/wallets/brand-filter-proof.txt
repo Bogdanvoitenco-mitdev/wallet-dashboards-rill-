@@ -1,0 +1,22 @@
+$ psql (read-only role, demo database) -f brand-filter-proof.sql
+     id     |        result        
+------------+----------------------
+ j-demo-bad | row in the dashboard
+(1 row)
+
+          source          |              tenant_id               |  brand_id  | count 
+--------------------------+--------------------------------------+------------+-------
+ ledger_journals          | de0de0de-0000-4000-8000-000000000001 | demo-brand |  4633
+ ledger_postings          | de0de0de-0000-4000-8000-000000000001 | demo-brand |  9290
+ transaction_events       | de0de0de-0000-4000-8000-000000000001 | demo-brand |  4641
+ wallet_operation_results | de0de0de-0000-4000-8000-000000000001 | demo-brand |  2644
+ wallets                  | 115ae229-4868-4726-8fbc-94c0b551750f | dev-brand  |     8
+ wallets                  | de0de0de-0000-4000-8000-000000000001 | demo-brand |   300
+(6 rows)
+
+                 what                 | count 
+--------------------------------------+-------
+ bad journals, all tenants and brands |     0
+(1 row)
+
+exit=0

@@ -1,0 +1,19 @@
+$ psql (read-only role rill_reader, demo database) -f dedupe-proof.sql
+ id  |  category  | sub_category |          cause          |                                                                                           reason                                                                                           
+-----+------------+--------------+-------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ op1 | suspicious | new          |                         | Event chain break: balance_before differs from the previous balance_after, no confirmed cause; Event with a negative balance; Wallet balance negative or locked balance above real balance
+ op2 | suspicious | new          | mny07_precision         | Journal with unequal debit and credit totals or without postings; MNY-07: amount has more decimals than the currency allows (wallet accepts them)
+ op3 | reversed   | rollback     |                         | Provider rollback of a bet (reverse event, reference rollback)
+ op3 | suspicious | known cause  | reverse_without_journal | CBK-05/MNY-05: reverse event without a ledger journal
+ op4 | suspicious | known cause  | bet_limit_change        | Bet limit change: the balance columns hold limit values (INV-02/03 known cause)
+(5 rows)
+
+ id | bad |    where_it_is_flagged    
+----+-----+---------------------------
+ j1 | f   | ok
+ j2 | t   | flagged on its R2 command
+ j3 | t   | own row (orphan journal)
+ j4 | t   | flagged on its event
+(4 rows)
+
+exit=0

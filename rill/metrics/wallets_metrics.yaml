@@ -1,0 +1,41 @@
+version: 1
+type: metrics_view
+display_name: Wallets
+description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Wallet rows (row_kind wallet) and operation rows (row_kind operation) of the demo database. operations counts each operation once (is_primary); the category counts (reversed, suspicious, rejected, normal, category_rows) count an operation in every category it belongs to: a reverse without journal is both reversed and suspicious. Refused callbacks have no currency in the wallet: they sit under currency '-'. Amounts are exact numeric(38,18) whole units."
+model: wallets_rows
+timeseries: op_date
+dimensions:
+  - {name: row_kind, display_name: Row kind, column: row_kind}
+  - {name: currency, display_name: Currency, column: currency}
+  - {name: category, display_name: Category, column: category}
+  - {name: sub_category, display_name: Sub-category, column: sub_category}
+  - {name: cause, display_name: Known cause, column: cause}
+  - {name: reason, display_name: Reason, column: reason}
+  - {name: error_code, display_name: Error code, column: error_code}
+  - {name: op_type, display_name: Type, column: op_type}
+  - {name: reference, display_name: Reference, column: reference}
+  - {name: source, display_name: Source, column: source}
+  - {name: wallet_status, display_name: Wallet status, column: wallet_status}
+  - {name: wallet_id, display_name: Wallet id, column: wallet_id}
+  - {name: user_id, display_name: User id, column: user_id}
+  - {name: player_id, display_name: Player id, column: player_id}
+  - {name: tenant_id, display_name: Tenant, column: tenant_id}
+  - {name: brand_id, display_name: Brand, column: brand_id}
+  - {name: op_id, display_name: Operation id, column: op_id}
+  - {name: op_date, display_name: Operation date, column: op_date}
+measures:
+  - {name: active_wallets, display_name: Active wallets, expression: "count(*) filter (where row_kind = 'wallet' and wallet_status = 'active')"}
+  - {name: frozen_wallets, display_name: Frozen wallets, expression: "count(*) filter (where row_kind = 'wallet' and wallet_status = 'frozen')"}
+  - {name: wallets_balance_gt_0, display_name: Wallets with balance > 0, expression: "count(*) filter (where row_kind = 'wallet' and real_balance > 0)"}
+  - {name: balance_sum, display_name: Balance sum (whole units), expression: "sum(real_balance) filter (where row_kind = 'wallet')"}
+  - {name: operations, display_name: Operations, expression: "count(*) filter (where row_kind = 'operation' and is_primary)"}
+  - {name: normal, display_name: Normal, expression: "count(*) filter (where row_kind = 'operation' and category = 'normal')"}
+  - {name: reversed, display_name: Reversed, expression: "count(*) filter (where row_kind = 'operation' and category = 'reversed')"}
+  - {name: suspicious, display_name: Suspicious, expression: "count(*) filter (where row_kind = 'operation' and category = 'suspicious')"}
+  - {name: suspicious_new, display_name: Suspicious - new, expression: "count(*) filter (where row_kind = 'operation' and category = 'suspicious' and sub_category = 'new')"}
+  - {name: suspicious_known, display_name: Suspicious - known cause, expression: "count(*) filter (where row_kind = 'operation' and category = 'suspicious' and sub_category = 'known cause')"}
+  - {name: rejected, display_name: Rejected, expression: "count(*) filter (where row_kind = 'operation' and category = 'rejected')"}
+  - {name: category_rows, display_name: Operations in the category, expression: "count(*) filter (where row_kind = 'operation')"}
+  - {name: amount, display_name: Amount, expression: "sum(amount)"}
+  - {name: balance_before, display_name: Balance before, expression: "sum(balance_before)"}
+  - {name: balance_after, display_name: Balance after, expression: "sum(balance_after)"}
