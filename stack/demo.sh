@@ -56,10 +56,12 @@ case "${1:-}" in
     rill_role
     ;;
   seed)
-    # only calls the seeder of S5/T2; until it exists this refuses
-    [ -f "$ROOT/stack/demo_seed.py" ] || { echo "demo: seed refused: stack/demo_seed.py (S5/T2) does not exist yet" >&2; exit 2; }
+    # tools/demo_seed.py (S5/T2): demo data only through the wallet API; it refuses any other target. The read-only demo database URL
+    # (role rill_reader) is for its verification queries and is passed in the environment of the seeder only.
     shift
-    (cd "$ROOT" && demo_env uv run python stack/demo_seed.py "$@")
+    [ -f "$DEMO_KEYS_DIR/rill_reader.pw" ] || { echo "demo: seed needs the read-only role: run stack/demo.sh up first" >&2; exit 2; }
+    DB_URL="postgresql://rill_reader:$(cat "$DEMO_KEYS_DIR/rill_reader.pw")@127.0.0.1:5434/casino_wallet_prod"
+    (export E2E_DATABASE_URL=$DB_URL; cd "$ROOT" && demo_env uv run python tools/demo_seed.py "$@")
     ;;
   rill-role) rill_role ;;
   down)

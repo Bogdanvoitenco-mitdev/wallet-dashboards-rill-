@@ -2,6 +2,7 @@
 # - trust list: only the throwaway caller keys from stack/keys-demo/trust.env (not the lab's)
 # - every published port bound to 127.0.0.1 and moved off the lab's (!override replaces the wallet's port lists)
 # - GAMEPLAY_POLICY_REQUIRED_SCOPES: ${DEMO_TENANT}:demo-brand (stack/demo.sh) needs an active gameplay policy for /ready (stack/demo.sh up publishes it)
+# - WALLET_PROVIDER_INGRESS_JSON: exactly one test provider scope (demo-provider, direct) for the demo tenant
 services:
   postgres:
     ports: !override
@@ -21,3 +22,5 @@ services:
       - path: ${DEMO_KEYS_DIR}/trust.env
     environment:
       GAMEPLAY_POLICY_REQUIRED_SCOPES: "${DEMO_TENANT}:demo-brand"
+      # one provider scope for the seeded signed callbacks (tools/demo_seed.py); no other provider is served
+      WALLET_PROVIDER_INGRESS_JSON: '[{"tenant_id":"${DEMO_TENANT}","provider_id":"demo-provider","mode":"direct"}]'

@@ -1,0 +1,161 @@
+{
+  "classification": {
+    "normal": "events that are not refund/reverse/rollback/mny07/bet_limit_change, plus committed R2 reserve and release",
+    "operation": "one row of: transaction_events (money events), wallet_operation_results of withdrawal_* commands (R2), security_events signature_rejected (refused callbacks)",
+    "overlap_reversed_suspicious": "reverse events without journal are counted in both reversed and suspicious_known",
+    "rejected": "wallet_operation_results status rejected by error_code; refused callbacks (security_events signature_rejected) are unattributed to a currency and counted once in the USDT total",
+    "reversed": "refund = credit event with reference refund; rollback = reverse event with reference rollback (provider callback); reverse = reverse event with reference reverse (API)",
+    "suspicious_known": {
+      "bet_limit_change": "transaction_events.type = bet_limit_change (balance columns hold limit values)",
+      "mny07_precision": "credit/debit with more fractional digits than ref_currencies.decimals (amount mod 10^(18-decimals) <> 0)",
+      "r2_settle": "wallet_operation_results withdrawal_settle committed (ledger_journals.journal_type = settlement moves real_balance without an event)",
+      "reverse_without_journal": "reverse event with no ledger_journals row whose source_event_id is the event (CBK-05, MNY-05)"
+    },
+    "suspicious_new": "INV-02/INV-03 violation with NO confirmed cause: the zero-expectation rows of rill/models/lab_invariants.yaml for the demo tenant"
+  },
+  "expected": {
+    "api_only_refusals": {
+      "already_reversed": 10,
+      "callback_insufficient_funds": 10,
+      "gameplay_insufficient_funds": 14,
+      "insufficient_funds": 36,
+      "invalid_amount": 12
+    },
+    "currencies": {
+      "ETH": {
+        "operations": {
+          "normal": 528,
+          "overlap_reversed_suspicious": 14,
+          "rejected": {},
+          "reversed": {
+            "refund": 13,
+            "reverse": 4,
+            "rollback": 10
+          },
+          "suspicious_known": {
+            "bet_limit_change": 6,
+            "mny07_precision": 0,
+            "r2_settle": 0,
+            "reverse_without_journal": 14
+          },
+          "suspicious_new": 0,
+          "total": 561
+        },
+        "wallets": {
+          "active": 45,
+          "balance_gt_0": 44,
+          "frozen": 0
+        }
+      },
+      "MBTC": {
+        "operations": {
+          "normal": 302,
+          "overlap_reversed_suspicious": 5,
+          "rejected": {},
+          "reversed": {
+            "refund": 8,
+            "reverse": 2,
+            "rollback": 3
+          },
+          "suspicious_known": {
+            "bet_limit_change": 0,
+            "mny07_precision": 0,
+            "r2_settle": 0,
+            "reverse_without_journal": 5
+          },
+          "suspicious_new": 0,
+          "total": 315
+        },
+        "wallets": {
+          "active": 25,
+          "balance_gt_0": 25,
+          "frozen": 0
+        }
+      },
+      "USDC": {
+        "operations": {
+          "normal": 840,
+          "overlap_reversed_suspicious": 25,
+          "rejected": {},
+          "reversed": {
+            "refund": 18,
+            "reverse": 14,
+            "rollback": 11
+          },
+          "suspicious_known": {
+            "bet_limit_change": 9,
+            "mny07_precision": 0,
+            "r2_settle": 0,
+            "reverse_without_journal": 25
+          },
+          "suspicious_new": 0,
+          "total": 892
+        },
+        "wallets": {
+          "active": 80,
+          "balance_gt_0": 80,
+          "frozen": 0
+        }
+      },
+      "USDT": {
+        "operations": {
+          "normal": 2793,
+          "overlap_reversed_suspicious": 36,
+          "rejected": {
+            "hold_not_found": 7,
+            "insufficient_funds": 7,
+            "operation_already_reserved": 1,
+            "wallet_not_found": 2
+          },
+          "reversed": {
+            "refund": 102,
+            "reverse": 13,
+            "rollback": 23
+          },
+          "suspicious_known": {
+            "bet_limit_change": 21,
+            "mny07_precision": 5,
+            "r2_settle": 24,
+            "reverse_without_journal": 36
+          },
+          "suspicious_new": 0,
+          "total": 3123
+        },
+        "wallets": {
+          "active": 150,
+          "balance_gt_0": 143,
+          "frozen": 0
+        }
+      }
+    },
+    "unattributed_rejected": {
+      "callback:invalid_signature": 67,
+      "callback:missing_signature": 58
+    }
+  },
+  "not_possible_through_the_api": {
+    "frozen_wallets": "the wallet has no route that freezes a wallet; frozen is 0 for the demo tenant (the only frozen wallet in a stand is the wallet's own dev seed of another tenant)"
+  },
+  "parameters": {
+    "batch": 1,
+    "game": "demo-game-1",
+    "gameplay_policy_version": 2,
+    "provider": "demo-provider",
+    "scale": 0.24,
+    "seed": 20261126
+  },
+  "schema": "demo-manifest-v1",
+  "stand": {
+    "brand_id": "demo-brand",
+    "currencies": [
+      "USDT",
+      "USDC",
+      "ETH",
+      "MBTC"
+    ],
+    "project": "wallet-e2e-demo",
+    "tenant_id": "de0de0de-0000-4000-8000-000000000001",
+    "user_ids": "demo_user_NNNN"
+  },
+  "timestamps": "the wallet stamps rows with server time: all rows carry the seeding time, not a 30 day spread"
+}
