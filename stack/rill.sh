@@ -37,6 +37,7 @@ case ${1:-} in
       -v "$NAME-state:/work/rill/tmp" \
       -v "$BIN:/usr/local/bin/rill:ro" \
       -v "$ROOT/stack/rill-postgres.yaml:/work/rill/connectors/postgres.yaml:ro" \
+      -v "$ROOT/stack/rill-postgres-demo.yaml:/work/rill/connectors/postgres_demo.yaml:ro" \
       -w /work "$IMAGE" rill start rill --no-open --port "$HTTP" --port-grpc "$GRPC" >/dev/null
     echo "rill: http://127.0.0.1:$HTTP (container $NAME; grpc 127.0.0.1:$GRPC); stop with stack/rill.sh down"
     ;;

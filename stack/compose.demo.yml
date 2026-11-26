@@ -1,0 +1,23 @@
+# Demo overlay on the wallet's own docker-compose.yml (see stack/demo.sh). Same idea as compose.lab.yml, other ports and scope.
+# - trust list: only the throwaway caller keys from stack/keys-demo/trust.env (not the lab's)
+# - every published port bound to 127.0.0.1 and moved off the lab's (!override replaces the wallet's port lists)
+# - GAMEPLAY_POLICY_REQUIRED_SCOPES: ${DEMO_TENANT}:demo-brand (stack/demo.sh) needs an active gameplay policy for /ready (stack/demo.sh up publishes it)
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5434:5432"
+  redis:
+    ports: !override
+      - "127.0.0.1:6381:6379"
+  rabbitmq:
+    ports: !override
+      - "127.0.0.1:5674:5672"
+      - "127.0.0.1:15674:15672"
+  wallet:
+    ports: !override
+      - "127.0.0.1:4002:4000"
+      - "127.0.0.1:9569:9568"
+    env_file:
+      - path: ${DEMO_KEYS_DIR}/trust.env
+    environment:
+      GAMEPLAY_POLICY_REQUIRED_SCOPES: "${DEMO_TENANT}:demo-brand"

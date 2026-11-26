@@ -1,0 +1,10 @@
+type: connector
+driver: postgres
+# S5 demo wallet stand database through the read-only role rill_reader (stack/demo.sh rill-role); the password is in rill/.env (git-ignored).
+# Host form (127.0.0.1) so `rill validate` works on the host; the Docker Rill gets stack/rill-postgres-demo.yaml mounted over this file (stack/rill.sh).
+host: 127.0.0.1
+port: 5434
+dbname: casino_wallet_prod
+user: rill_reader
+password: "{{ .env.connector.postgres_demo.password }}"
+sslmode: disable
