@@ -1,0 +1,4 @@
+runtime components: ['markdown', 'custom_chart', 'table', 'table', 'table'] errors: ['', '', '', '', '']
+title: Problems by reason | metrics_sql: SELECT reason_short, level, operations FROM wallets_metrics WHERE row_kind = 'operation' AND level_rank IN (1, 2, 4) ORDER BY operations DESC LIMIT 20
+layer 0 bar: y={"field": "reason_short", "type": "nominal", "title": null, "sort": null, "axis": {"labelLimit": 420, "labelFontSize": 12}}
+layer 1 text: y={"field": "reason_short", "type": "nominal", "title": null, "sort": null, "axis": {"labelLimit": 420, "labelFontSize": 12}}

@@ -97,11 +97,7 @@ rows:
                       "field": "reason_short",
                       "type": "nominal",
                       "title": null,
-                      "sort": {
-                        "field": "operations",
-                        "op": "sum",
-                        "order": "descending"
-                      },
+                      "sort": null,
                       "axis": {
                         "labelLimit": 420,
                         "labelFontSize": 12
@@ -136,11 +132,7 @@ rows:
                       "field": "reason_short",
                       "type": "nominal",
                       "title": null,
-                      "sort": {
-                        "field": "operations",
-                        "op": "sum",
-                        "order": "descending"
-                      },
+                      "sort": null,
                       "axis": {
                         "labelLimit": 420,
                         "labelFontSize": 12

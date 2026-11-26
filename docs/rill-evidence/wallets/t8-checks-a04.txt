@@ -1,0 +1,16 @@
+A04 check time (UTC): 15:37:10
+compare_manifest (cumulative): 77 numbers compared, 0 different
+rill validate rill: exit=0
+tools/check_all.sh: exit=0 ALL OK
+stack/demo.sh status: exit=0
+stack/lab.sh status: exit=0
+lab counts: identical
+other dashboards/models diff lines:        0
+Reconcile failed for wallets since 17:15 (first try):        0
+ M docs/rill-evidence/wallets/manifest-vs-dashboard.md
+ M docs/rill-evidence/wallets/t8-probe-log.txt
+ M docs/rill-evidence/wallets/t8-probe.csv
+ M rill/dashboards/wallets.yaml
+?? docs/rill-evidence/wallets/t8-a04-runtime-spec.txt
+?? docs/rill-evidence/wallets/t8-checks-a04.txt
+Reconcile failed for wallets since 15:10 UTC (first A04 save ~15:20 UTC):        0
