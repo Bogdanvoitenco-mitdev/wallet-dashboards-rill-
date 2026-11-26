@@ -140,3 +140,12 @@ The harness tests no longer depend on the caller's environment (`tests/harness/c
 ## 13. Evidence policy (D-W33)
 
 Git keeps exactly one evidence file per journey, from the S4 run `20261125T124115Z-edb26c` (S4/T4; it replaced the S3 final clean run `20261125T082935Z-6b2605`, whose evidence had no CBK-06 rows); the evidence files of every other run are git-ignored (`.gitignore`), the kept ones are added with `git add -f`. `results/` is git-ignored.
+
+## 14. Wallets dashboard (S5, beyond the design's six; D-W47..D-W50)
+
+A 7th Rill dashboard, **Wallets** (Canvas, three levels: currency, category, operations), reads a separate demo wallet stand (compose project `wallet-e2e-demo`, tenant `de0de0de-0000-4000-8000-000000000001`, brand `demo-brand`; the lab and the six dashboards are unchanged).
+Demo data came only through the wallet API (`tools/demo_seed.py`, seed 20261126); `demo/manifest.json` totals: **300 wallets** (USDT 150, USDC 80, ETH 45, MBTC 25; frozen 0, balance > 0: 143, 80, 44, 25 for USDT, USDC, ETH, MBTC) and **4891 operations**:
+normal 4463, reversed 221 (refund 141, rollback 47, reverse 33), suspicious from known causes 145 (reverse without journal 80, bet limit change 36, R2 settle 24, MNY-07 precision 5), rejected 142 (R2 commands 17, refused callbacks 125), suspicious `new` 0.
+The dashboard's numbers equal the manifest (61 numbers compared, 0 different: `docs/rill-evidence/wallets/manifest-vs-dashboard.md`); two fresh seeds gave equal counts.
+Negative proof (`docs/rill-evidence/wallets/negative_proof.sh`): in a scratch copy of the demo database, one inserted event that breaks the balance chain shows as one `suspicious` / `new` row with the chain-break reason and its wallet id, the untouched demo database shows 0; the scratch database was removed (also after TERM and INT in the self-test) and the demo and lab row counts were equal.
+Honest limits: the wallet has no freeze route (frozen is 0), every row carries the seeding time (no 30 day spread), the wallet's own 8 dev-seed wallets (another tenant) stay in the demo database and are filtered out by tenant, and no browser was used in S5: the click-through walk-through is done by a human or the sprint orchestrator after S5. See [DEMO.md](DEMO.md).

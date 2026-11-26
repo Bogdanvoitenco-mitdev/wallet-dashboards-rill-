@@ -1,0 +1,46 @@
+wallets negative proof 20261126T095121Z (scratch database wallet_e2e_demo_scratch_31896_b132933e7378 in wallet-e2e-demo-postgres-1)
+demo database counts before (wallets events journals postings results security_events): 308 4641 4633 9290 2644 126
+lab database counts before: 3449 128552 128291 256713 119686 3486
+== the untouched demo database (read-only): suspicious / new rows of the model
+the model on the demo database, rows by category and sub-category (shows the evaluation ran):
+normal | normal | 4463
+rejected | rejected | 142
+reversed | refund | 141
+reversed | reverse | 33
+reversed | rollback | 47
+suspicious | known cause | 145
+suspicious / new rows on the demo database: 0 (expected 0)
+scratch copy counts: 308 4641 4633 9290 2644 126 (demo: 308 4641 4633 9290 2644 126)
+baseline on the scratch copy: suspicious / new rows 0 (expected 0)
+scratch: 1 chain-breaking event inserted (credit 3, balance_before = real balance - 3), with a balanced journal; the demo database has 0 such event
+== the Wallets model on the SCRATCH copy: by category, then the suspicious / new rows
+normal | normal | 4463
+rejected | rejected | 142
+reversed | refund | 141
+reversed | reverse | 33
+reversed | rollback | 47
+suspicious | known cause | 145
+suspicious | new | 1
+-[ RECORD 1 ]--+----------------------------------------------------------------------------------------------
+op_id          | dd8433b1-5bbf-4065-91e2-890e91151988
+source         | event
+currency       | USDT
+category       | suspicious
+sub_category   | new
+cause          | 
+reason         | Event chain break: balance_before differs from the previous balance_after, no confirmed cause
+wallet_id      | 7640f275-5d0c-445f-8bcd-081ebc095f9e
+user_id        | demo_user_0001
+op_type        | credit
+amount         | 3.000000000000000000
+balance_before | 5091.500000000000000000
+balance_after  | 5094.500000000000000000
+is_primary     | t
+
+suspicious / new rows on the scratch copy: 1 (expected 1); wallet id of the event: 7640f275-5d0c-445f-8bcd-081ebc095f9e
+== the same evaluation on the untouched demo database again (read-only)
+suspicious / new rows on the demo database after the proof: 0 (expected 0)
+scratch database present after the drop: 0 (expected 0); databases now: casino_wallet_prod,postgres,template0,template1
+demo database counts after: 308 4641 4633 9290 2644 126
+lab database counts after: 3449 128552 128291 256713 119686 3486
+NEGATIVE PROOF OBSERVED: one chain-breaking event in the scratch copy = one suspicious / new row with the chain-break reason and its wallet id; demo database 0 new rows before and after, counts equal; lab counts equal; scratch removed

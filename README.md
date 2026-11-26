@@ -65,6 +65,18 @@ NOTE lines are informational: they are not counted as PASS, KNOWN, FIXED or FAIL
 Journeys only ever target the lab or the clean-run stack built from your checkout, on 127.0.0.1 (journey rule 10). A different wallet commit may legitimately give different
 counts: the approved scenario cards describe the commit named in the report, and a card is never edited to make a journey pass.
 
+## Wallets dashboard (demo)
+
+A 7th Rill dashboard, **Wallets**, shows wallets and their operations (balances, normal, reversed, suspicious, rejected) over a separate demo wallet stand, so the lab stays untouched. It is not part of the six E2E dashboards.
+
+    export WALLET_DIR=<your wallet checkout>
+    stack/demo.sh up && stack/demo.sh seed      # demo stand on 127.0.0.1 (wallet 4002, postgres 5434), then the demo data through the wallet API (about 5 minutes)
+    stack/rill.sh up                            # if Rill is not running; then open http://localhost:9009 -> Wallets
+
+Read it in three levels: click a **currency** (wallets, balance, operations, suspicious, rejected), then a **category** (normal, reversed, suspicious known cause or new, rejected by error code), then read the **operations** with their wallet, user, amounts, reason and error code.
+Healthy: no `suspicious` / `new` rows; every number equals `demo/manifest.json` (300 wallets, 4891 operations). Limits: the wallet cannot freeze a wallet through its API (frozen is always 0) and stamps server time (no 30 day spread).
+Details, ports, ids, manifest and the wipe rules (`down --wipe` only on an explicit decision): [docs/DEMO.md](docs/DEMO.md). The click-through walk-through is done by a human or the sprint orchestrator after S5 (no browser was used to build it).
+
 ## Start the lab
 
     stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys, the read-only role rill_reader

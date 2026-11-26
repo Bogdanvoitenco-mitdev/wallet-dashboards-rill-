@@ -1,41 +1,68 @@
-# Demo wallet stand (S5)
+# Demo wallet stand and the Wallets dashboard (S5)
 
-A second wallet stand next to the lab, for demo data only. Same `WALLET_DIR` checkout (required, read and built only), compose project
-`wallet-e2e-demo`, overlay `stack/compose.demo.yml`. The lab (`wallet-e2e-lab-s1`) is never touched by `stack/demo.sh`.
+A second wallet stand next to the lab, for demo data only, and the Rill dashboard **Wallets** over it. Same `WALLET_DIR` checkout as the lab (required, read and built only),
+compose project `wallet-e2e-demo`, overlay `stack/compose.demo.yml`. `stack/demo.sh` never touches the lab (`wallet-e2e-lab-s1`). Demo data is created ONLY through the wallet API.
 
 | What | Value |
 | --- | --- |
-| Ports (all `127.0.0.1`) | wallet 4002, metrics 9569, postgres 5434, redis 6381, rabbitmq 5674 / 15674 |
+| Ports (all `127.0.0.1`) | wallet 4002, metrics 9569, postgres 5434, redis 6381, rabbitmq 5674 / 15674 (the lab uses 4001, 5433, 6380, 5673 / 15673) |
 | Scope | tenant `de0de0de-0000-4000-8000-000000000001` (override `DEMO_TENANT`), brand `demo-brand` |
-| Keys | `stack/keys-demo/` (git-ignored): own throwaway caller keys, trust list, `rill_reader.pw` |
-| Database | `casino_wallet_prod` in the demo postgres; the wallet's dev seeds (8 wallets of tenant `115ae229-...`) are also there |
+| Ids | users and players `demo_user_NNNN` (4 digits; an appended batch N starts at `1000 * (N - 1) + 1`) |
+| Keys | `stack/keys-demo/` (git-ignored): own throwaway caller keys, trust list, `rill_reader.pw`; the provider key of the seeded callbacks lives in memory for one run |
+| Database | `casino_wallet_prod` in the demo postgres. The wallet's own dev seeds (8 wallets of tenant `115ae229-...`, one frozen, one SOL) are also there: they are not demo data and are filtered out of every model and number |
+| Provider scope | `stack/compose.demo.yml` declares one provider (`demo-provider`, direct) for the demo tenant, so signed callbacks work |
+| Gameplay policy | `up` publishes version 1 (USDT); the seeder publishes version 2 (USDT, USDC, ETH, MBTC for game `demo-game-1`, provider `demo-provider`) through the demo RabbitMQ, the wallet's own policy channel |
 
-**Tenant is a UUID, not `demo-tenant`.** D-W48 names `demo-tenant`, but the wallet's `ref_players.tenant_id` is `binary_id`: with the string
-`demo-tenant` the gameplay read `gameplay-sources` answers `400 {"error":"Bad Request"}` (a UUID tenant answers 200). The stand therefore uses the fixed UUID above
-as the demo tenant; a dashboard may label it "demo-tenant". Central decision needed if the literal string is required.
+**The tenant is a UUID, not `demo-tenant`.** The wallet's `ref_players.tenant_id` is a UUID column: with the string `demo-tenant` the gameplay read `gameplay-sources` answered `400 {"error":"Bad Request"}`
+(a UUID answers 200). Decided in S5 (ANSWER-1, Q1a A): the fixed, clearly fake UUID above is the demo tenant.
 
 ## Commands
 
     export WALLET_DIR=<wallet checkout>
-    stack/demo.sh up          # keys if missing, build, start, publish the gameplay policy (v1), create the read-only role
-    stack/demo.sh seed        # calls stack/demo_seed.py (S5/T2); refuses until that exists
+    stack/demo.sh up          # keys if missing, build, start, publish policy v1, create the read-only role rill_reader
+    stack/demo.sh seed        # tools/demo_seed.py: the demo data through the wallet API (about 5 minutes), then it compares itself with demo/manifest.json
     stack/demo.sh status      # containers, ports (fails if one is not on 127.0.0.1), /health
+    stack/demo.sh seed --verify-only   # read-only: the database against the manifests (whole tenant)
     stack/demo.sh down        # removes the containers, KEEPS the data volume wallet-e2e-demo_pgdata
-    stack/demo.sh down --wipe # also deletes this project's volume (demo data); never the lab's
     stack/demo.sh rill-role   # recreate the role and rewrite rill/.env (both connectors)
 
-## Read-only role for Rill
+**Wipe rules.** `stack/demo.sh down --wipe` deletes the demo project's data volume (and only that; never the lab's). Run it only on an explicit decision of the owner: it is the only way to get a fresh stand,
+and `seed` refuses a stand that already holds demo data (`--append --batch N` adds a separate batch with other users and keys). Two fresh seeds of the same seed give identical counts (checked in S5).
 
-`stack/rill_role.sql` (same as the lab): `rill_reader`, SELECT only, `default_transaction_read_only = on`, BYPASSRLS. Rill connector
-`rill/connectors/postgres_demo.yaml` (host `127.0.0.1`, port 5434, password from the git-ignored `rill/.env`, key `connector.postgres_demo.password`), so host
-`.tools/rill validate rill` exits 0. The Docker Rill gets `stack/rill-postgres-demo.yaml` (same, host `host.docker.internal`) mounted over it by `stack/rill.sh`,
-exactly like `stack/rill-postgres.yaml` for the lab; after changing the mounts run `stack/rill.sh down && stack/rill.sh up`.
-`stack/lab.sh up` rewrites `rill/.env` with the lab line only: run `stack/demo.sh rill-role` after it.
-Proof (Docker Rill running): `.tools/rill query --local --path rill --connector postgres_demo --limit 20 --sql "select count(*) from wallets"`.
+## The demo data and its manifest
 
-## Canvas probe (S5/T1)
+`tools/demo_seed.py` builds a seeded plan (fixed seed 20261126, scale 0.24: 5383 requests), sends it, and counts a step only when the wallet answered as planned. It refuses any target that is not the demo stand
+(base URL, tenant, brand, RabbitMQ API, keys folder, and the database URL judged by its effective connection parameters: host 127.0.0.1, port 5434, role `rill_reader`).
+`demo/manifest.json` records what it did: **300 wallets** (USDT 150, USDC 80, ETH 45, MBTC 25) and **4891 operations** (money events, R2 withdrawal commands, refused callbacks): normal 4463, reversed 221 (refund 141, rollback 47, reverse 33),
+suspicious from known causes 145 (reverse without journal 80, bet limit change 36, R2 settle 24, MNY-07 precision 5), rejected 142 (R2 commands 17, refused callbacks 125), suspicious `new` 0. `classification` in the manifest defines every category.
+The mix goes through real routes: deposits, debits, 110 gameplay sessions with bets, wins and refunds, signed provider callbacks (bet, win, rollback), bet limit changes, R2 withdrawals (reserve, settle, release), API reversals and refusals.
 
-Rill v0.92.1 serves `type: canvas` in the Docker Rill. No browser is used in S5, so the proof is HTTP and queries only: a probe (inline-data model, metrics view,
-canvas with a KPI and two tables; `click_to_filter` is on by default for `table`) gave `GET /canvas/canvas_probe` HTTP 200, runtime resources Canvas, 3 Components,
-MetricsView and Model all idle without error (component specs read back from the runtime API), and the queries behind the tables: all rows total 22, with the filter a click on USDT sets
-(`currency = 'USDT'`) total 7. The click itself (UI behaviour) was not exercised. The probe files were removed again; copies are in the S5 control folder (`T1-A02-canvas-probe-files/`).
+API limits, stated honestly: **no wallet can be frozen through the API** (no route), so frozen is 0 for the demo tenant (the column stays); **all rows carry the seeding time** (the wallet stamps server time), there is no 30 day spread;
+refusals the wallet does not record (a debit above the balance, a bad amount) leave no row and are only in the manifest's `api_only_refusals`.
+
+## Read-only role and Rill connector
+
+`stack/rill_role.sql` (same as the lab): `rill_reader`, SELECT only, `default_transaction_read_only = on`, BYPASSRLS. Connector `rill/connectors/postgres_demo.yaml` (host `127.0.0.1`, port 5434, password from the git-ignored `rill/.env`, key `connector.postgres_demo.password`),
+so host `.tools/rill validate rill` exits 0. The Docker Rill gets `stack/rill-postgres-demo.yaml` (host `host.docker.internal`) mounted over it by `stack/rill.sh`, like `stack/rill-postgres.yaml` for the lab.
+`stack/lab.sh up` rewrites `rill/.env` with the lab line only: run `stack/demo.sh rill-role` after it. The Docker Rill sees NEW files by itself; it did not notice file deletions (docs/RILL.md).
+
+## The Wallets dashboard
+
+`rill/dashboards/wallets.yaml` (Canvas) over the metrics view `rill/metrics/wallets_metrics.yaml` and the models `rill/models/wallets_*.yaml`, all demo-only (tenant and brand filter in every SELECT, the demo connector only, exact `numeric(38,18)`, no refresh schedule: the data is static).
+Open http://localhost:9009 -> Wallets (start Rill with `stack/rill.sh up`). **Read it in three levels:**
+
+1. **Currency** table: per currency active wallets, frozen, wallets with balance > 0, balance sum, operations, suspicious, rejected. Refused callbacks carry no currency and sit under `-`. Click a currency.
+2. **Category** table: normal, reversed (refund, rollback, reverse), suspicious (known cause by name, or `new`), rejected (by error code). An operation can be in two categories (a reverse without a ledger journal is reversed AND suspicious). Click a category.
+3. **Operations** table: date, currency, category, type, amount, balance before and after, user, player, wallet id, tenant, brand, reason, error code, operation id.
+
+A click filters the whole canvas, so level 1 shows wallet columns of 0 while a category is selected (wallet rows have no operation category); the brand filter hides the refused callbacks (the wallet records no brand for them). Clear the filters at the top to start again.
+`suspicious` / `new` means a violation without a confirmed cause (chain break, wallet balance differs from its newest event, negative or locked above real, event without journal or unbalanced journal): healthy is 0. The known causes (MNY-07, bet limit change, R2 settle, reverse without journal) are named in the reason text.
+The numbers on the dashboard equal `demo/manifest.json` (61 numbers, `docs/rill-evidence/wallets/compare_manifest.py`).
+
+**No browser was used in S5.** The click-through walk-through of the dashboard is done by a human or the sprint orchestrator after S5; the evidence here is read-only queries, HTTP and psql.
+
+## Negative proof
+
+`docs/rill-evidence/wallets/negative_proof.sh` creates a SCRATCH database in the demo postgres container (unique name `wallet_e2e_demo_scratch_<pid>_<random>`, ownership claimed before the CREATE, dropped on every exit path including TERM, INT and HUP; `--selftest` proves it),
+copies the demo database into it with `pg_dump`, inserts ONE credit event whose `balance_before` is not the previous `balance_after` (plus its balanced journal), and evaluates the Wallets model's own SELECT text with psql: the copy shows exactly one `suspicious` / `new` row
+("Event chain break ...") with its wallet id, the untouched demo database 0 before and after. The demo database, the lab and the running Rill are only read. Evidence: `negative-proof.log`, `negative-proof-new-row.txt`.
