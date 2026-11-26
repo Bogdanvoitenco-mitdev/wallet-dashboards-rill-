@@ -1,0 +1,2 @@
+component-3-0 columns: ['op_date', 'currency', 'category', 'sub_category', 'op_type', 'amount_exact', 'real_before_exact', 'real_after_exact', 'locked_before_exact', 'locked_after_exact', 'available_before_exact', 'available_after_exact', 'user_id', 'player_id', 'wallet_id', 'tenant_id', 'brand_id', 'reason', 'error_code', 'op_id']
+{'sort_by': 'op_date', 'sort_dir': 'desc', 'hide_totals_row': True, 'click_to_filter': False}

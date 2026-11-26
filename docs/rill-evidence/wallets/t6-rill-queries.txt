@@ -1,0 +1,30 @@
+== Rill (Docker, wallets_metrics)
+-- demo_user_0010 reserve + settle (the first attempt of this query ordered by an unselected column; re-run)
+  OP DATE                       OP TYPE              AMOUNT EXACT   REAL BEFORE EXACT   REAL AFTER EXACT   LOCKED BEFORE EXACT   LOCKED AFTER EXACT   AVAILABLE BEFORE EXACT   AVAILABLE AFTER EXACT  
+ ----------------------------- -------------------- -------------- ------------------- ------------------ --------------------- -------------------- ------------------------ ----------------------- 
+  2026-11-26T09:04:50.220535Z   withdrawal_reserve   200.25         4901                4901               0                     200.25               4901                     4700.75                
+  2026-11-26T09:04:50.272335Z   withdrawal_settle    200.25         4901                4700.75            200.25                0                    4700.75                  4700.75                
+-- the reason text of those two rows
+  OP TYPE              REASON                                                  
+ -------------------- -------------------------------------------------------- 
+  withdrawal_settle    R2 settle moves real_balance without an event row       
+                       (INV-02/03 known cause); real, locked and available     
+                       balances are shown: available from the receipt, locked  
+                       and real calculated from the ledger postings            
+  withdrawal_reserve   R2 reserve committed; real, locked and available        
+                       balances are shown: available from the receipt, locked  
+                       and real calculated from the ledger postings            
+-- keys
+  CATEGORY KEY                   CATEGORY ROWS  
+ ------------------------------ --------------- 
+  suspicious · r2_settle         24             
+  suspicious · mny07_precision   5              
+  CATEGORY ROWS  
+ --------------- 
+  13             
+-- old wording: rows whose reason contains 'not the real balance' (expect No data found; the first attempt used count(*), unsupported by metrics_sql)
+No data found
+-- new wording present on R2 rows
+  CATEGORY ROWS  
+ --------------- 
+  108            

@@ -17,7 +17,7 @@ rows:
       - width: 12
         markdown:
           content: |
-            **Wallets** (demo stand). 1. Click a currency. 2. Click a category row (its first column, e.g. `suspicious · r2_settle`). 3. Read the operations, newest first; amounts and balances are exact. Level 3 refreshes a few seconds after a click. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.
+            **Wallets** (demo stand). 1. Click a currency. 2. Click a category row (its first column, e.g. `suspicious · r2_settle`). 3. Read the operations, newest first; amounts and balances are exact; locked, available and (for R2 rows) real balances are calculated from the ledger. Level 3 refreshes a few seconds after a click. Refused callbacks carry no currency (row `-`). Clear the filters at the top to start again.
   - height: 330px
     items:
       - width: 12
@@ -44,4 +44,4 @@ rows:
           hide_totals_row: true
           sort_by: op_date
           sort_dir: desc
-          columns: [op_date, currency, category, sub_category, op_type, amount_exact, balance_before_exact, balance_after_exact, user_id, player_id, wallet_id, tenant_id, brand_id, reason, error_code, op_id]
+          columns: [op_date, currency, category, sub_category, op_type, amount_exact, real_before_exact, real_after_exact, locked_before_exact, locked_after_exact, available_before_exact, available_after_exact, user_id, player_id, wallet_id, tenant_id, brand_id, reason, error_code, op_id]

@@ -1,0 +1,11 @@
+== AC5 over ALL R2 rows after the wording change (model SQL via read-only psql)
+withdrawal_release | committed | 24 | 24 | 0 | 24
+withdrawal_release | rejected | 3 | 0 | 0 | 0
+withdrawal_reserve | committed | 60 | 60 | 0 | 60
+withdrawal_reserve | rejected | 10 | 0 | 0 | 0
+withdrawal_settle | committed | 24 | 24 | 24 | 0
+withdrawal_settle | rejected | 4 | 0 | 0 | 0
+-- violations (expect none)
+-- demo_user_0010 via psql
+withdrawal_reserve | 4901 | 4901 | 0 | 200.25 | 4901 | 4700.75
+withdrawal_settle | 4901 | 4700.75 | 200.25 | 0 | 4700.75 | 4700.75

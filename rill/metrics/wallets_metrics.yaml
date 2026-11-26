@@ -24,8 +24,12 @@ dimensions:
   - {name: op_id, display_name: Operation id, column: op_id}
   - {name: category_key, display_name: Category (click), column: category_key}
   - {name: amount_exact, display_name: Amount, column: amount_exact}
-  - {name: balance_before_exact, display_name: Balance before, column: balance_before_exact}
-  - {name: balance_after_exact, display_name: Balance after, column: balance_after_exact}
+  - {name: real_before_exact, display_name: Real balance before, column: real_before_exact, description: "Real balance (money in the wallet, including locked). Event rows: the stored event value (a bet_limit_change shows the limit value). R2 rows: CALCULATED = available + locked. Empty for rejected R2 commands and refused callbacks."}
+  - {name: real_after_exact, display_name: Real balance after, column: real_after_exact, description: "Real balance after the operation. Event rows: stored. R2 rows: CALCULATED = available + locked. A settle lowers it by the settled amount."}
+  - {name: locked_before_exact, display_name: Locked before, column: locked_before_exact, description: "CALCULATED from the ledger: cumulative postings on the player's locked pocket (R2 holds) before the operation. Event rows: as of the event time (empty for bet_limit_change). Empty where the ledger has no link (rejected R2, refused callbacks)."}
+  - {name: locked_after_exact, display_name: Locked after, column: locked_after_exact, description: "CALCULATED from the ledger: locked after the operation (a reserve raises it, a settle or release lowers it). Event rows: as of the event time (events do not change it)."}
+  - {name: available_before_exact, display_name: Available balance before, column: available_before_exact, description: "Available = real - locked. R2 rows: the receipt value (before derived from it: reserve = after + amount, release = after - amount, settle = after). Event rows: CALCULATED real - locked (empty for bet_limit_change)."}
+  - {name: available_after_exact, display_name: Available balance after, column: available_after_exact, description: "Available balance after. R2 rows: the receipt value. Event rows: CALCULATED real - locked."}
   - {name: balance_sum_text, display_name: "Balance sum (exact, currency precision)", column: balance_sum_text}
   - {name: op_date, display_name: Operation date, column: op_date}
 measures:
@@ -42,5 +46,3 @@ measures:
   - {name: rejected, display_name: Rejected, expression: "count(*) filter (where row_kind = 'operation' and category = 'rejected')"}
   - {name: category_rows, display_name: Operations in the category, expression: "count(*) filter (where row_kind = 'operation')"}
   - {name: amount, display_name: Amount, expression: "sum(amount)"}
-  - {name: balance_before, display_name: Balance before, expression: "sum(balance_before)"}
-  - {name: balance_after, display_name: Balance after, expression: "sum(balance_after)"}

@@ -1,0 +1,42 @@
+check time (UTC): 11:33:36
+Canvas wallets IDLE no error
+Component wallets--component-0-0 IDLE no error
+Component wallets--component-1-0 IDLE no error
+Component wallets--component-2-0 IDLE no error
+Component wallets--component-3-0 IDLE no error
+Connector postgres IDLE no error
+Connector postgres_demo IDLE no error
+MetricsView wallets_metrics IDLE no error
+Model wallets_operations IDLE no error
+Model wallets_rows IDLE no error
+Model wallets_wallets IDLE no error
+resources 40 by status {'IDLE': 39, 'RUNNING': 1} | with reconcileError: []
+Reconcile failed log lines: 0
+GET /canvas/wallets -> HTTP 200
+$ grep of the candidate for the old wording
+matches in rill, README, DEMO, REPORT:        0
+$ .tools/rill validate rill
+exit=0
+$ tools/check_all.sh
+exit=0
+135 passed in 3.84s
+ALL OK
+$ stack/demo.sh status
+exit=0
+$ stack/lab.sh status
+exit=0
+$ stack/demo.sh seed --verify-only
+demo_seed: manifest vs database: EQUAL
+demo_seed: suspicious_new (INV-02/03 without a confirmed cause) in the database: 0
+lab counts identical
+qa/s5-t6-real-balance
+ M README.md
+ M docs/DEMO.md
+ M rill/dashboards/wallets.yaml
+ M rill/metrics/wallets_metrics.yaml
+ M rill/models/wallets_operations.yaml
+?? docs/rill-evidence/wallets/t6-checks.txt
+?? docs/rill-evidence/wallets/t6-component-spec.txt
+?? docs/rill-evidence/wallets/t6-drain-debit.txt
+?? docs/rill-evidence/wallets/t6-model-psql.txt
+?? docs/rill-evidence/wallets/t6-rill-queries.txt

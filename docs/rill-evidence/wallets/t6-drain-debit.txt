@@ -1,0 +1,9 @@
+== the newest USDT debit through Rill (real 4829.5 -> 0): the stored transaction_events row, read-only
+19428984-3623-48ea-b3e0-a65aed5d0545 | demo_user_0042 | debit | withdrawal | 4829.5000000000000000 | 4829.5000000000000000 | 0.000000000000000000000000000000000000 | 2026-11-26 09:08:26.86386
+bb10b121-19a1-4927-a7df-5771b87e05ce | demo_user_0127 | debit | withdrawal | 864.9500000000000000 | 864.9500000000000000 | 0.000000000000000000000000000000000000 | 2026-11-26 09:08:26.815694
+f0b850b8-3216-4fb0-bcb7-725c880edd69 | demo_user_0052 | debit | withdrawal | 4919.0000000000000000 | 4919.0000000000000000 | 0.000000000000000000000000000000000000 | 2026-11-26 09:08:26.768728
+== the wallet of the newest debit: current real_balance and the wallet drains (final step of the seed: DRAINED wallets debited to 0)
+demo_user_0042 | 0.000000000000000000000000000000000000 | 0.000000000000000000000000000000000000
+== how many USDT debits take the balance to exactly 0, and the reference of those
+bet | 3
+withdrawal | 12

@@ -10,8 +10,9 @@ type: model
 # rill/models/lab_invariants.yaml (a violation with a confirmed cause stays with the cause row and is not a second suspicious row); a negative balance or locked above real
 # (INV-01); a credit or debit without a ledger journal, or a journal with unequal debit and credit totals or without postings (INV-04). The journal is found through the event
 # (source_event_id), through the R2 command (wallet_operation_results.ledger_journal_id) or, when it belongs to neither, it is its own row (source journal).
-# R2 command rows carry amount and balance before/after read from the stored receipt (see rows_r2): the balance columns of an R2 row are the AVAILABLE balance (real - locked); event rows show the real balance.
-# Level 3 shows amount_exact, balance_before_exact and balance_after_exact (exact decimal text, trailing zeros trimmed); category_key is the combined level-2 key.
+# R2 command rows carry the amount and the AVAILABLE balance before/after read from the stored receipt (see rows_r2); the final select adds locked (from the ledger) and real (= available + locked) for them, so level 3 shows real, locked and available for every row that has them.
+# Level 3 shows amount_exact and the six balance columns real_/locked_/available_ before/after _exact (exact decimal text, trailing zeros trimmed); category_key is the combined level-2 key.
+# real = available + locked; for R2 rows real and locked are CALCULATED from the ledger (the receipt only stores the available balance).
 # One operation has AT MOST ONE suspicious row: its reasons are combined in the reason text, sub_category is `new` when any reason is new, else `known cause`.
 connector: postgres_demo
 sql: |
@@ -60,6 +61,13 @@ sql: |
            coalesce(sum(case when p.side = 'debit' then p.amount else 0 end), 0) <> coalesce(sum(case when p.side = 'credit' then p.amount else 0 end), 0) or count(p.id) = 0 as bad
     from ledger_journals j left join ledger_postings p on p.journal_id = j.id and p.tenant_id = j.tenant_id and p.brand_id = j.brand_id
     where j.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and j.brand_id = 'demo-brand' group by j.id),
+  -- locked money per wallet over time: the postings on the player's `locked` pocket (R2 holds), credit = +, debit = -, with the time and id of their journal
+  lk as (
+    select p.wallet_id, j.inserted_at as at, j.id as jid, case when p.side = 'credit' then p.amount else -p.amount end as delta
+    from ledger_postings p
+    join ledger_accounts a on a.id = p.account_id and a.tenant_id = p.tenant_id and a.brand_id = p.brand_id and a.pocket = 'locked'
+    join ledger_journals j on j.id = p.journal_id and j.tenant_id = p.tenant_id and j.brand_id = p.brand_id
+    where p.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and p.brand_id = 'demo-brand'),
   jr as (
     select e.id, count(j.id) as journals, count(j.id) filter (where j.bad) as unbalanced
     from ev e left join jbal j on j.source_event_id = e.id group by e.id),
@@ -107,11 +115,11 @@ sql: |
                 else concat_ws('; ', case when r.operation_type = 'withdrawal_settle' then 'R2 settle moves real_balance without an event row (INV-02/03 known cause)' end,
                                      case when jb.bad then 'Journal with unequal debit and credit totals or without postings' end,
                                      case when r.operation_type <> 'withdrawal_settle' and not coalesce(jb.bad, false) then 'R2 ' || replace(r.operation_type, 'withdrawal_', '') || ' committed' end,
-                                     'balances shown are the AVAILABLE balance (real - locked), not the real balance') end as reason,
+                                     'real, locked and available balances are shown: available from the receipt, locked and real calculated from the ledger postings') end as reason,
            r.error_code, w.id::text as wallet_id, r.player_id as user_id, r.player_id, r.tenant_id, r.brand_id, coalesce(r.committed_at, r.inserted_at) as op_date,
            r.operation_type as op_type, null::text as reference,
            -- R2 money comes from the stored receipt (result_payload), exact numeric: amount = the gross leg moved (the first debit leg of posted_legs: reserve available -> held, settle held -> clearing + fee,
-           -- release held -> available); balance_after = resulting_balances[0].available_units, the AVAILABLE balance (real - locked) after the command; balance_before is derived from it:
+           -- release held -> available); balance_after (here: the available balance) = resulting_balances[0].available_units after the command; balance_before (available) is derived from it:
            -- reserve = after + amount, settle = after (held money was already out of the available balance), release = after - amount. A rejected command stores no legs and no balance: NULL.
            case when r.status <> 'rejected' then (pl.amount_units * 0.000000000000000001)::numeric(38,18) end as amount,
            case when r.status <> 'rejected' and pl.after_units is not null and pl.amount_units is not null then
@@ -141,14 +149,38 @@ sql: |
            null::text, null::text, null::text, s.tenant_id, null::text, s.inserted_at, 'callback ' || coalesce(s.details->>'method', '') || ' ' || coalesce(s.details->>'path', ''), null::text,
            null::numeric(38,18), null::numeric(38,18), null::numeric(38,18), true
     from security_events s where s.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and s.event_type = 'signature_rejected')
-  select u.*,
-         -- the exact stored value as text, trailing zeros trimmed (the dashboard shows these text columns, not summed measures, so nothing is rounded)
-         trim_scale(u.amount)::text as amount_exact, trim_scale(u.balance_before)::text as balance_before_exact, trim_scale(u.balance_after)::text as balance_after_exact,
+  select s.*,
+         -- exact text, trailing zeros trimmed (the dashboard shows these text columns, not summed measures, so nothing is rounded)
+         trim_scale(s.amount)::text as amount_exact,
+         trim_scale(s.real_before)::text as real_before_exact, trim_scale(s.real_after)::text as real_after_exact,
+         trim_scale(s.locked_before)::text as locked_before_exact, trim_scale(s.locked_after)::text as locked_after_exact,
+         trim_scale(s.available_before)::text as available_before_exact, trim_scale(s.available_after)::text as available_after_exact,
          -- one clickable key per level-2 row, so a click lists exactly that row: normal | reversed · <refund|rollback|reverse> | rejected · <error code> |
          -- suspicious · <known cause> (sub-category known cause) | suspicious · new · <known cause or none> (sub-category new: a row that also carries a known cause keeps it, after "new")
-         case u.category when 'normal' then 'normal' when 'reversed' then 'reversed · ' || u.sub_category
-                         when 'suspicious' then case when u.sub_category = 'known cause' then 'suspicious · ' || u.cause else 'suspicious · new · ' || coalesce(u.cause, 'none') end
-                         when 'rejected' then 'rejected · ' || coalesce(u.error_code, 'rejected') end as category_key
-  from (select 'operation' as row_kind, * from rows_ev union all select 'operation', * from rows_r2 union all select 'operation', * from rows_journal union all select 'operation', * from rows_cb) u
+         case s.category when 'normal' then 'normal' when 'reversed' then 'reversed · ' || s.sub_category
+                         when 'suspicious' then case when s.sub_category = 'known cause' then 'suspicious · ' || s.cause else 'suspicious · new · ' || coalesce(s.cause, 'none') end
+                         when 'rejected' then 'rejected · ' || coalesce(s.error_code, 'rejected') end as category_key
+  from (
+    -- real = available + locked. EVENT rows: real is the stored event balance; locked is the cumulative locked-pocket postings of the wallet (R2 holds: reserve credits, settle and release debits)
+    -- up to the event time; available = real - locked (calculated). bet_limit_change events store limit values, so their locked and available are empty. R2 rows: available is the receipt
+    -- (before derived as in rows_r2), locked is the cumulative held postings through the command's own journal (after) or before it, real = available + locked (calculated).
+    -- Rejected R2 commands, refused callbacks and orphan journals have none of these (empty).
+    select m.*,
+           case when m.source = 'event' then m.balance_before when m.lk_b is not null and m.balance_before is not null then m.balance_before + (m.lk_b * 0.000000000000000001) end as real_before,
+           case when m.source = 'event' then m.balance_after when m.lk_a is not null and m.balance_after is not null then m.balance_after + (m.lk_a * 0.000000000000000001) end as real_after,
+           case when m.source = 'event' then (m.lk_ev * 0.000000000000000001) when m.lk_b is not null then (m.lk_b * 0.000000000000000001) end as locked_before,
+           case when m.source = 'event' then (m.lk_ev * 0.000000000000000001) when m.lk_a is not null then (m.lk_a * 0.000000000000000001) end as locked_after,
+           case when m.source = 'event' then m.balance_before - (m.lk_ev * 0.000000000000000001) when m.source = 'r2_command' then m.balance_before end as available_before,
+           case when m.source = 'event' then m.balance_after - (m.lk_ev * 0.000000000000000001) when m.source = 'r2_command' then m.balance_after end as available_after
+    from (
+      select u.*,
+             case when u.source = 'event' and u.op_type <> 'bet_limit_change' then (select coalesce(sum(l.delta), 0) from lk l where l.wallet_id::text = u.wallet_id and l.at <= u.op_date) end as lk_ev,
+             case when jj.jid is not null then (select coalesce(sum(l.delta), 0) from lk l where l.wallet_id::text = u.wallet_id and (l.at, l.jid) < (jj.jat, jj.jid)) end as lk_b,
+             case when jj.jid is not null then (select coalesce(sum(l.delta), 0) from lk l where l.wallet_id::text = u.wallet_id and (l.at, l.jid) <= (jj.jat, jj.jid)) end as lk_a
+      from (select 'operation' as row_kind, * from rows_ev union all select 'operation', * from rows_r2 union all select 'operation', * from rows_journal union all select 'operation', * from rows_cb) u
+      left join lateral (select jb.id as jid, jb.inserted_at as jat from wallet_operation_results r join jbal jb on jb.id = r.ledger_journal_id
+                         where u.source = 'r2_command' and r.id::text = u.op_id and r.status = 'committed') jj on true
+    ) m
+  ) s
 output:
   connector: duckdb
