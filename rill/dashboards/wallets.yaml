@@ -47,27 +47,6 @@ rows:
               "data": {
                 "name": "query1"
               },
-              "encoding": {
-                "y": {
-                  "field": "reason_short",
-                  "type": "nominal",
-                  "sort": "-x",
-                  "title": null,
-                  "axis": {
-                    "labelLimit": 420,
-                    "labelFontSize": 12
-                  }
-                },
-                "x": {
-                  "field": "operations",
-                  "type": "quantitative",
-                  "title": "Operations",
-                  "axis": {
-                    "format": "d",
-                    "tickMinStep": 1
-                  }
-                }
-              },
               "layer": [
                 {
                   "mark": {
@@ -113,7 +92,30 @@ rows:
                         "type": "quantitative",
                         "title": "Operations"
                       }
-                    ]
+                    ],
+                    "y": {
+                      "field": "reason_short",
+                      "type": "nominal",
+                      "title": null,
+                      "sort": {
+                        "field": "operations",
+                        "op": "sum",
+                        "order": "descending"
+                      },
+                      "axis": {
+                        "labelLimit": 420,
+                        "labelFontSize": 12
+                      }
+                    },
+                    "x": {
+                      "field": "operations",
+                      "type": "quantitative",
+                      "title": "Operations",
+                      "axis": {
+                        "format": "d",
+                        "tickMinStep": 1
+                      }
+                    }
                   }
                 },
                 {
@@ -129,6 +131,29 @@ rows:
                       "field": "operations",
                       "type": "quantitative",
                       "format": "d"
+                    },
+                    "y": {
+                      "field": "reason_short",
+                      "type": "nominal",
+                      "title": null,
+                      "sort": {
+                        "field": "operations",
+                        "op": "sum",
+                        "order": "descending"
+                      },
+                      "axis": {
+                        "labelLimit": 420,
+                        "labelFontSize": 12
+                      }
+                    },
+                    "x": {
+                      "field": "operations",
+                      "type": "quantitative",
+                      "title": "Operations",
+                      "axis": {
+                        "format": "d",
+                        "tickMinStep": 1
+                      }
                     }
                   }
                 }
@@ -140,7 +165,19 @@ rows:
         table:
           metrics_view: wallets_metrics
           title: "1. Currency"
-          columns: [currency, active_wallets_period, frozen_wallets_period, wallets_balance_gt_0_period, balance_sum_text, operations, critical_ops, known_ops, refusal_ops, normal_ops]
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: currency, width: 100, label: Currency}
+            - {name: active_wallets_period, width: 90, label: Active wallets}
+            - {name: frozen_wallets_period, width: 80, label: Frozen}
+            - {name: wallets_balance_gt_0_period, width: 100, label: "Balance > 0"}
+            - {name: balance_sum_text, width: 190, label: "Balance sum (current)"}
+            - {name: operations, width: 100, label: Operations}
+            - {name: critical_ops, width: 100, label: "🔴 Critical"}
+            - {name: known_ops, width: 110, label: "🟠 Known defect"}
+            - {name: refusal_ops, width: 100, label: "ℹ️ Refusal"}
+            - {name: normal_ops, width: 100, label: "⚪ Normal"}
   - height: 360px
     items:
       - width: 12

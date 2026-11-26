@@ -1,0 +1,23 @@
+runtime components: ['markdown', 'custom_chart', 'table', 'table', 'table'] errors: ['', '', '', '', '']
+metrics_sql: ["SELECT reason_short, level, operations FROM wallets_metrics WHERE row_kind = 'operation' AND level_rank IN (1, 2, 4) ORDER BY operations DESC LIMIT 20\n"]
+top-level encoding: None
+layer 0 mark=bar y={"field": "reason_short", "type": "nominal", "title": null, "sort": {"field": "operations", "op": "sum", "order": "descending"}, "axis": {"labelLimit": 420, "labelFontSize": 12}} x.field=operations
+layer 1 mark=text y={"field": "reason_short", "type": "nominal", "title": null, "sort": {"field": "operations", "op": "sum", "order": "descending"}, "axis": {"labelLimit": 420, "labelFontSize": 12}} x.field=operations
+== AC15 ordering proof: chart query results per filter combination, and the order Vega-Lite gives with y sort {field: operations, op: sum, order: descending}
+all time: query order [96, 80, 69, 8, 8, 7, 2, 1]; Vega order [96, 80, 69, 8, 8, 7, 2, 1]; labels unique=True; descending=True
+USDT click: query order [43, 8, 8, 7, 2, 1]; Vega order [43, 8, 8, 7, 2, 1]; labels unique=True; descending=True
+Level = Known defect: query order [96, 8]; Vega order [96, 8]; labels unique=True; descending=True
+time 12:00-14:00Z: query order [16, 13, 11, 3, 1]; Vega order [16, 13, 11, 3, 1]; labels unique=True; descending=True
+== AC18 runtime spec of table 1 (read back from the Rill API, saved during the probe run, before the checks at 15:03 UTC)
+renderer: table | fit_to_width: True | wrap_headers: True | errors: ['', '', '', '', '']
+   {"label": "Currency", "name": "currency", "width": 100}
+   {"label": "Active wallets", "name": "active_wallets_period", "width": 90}
+   {"label": "Frozen", "name": "frozen_wallets_period", "width": 80}
+   {"label": "Balance > 0", "name": "wallets_balance_gt_0_period", "width": 100}
+   {"label": "Balance sum (current)", "name": "balance_sum_text", "width": 190}
+   {"label": "Operations", "name": "operations", "width": 100}
+   {"label": "🔴 Critical", "name": "critical_ops", "width": 100}
+   {"label": "🟠 Known defect", "name": "known_ops", "width": 110}
+   {"label": "ℹ️ Refusal", "name": "refusal_ops", "width": 100}
+   {"label": "⚪ Normal", "name": "normal_ops", "width": 100}
+sum of the configured column widths: 1070 px (canvas card content is about 1140 px at the normal 1487 px window; Rill additionally shrinks columns with fit_to_width)
