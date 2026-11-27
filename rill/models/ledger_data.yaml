@@ -1,0 +1,83 @@
+type: model
+# S6/T1: Ledger balance dashboard. One statement, one PostgreSQL snapshot, DEMO tenant only (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand) through the read-only demo connector.
+# Amounts are exact numeric(38,18) whole units (the wallet stores 10^-18 units in numeric(40,0)); *_exact columns are the same numbers as trimmed text for the tables.
+# Four row kinds:
+#   journal  : one row per ledger journal: debit sum, credit sum, postings. Mismatch when debit <> credit ("Journal does not balance") or when it has no postings ("Journal has no postings").
+#   wallet   : one row per wallet: the ledger balance of the player's money vs wallets.real_balance. Player money = the SUM of the player's cash-basis accounts: asset/cash + liability/cash + liability/locked
+#              (deposits and gameplay post to asset/cash, withdrawals (R2) post to the liability available/held pockets; proven in docs/rill-evidence/ledger/player-money-proof.txt). Mismatch when they differ ("Ledger balance differs from wallet balance").
+#   currency : one row per currency (every row also carries its currency's totals as cur_*_exact, cur_journals and cur_postings so table 1 can group by currency): total debit, total credit, difference, journals, postings (the whole ledger of the currency, not limited by filters). Carries the worst level of its journals and wallets.
+#   account  : one row per owner type / family / pocket / currency: where the money sits (balance on the account's normal side). Always OK (information).
+connector: postgres_demo
+sql: |
+  with scope as (select 'de0de0de-0000-4000-8000-000000000001'::text as tenant_id, 'demo-brand'::text as brand_id),
+  jt as (
+    select j.id, j.wallet_id, j.player_id, j.currency, j.journal_type, j.inserted_at,
+           coalesce(sum(p.amount) filter (where p.side = 'debit'), 0) as d, coalesce(sum(p.amount) filter (where p.side = 'credit'), 0) as c, count(p.id) as n
+    from ledger_journals j left join ledger_postings p on p.journal_id = j.id and p.tenant_id = j.tenant_id and p.brand_id = j.brand_id
+    where j.tenant_id = (select tenant_id from scope) and j.brand_id = (select brand_id from scope)
+    group by j.id, j.wallet_id, j.player_id, j.currency, j.journal_type, j.inserted_at),
+  jr as (
+    select jt.*, w.user_id, case when jt.n = 0 then 1 when jt.d <> jt.c then 1 else 3 end as lrank,
+           case when jt.n = 0 then 'Journal has no postings' when jt.d <> jt.c then 'Journal does not balance' else 'OK' end as reason
+    from jt left join wallets w on w.id = jt.wallet_id),
+  pl as (
+    select b.wallet_id, sum(b.balance) as bal from ledger_account_balances b
+    where b.tenant_id = (select tenant_id from scope) and b.brand_id = (select brand_id from scope) and b.owner_type = 'player' and b.basis = 'cash'
+      and ((b.family = 'asset' and b.pocket = 'cash') or (b.family = 'liability' and b.pocket in ('cash', 'locked')))
+    group by b.wallet_id),
+  wr as (
+    select w.id, w.user_id, w.player_id, w.currency, w.tenant_id, w.brand_id, w.inserted_at, w.real_balance as wal, coalesce(pl.bal, 0) as led,
+           case when coalesce(pl.bal, 0) <> w.real_balance then 1 else 3 end as lrank
+    from wallets w left join pl on pl.wallet_id = w.id
+    where w.tenant_id = (select tenant_id from scope) and w.brand_id = (select brand_id from scope)),
+  cur as (
+    select currency, sum(d) as d, sum(c) as c, count(*) as journals, sum(n) as postings, max(inserted_at) as last_at, min(lrank) as jworst from jr group by currency),
+  curw as (select currency, min(lrank) as wworst from wr group by currency),
+  acc as (
+    select b.owner_type, b.family, b.pocket, b.currency, count(*) as accounts, sum(b.debit_total) as d, sum(b.credit_total) as c,
+           sum(case when b.normal_side = 'debit' then b.debit_total - b.credit_total else b.credit_total - b.debit_total end) as bal, max(a.inserted_at) as last_at
+    from ledger_account_balances b join ledger_accounts a on a.id = b.account_id
+    where b.tenant_id = (select tenant_id from scope) and b.brand_id = (select brand_id from scope)
+    group by b.owner_type, b.family, b.pocket, b.currency)
+  select u.row_kind, u.op_id, u.check_label, u.currency, u.tenant_id, u.brand_id, u.wallet_id, u.user_id, u.player_id, u.op_date, u.journal_type, u.owner_type, u.family, u.pocket,
+         (u.d * 0.000000000000000001)::numeric(38,18) as debit_amt, (u.c * 0.000000000000000001)::numeric(38,18) as credit_amt,
+         (u.led * 0.000000000000000001)::numeric(38,18) as ledger_amt, (u.wal * 0.000000000000000001)::numeric(38,18) as wallet_amt,
+         trim_scale((u.d * 0.000000000000000001)::numeric(38,18))::text as debit_exact, trim_scale((u.c * 0.000000000000000001)::numeric(38,18))::text as credit_exact,
+         trim_scale(((u.d - u.c) * 0.000000000000000001)::numeric(38,18))::text as difference_exact,
+         trim_scale((u.led * 0.000000000000000001)::numeric(38,18))::text as ledger_exact, trim_scale((u.wal * 0.000000000000000001)::numeric(38,18))::text as wallet_exact,
+         trim_scale(((u.led - u.wal) * 0.000000000000000001)::numeric(38,18))::text as wallet_difference_exact,
+         trim_scale((u.bal * 0.000000000000000001)::numeric(38,18))::text as balance_exact,
+         trim_scale((cx.d * 0.000000000000000001)::numeric(38,18))::text as cur_debit_exact, trim_scale((cx.c * 0.000000000000000001)::numeric(38,18))::text as cur_credit_exact,
+         trim_scale(((cx.d - cx.c) * 0.000000000000000001)::numeric(38,18))::text as cur_difference_exact, cx.journals::bigint as cur_journals, cx.postings::bigint as cur_postings,
+         u.journals::bigint as journals, u.postings::bigint as postings, u.accounts::bigint as accounts,
+         case u.lrank when 1 then '🔴 Mismatch' else '⚪ OK' end as level, case u.lrank when 1 then 'Mismatch' else 'OK' end as level_name, u.lrank as level_rank, u.reason as level_reason,
+         case u.lrank when 1 then '🔴 Mismatch · ' || u.reason else '⚪ OK · ' || u.check_label end as level_key,
+         u.what_happened
+  from (
+    select 'journal' as row_kind, jr.id::text as op_id, 'Journal' as check_label, jr.currency, (select tenant_id from scope) as tenant_id, (select brand_id from scope) as brand_id, jr.wallet_id::text as wallet_id, jr.user_id, jr.player_id,
+           jr.inserted_at as op_date, jr.journal_type, null::text as owner_type, null::text as family, null::text as pocket, jr.d, jr.c, null::numeric as led, null::numeric as wal, null::numeric as bal,
+           null::bigint as journals, jr.n as postings, null::bigint as accounts, jr.lrank, jr.reason,
+           case when jr.n = 0 then 'Journal ' || jr.id::text || ' (' || jr.journal_type || ') has no postings, so it records no money at all.'
+                when jr.d <> jr.c then 'Journal ' || jr.id::text || ' (' || jr.journal_type || ') has debits of ' || trim_scale((jr.d * 0.000000000000000001)::numeric(38,18))::text || ' ' || jr.currency
+                     || ' but credits of ' || trim_scale((jr.c * 0.000000000000000001)::numeric(38,18))::text || ' ' || jr.currency || ', a difference of ' || trim_scale(((jr.d - jr.c) * 0.000000000000000001)::numeric(38,18))::text || ' (debit minus credit).' end as what_happened
+    from jr
+    union all
+    select 'wallet', wr.id::text, 'Wallet', wr.currency, wr.tenant_id, wr.brand_id, wr.id::text, wr.user_id, wr.player_id, wr.inserted_at, null, null, null, null, null::numeric, null::numeric, wr.led, wr.wal, null::numeric,
+           null::bigint, null::bigint, null::bigint, wr.lrank, case wr.lrank when 1 then 'Ledger balance differs from wallet balance' else 'OK' end,
+           case when wr.lrank = 1 then 'The ledger holds ' || trim_scale((wr.led * 0.000000000000000001)::numeric(38,18))::text || ' ' || wr.currency || ' for this player, but the wallet balance is '
+                || trim_scale((wr.wal * 0.000000000000000001)::numeric(38,18))::text || ' ' || wr.currency || ', a difference of ' || trim_scale(((wr.led - wr.wal) * 0.000000000000000001)::numeric(38,18))::text || ' (ledger minus wallet).' end
+    from wr
+    union all
+    select 'currency', 'currency:' || cur.currency, 'Currency', cur.currency, (select tenant_id from scope), (select brand_id from scope), null, null, null, cur.last_at, null, null, null, null, cur.d, cur.c, null::numeric, null::numeric, null::numeric,
+           cur.journals, cur.postings, null::bigint, least(cur.jworst, coalesce(curw.wworst, 3)), case when least(cur.jworst, coalesce(curw.wworst, 3)) = 1 then 'Has mismatches' else 'OK' end, null
+    from cur left join curw on curw.currency = cur.currency
+    union all
+    select 'account', 'account:' || acc.owner_type || ':' || acc.family || ':' || acc.pocket || ':' || acc.currency, 'Account', acc.currency, (select tenant_id from scope), (select brand_id from scope), null, null, null, acc.last_at, null,
+           acc.owner_type, acc.family, acc.pocket, acc.d, acc.c, null::numeric, null::numeric, acc.bal, null::bigint, null::bigint, acc.accounts, 3, 'OK', null
+    from acc) u
+  left join cur cx on cx.currency = u.currency
+refresh:
+  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+output:
+  connector: duckdb

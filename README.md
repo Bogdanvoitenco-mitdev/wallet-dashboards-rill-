@@ -77,6 +77,10 @@ Read it in three levels: click a **currency** (wallets, exact balance sum, opera
 Every operation has one level (🔴 Mismatch; ⚪ OK; ℹ️ Refused), shown in the level counts of table 1, the level · reason table 2 and the Level column of table 3 (details in docs/DEMO.md). Healthy: no `suspicious` / `new` rows and the 🔴 Mismatch count is only the repeating wallet bugs (104 now: 96 reversals without a journal, 8 extra decimals); every number equals `demo/manifest.json` (300 wallets, 4891 operations). Limits: the wallet cannot freeze a wallet through its API (frozen is always 0) and stamps server time (no 30 day spread).
 Details, ports, ids, manifest and the wipe rules (`down --wipe` only on an explicit decision): [docs/DEMO.md](docs/DEMO.md). The click-through walk-through is done by a human or the sprint orchestrator after S5 (no browser was used to build it). The dashboard refreshes every 2 minutes, so data written through the API shows within about 2 minutes.
 
+## Ledger balance dashboard (demo, S6/T1)
+
+An 8th Rill dashboard, **Ledger balance** (`rill/dashboards/ledger.yaml`), checks that the wallet's double-entry ledger adds up on the demo stand (read-only, refreshed every 2 minutes): per currency total debit, total credit and the difference (must be exactly 0), journals and postings; every journal (🔴 "Journal does not balance" / "Journal has no postings"); every wallet's ledger balance against its wallet balance (🔴 "Ledger balance differs from wallet balance"); and where the money sits on the casino side. Open http://localhost:9009 -> Ledger balance. Details and evidence: [docs/DEMO.md](docs/DEMO.md) and `docs/rill-evidence/ledger/`.
+
 ## Start the lab
 
     stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys, the read-only role rill_reader

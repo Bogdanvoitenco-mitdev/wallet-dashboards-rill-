@@ -1,0 +1,46 @@
+== A. Every candidate player account vs wallets.real_balance (400 demo wallets)
+ wallets | wallets_with_asset_cash_account | wallets_with_liability_account | asset_cash_equals_real_balance | asset_cash_equals_available | sum_asset_plus_liability_cash_plus_locked_equals_real | liability_cash_equals_real_balance | liability_cash_plus_locked_equals_real | liability_locked_equals_locked_balance | liability_cash_negative 
+---------+---------------------------------+--------------------------------+--------------------------------+-----------------------------+-------------------------------------------------------+------------------------------------+----------------------------------------+----------------------------------------+-------------------------
+     400 |                             400 |                             56 |                            251 |                         245 |                                                   275 |                                  9 |                                      9 |                                    400 |                      46
+(1 row)
+
+== B. Wallets with money held for a withdrawal (locked > 0): the asset cash account equals the REAL balance (locked included), not available
+    user_id     | currency |      real_balance      |    locked_balance     |       asset_cash       |     liability_cash     |   liability_locked    
+----------------+----------+------------------------+-----------------------+------------------------+------------------------+-----------------------
+ demo_user_0004 | USDT     | 4819050000000000000000 |   5250000000000000000 | 4819050000000000000000 |   -5250000000000000000 |   5250000000000000000
+ demo_user_0009 | USDT     | 4991900000000000000000 | 100250000000000000000 | 4991900000000000000000 | -100250000000000000000 | 100250000000000000000
+ demo_user_0040 | USDT     | 4899500000000000000000 | 100250000000000000000 | 4899500000000000000000 | -100250000000000000000 | 100250000000000000000
+(3 rows)
+
+== C1. Definition asset/cash ALONE: the wallets where it differs from real_balance, explained to the last unit. rev = balance effect of the wallet reverse/rollback events that have NO ledger journal; settle = what its R2 settlement journals debit on the held pocket (they credit clearing and revenue, never asset/cash)
+ wallets_differing | explained_by_reverse_or_rollback_without_journal | explained_only_if_r2_settlement_counts_as_a_defect | unexplained 
+-------------------+--------------------------------------------------+----------------------------------------------------+-------------
+               149 |                                              112 |                                                 37 |           0
+(1 row)
+
+== C2. Definition SUM (asset/cash + liability/cash + liability/locked): the wallets where it differs from real_balance
+ wallets_differing | explained_by_reverse_or_rollback_without_journal | unexplained 
+-------------------+--------------------------------------------------+-------------
+               125 |                                              125 |           0
+(1 row)
+
+== C3. Wallets that have an R2 settlement journal: how many fit each definition
+ wallets_with_settlement | fit_sum | fit_asset_alone 
+-------------------------+---------+-----------------
+                      37 |      24 |               0
+(1 row)
+
+== D. Which accounts does each journal type post to (player accounts)? Withdrawals (reserve, release, settlement) post only to the liability pockets (plus clearing/revenue), never to asset/cash; deposits and gameplay post to asset/cash
+    journal_type     |  side  | owner_type |  family   | pocket | postings 
+---------------------+--------+------------+-----------+--------+----------
+ gameplay_credit_win | debit  | player     | asset     | cash   |     2102
+ gameplay_debit      | credit | player     | asset     | cash   |     5894
+ refund_rollback     | debit  | player     | asset     | cash   |      326
+ reserve_create      | credit | player     | liability | locked |      135
+ reserve_create      | debit  | player     | liability | cash   |      135
+ reserve_release     | credit | player     | liability | cash   |       45
+ reserve_release     | debit  | player     | liability | locked |       45
+ settlement          | debit  | player     | liability | locked |       61
+ source_allocation   | debit  | player     | asset     | cash   |     1513
+(9 rows)
+

@@ -1,0 +1,107 @@
+number                                                                  SQL on the demo DB        Rill metrics (dashboard)  result
+T1 ETH total debit                                                               31.924605                       31.924605  equal
+T1 ETH total credit                                                              31.924605                       31.924605  equal
+T1 ETH difference                                                                        0                               0  equal
+T1 ETH journals                                                                       1166                            1166  equal
+T1 ETH postings                                                                       2332                            2332  equal
+T1 ETH mismatches (journals 0 + wallets 23)                                             23                              23  equal
+T1 ETH OK (journals 1166 + wallets 42)                                                1208                            1208  equal
+T1 ETH journals under pinned level OK                                                 1166                            1166  equal
+T1 ETH postings under pinned level OK                                                 2332                            2332  equal
+T1 ETH total debit under pinned level OK                                         31.924605                       31.924605  equal
+T1 ETH difference under pinned level OK                                                  0                               0  equal
+T1 ETH journals under table 2 click OK · Journal                                      1166                            1166  equal
+T1 ETH postings under table 2 click OK · Journal                                      2332                            2332  equal
+T1 ETH total debit under table 2 click OK · Journal                              31.924605                       31.924605  equal
+T1 ETH difference under table 2 click OK · Journal                                       0                               0  equal
+T1 ETH journals under pinned level Mismatch                                           1166                            1166  equal
+T1 ETH postings under pinned level Mismatch                                           2332                            2332  equal
+T1 ETH total debit under pinned level Mismatch                                   31.924605                       31.924605  equal
+T1 ETH difference under pinned level Mismatch                                            0                               0  equal
+T1 MBTC total debit                                                                551.839                         551.839  equal
+T1 MBTC total credit                                                               551.839                         551.839  equal
+T1 MBTC difference                                                                       0                               0  equal
+T1 MBTC journals                                                                       601                             601  equal
+T1 MBTC postings                                                                      1202                            1202  equal
+T1 MBTC mismatches (journals 0 + wallets 13)                                            13                              13  equal
+T1 MBTC OK (journals 601 + wallets 22)                                                 623                             623  equal
+T1 MBTC journals under pinned level OK                                                 601                             601  equal
+T1 MBTC postings under pinned level OK                                                1202                            1202  equal
+T1 MBTC total debit under pinned level OK                                          551.839                         551.839  equal
+T1 MBTC difference under pinned level OK                                                 0                               0  equal
+T1 MBTC journals under table 2 click OK · Journal                                      601                             601  equal
+T1 MBTC postings under table 2 click OK · Journal                                     1202                            1202  equal
+T1 MBTC total debit under table 2 click OK · Journal                               551.839                         551.839  equal
+T1 MBTC difference under table 2 click OK · Journal                                      0                               0  equal
+T1 MBTC journals under pinned level Mismatch                                           601                             601  equal
+T1 MBTC postings under pinned level Mismatch                                          1202                            1202  equal
+T1 MBTC total debit under pinned level Mismatch                                    551.839                         551.839  equal
+T1 MBTC difference under pinned level Mismatch                                           0                               0  equal
+T1 USDC total debit                                                              141125.75                       141125.75  equal
+T1 USDC total credit                                                             141125.75                       141125.75  equal
+T1 USDC difference                                                                       0                               0  equal
+T1 USDC journals                                                                      1839                            1839  equal
+T1 USDC postings                                                                      3678                            3678  equal
+T1 USDC mismatches (journals 0 + wallets 30)                                            30                              30  equal
+T1 USDC OK (journals 1839 + wallets 70)                                               1909                            1909  equal
+T1 USDC journals under pinned level OK                                                1839                            1839  equal
+T1 USDC postings under pinned level OK                                                3678                            3678  equal
+T1 USDC total debit under pinned level OK                                        141125.75                       141125.75  equal
+T1 USDC difference under pinned level OK                                                 0                               0  equal
+T1 USDC journals under table 2 click OK · Journal                                     1839                            1839  equal
+T1 USDC postings under table 2 click OK · Journal                                     3678                            3678  equal
+T1 USDC total debit under table 2 click OK · Journal                             141125.75                       141125.75  equal
+T1 USDC difference under table 2 click OK · Journal                                      0                               0  equal
+T1 USDC journals under pinned level Mismatch                                          1839                            1839  equal
+T1 USDC postings under pinned level Mismatch                                          3678                            3678  equal
+T1 USDC total debit under pinned level Mismatch                                  141125.75                       141125.75  equal
+T1 USDC difference under pinned level Mismatch                                           0                               0  equal
+T1 USDT total debit                                                         594011.4703049                  594011.4703049  equal
+T1 USDT total credit                                                        594011.4703049                  594011.4703049  equal
+T1 USDT difference                                                                       0                               0  equal
+T1 USDT journals                                                                      6470                            6470  equal
+T1 USDT postings                                                                     13001                           13001  equal
+T1 USDT mismatches (journals 0 + wallets 59)                                            59                              59  equal
+T1 USDT OK (journals 6470 + wallets 141)                                              6611                            6611  equal
+T1 USDT journals under pinned level OK                                                6470                            6470  equal
+T1 USDT postings under pinned level OK                                               13001                           13001  equal
+T1 USDT total debit under pinned level OK                                   594011.4703049                  594011.4703049  equal
+T1 USDT difference under pinned level OK                                                 0                               0  equal
+T1 USDT journals under table 2 click OK · Journal                                     6470                            6470  equal
+T1 USDT postings under table 2 click OK · Journal                                    13001                           13001  equal
+T1 USDT total debit under table 2 click OK · Journal                        594011.4703049                  594011.4703049  equal
+T1 USDT difference under table 2 click OK · Journal                                      0                               0  equal
+T1 USDT journals under pinned level Mismatch                                          6470                            6470  equal
+T1 USDT postings under pinned level Mismatch                                         13001                           13001  equal
+T1 USDT total debit under pinned level Mismatch                             594011.4703049                  594011.4703049  equal
+T1 USDT difference under pinned level Mismatch                                           0                               0  equal
+T1 currencies listed                                                                     4                               4  equal
+T2 🔴 Mismatch · Ledger balance differs from wallet balance                             125                             125  equal
+T2 ⚪ OK · Journal                                                                    10076                           10076  equal
+T2 ⚪ OK · Wallet                                                                       275                             275  equal
+T2 rows listed                                                                           3                               3  equal
+Tile mismatches (journals + wallets)                                                   125                             125  equal
+T4 house/revenue/none/USDT balance                                                   15.25                           15.25  equal
+T4 house/revenue/none/USDT accounts                                                     37                              37  equal
+T4 player/asset/cash/ETH balance                                                 28.989285                       28.989285  equal
+T4 player/asset/cash/ETH accounts                                                       65                              65  equal
+T4 player/asset/cash/MBTC balance                                                  503.033                         503.033  equal
+T4 player/asset/cash/MBTC accounts                                                      35                              35  equal
+T4 player/asset/cash/USDC balance                                                124322.35                       124322.35  equal
+T4 player/asset/cash/USDC accounts                                                     100                             100  equal
+T4 player/asset/cash/USDT balance                                           471003.2203049                  471003.2203049  equal
+T4 player/asset/cash/USDT accounts                                                     200                             200  equal
+T4 player/liability/cash/USDT balance                                              -5762.5                         -5762.5  equal
+T4 player/liability/cash/USDT accounts                                                  56                              56  equal
+T4 player/liability/locked/USDT balance                                            1182.25                         1182.25  equal
+T4 player/liability/locked/USDT accounts                                                56                              56  equal
+T4 system/clearing/none/ETH balance                                             -28.989285                      -28.989285  equal
+T4 system/clearing/none/ETH accounts                                                    97                              97  equal
+T4 system/clearing/none/MBTC balance                                              -503.033                        -503.033  equal
+T4 system/clearing/none/MBTC accounts                                                   53                              53  equal
+T4 system/clearing/none/USDC balance                                            -124322.35                      -124322.35  equal
+T4 system/clearing/none/USDC accounts                                                  146                             146  equal
+T4 system/clearing/none/USDT balance                                       -475568.2203049                 -475568.2203049  equal
+T4 system/clearing/none/USDT accounts                                                  445                             445  equal
+T4 rows listed                                                                          11                              11  equal
+105 numbers compared, 0 different

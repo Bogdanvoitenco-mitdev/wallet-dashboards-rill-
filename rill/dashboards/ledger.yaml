@@ -1,0 +1,246 @@
+type: canvas
+display_name: "Ledger balance"
+# S6/T1: does the double-entry ledger add up? Demo stand only (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand; see docs/DEMO.md). Click a currency row (table 1), then a level row (table 2): the click filters the
+# whole canvas, table 3 lists the journals and wallets. Table 4 shows where the money sits. Default range: all time.
+filters:
+  enable: true
+  pinned:
+    - tenant_id
+    - brand_id
+    - level_name
+time_ranges:
+  - inf
+  - P7D
+  - P1D
+  - PT6H
+defaults:
+  time_range: inf
+rows:
+  - height: 230px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            **Legend**
+            - This page checks that the wallet's accounting ledger adds up. Healthy: every journal has equal debits and credits, each currency's total debit equals its total credit (difference exactly 0), and every wallet's ledger balance equals its wallet balance.
+            - 🔴 **Mismatch**: something does not add up. The reason says what: "Journal does not balance", "Journal has no postings" or "Ledger balance differs from wallet balance".
+            - ⚪ **OK**: the journal or the wallet adds up.
+            - **Ledger balance**: all of the player's money in the ledger (cash account plus the withdrawal available and held pockets). **Wallet balance**: the real balance the wallet reports. The difference is ledger minus wallet.
+            - Data refreshes every 2 minutes.
+  - height: 300px
+    items:
+      - width: 3
+        kpi_grid:
+          metrics_view: ledger_metrics
+          dimension_filters: row_kind IN ('journal', 'wallet')
+          measures:
+            - mismatch_rows
+            - mismatch_journals
+            - mismatch_wallets
+          comparison: []
+      - width: 9
+        custom_chart:
+          metrics_sql:
+            - |
+              SELECT reason_short, level, checked_rows AS mismatches FROM ledger_metrics WHERE row_kind IN ('journal', 'wallet') AND level_rank = 1 ORDER BY mismatches DESC LIMIT 20
+          vega_spec: |
+            {
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "width": "container",
+              "height": "container",
+              "autosize": {
+                "type": "fit"
+              },
+              "title": "Mismatches by reason",
+              "data": {
+                "name": "query1"
+              },
+              "layer": [
+                {
+                  "mark": {
+                    "type": "bar",
+                    "height": {
+                      "band": 0.7
+                    }
+                  },
+                  "encoding": {
+                    "color": {
+                      "field": "level",
+                      "type": "nominal",
+                      "title": "Level",
+                      "scale": {
+                        "domain": [
+                          "🔴 Mismatch",
+                          "⚪ OK",
+                          "ℹ️ Refused"
+                        ],
+                        "range": [
+                          "#d62728",
+                          "#9e9e9e",
+                          "#1f77b4"
+                        ]
+                      },
+                      "legend": {
+                        "orient": "top"
+                      }
+                    },
+                    "tooltip": [
+                      {
+                        "field": "reason_short",
+                        "type": "nominal",
+                        "title": "Reason"
+                      },
+                      {
+                        "field": "level",
+                        "type": "nominal",
+                        "title": "Level"
+                      },
+                      {
+                        "field": "mismatches",
+                        "type": "quantitative",
+                        "title": "Mismatches"
+                      }
+                    ],
+                    "y": {
+                      "field": "reason_short",
+                      "type": "nominal",
+                      "title": null,
+                      "sort": null,
+                      "axis": {
+                        "labelLimit": 420,
+                        "labelFontSize": 12
+                      }
+                    },
+                    "x": {
+                      "field": "mismatches",
+                      "type": "quantitative",
+                      "title": "Mismatches",
+                      "axis": {
+                        "format": "d",
+                        "tickMinStep": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "mark": {
+                    "type": "text",
+                    "align": "left",
+                    "baseline": "middle",
+                    "dx": 4,
+                    "fontSize": 12
+                  },
+                  "encoding": {
+                    "text": {
+                      "field": "mismatches",
+                      "type": "quantitative",
+                      "format": "d"
+                    },
+                    "y": {
+                      "field": "reason_short",
+                      "type": "nominal",
+                      "title": null,
+                      "sort": null,
+                      "axis": {
+                        "labelLimit": 420,
+                        "labelFontSize": 12
+                      }
+                    },
+                    "x": {
+                      "field": "mismatches",
+                      "type": "quantitative",
+                      "title": "Mismatches",
+                      "axis": {
+                        "format": "d",
+                        "tickMinStep": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+  - height: 300px
+    items:
+      - width: 12
+        table:
+          metrics_view: ledger_metrics
+          title: "1. Currency (the whole ledger; difference must be 0)"
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: currency, width: 100, label: Currency}
+            - {name: cur_debit_exact, width: 190, label: "Total debit"}
+            - {name: cur_credit_exact, width: 190, label: "Total credit"}
+            - {name: cur_difference_exact, width: 130, label: "Difference"}
+            - {name: cur_journals, width: 100, label: Journals}
+            - {name: cur_postings, width: 100, label: Postings}
+            - {name: mismatch_rows, width: 120, label: "🔴 Mismatch"}
+            - {name: ok_rows, width: 110, label: "⚪ OK"}
+  - height: 300px
+    items:
+      - width: 12
+        table:
+          metrics_view: ledger_metrics
+          title: "2. Level · reason (journals and wallets; click the first column)"
+          dimension_filters: row_kind IN ('journal', 'wallet')
+          sort_by: level_rank
+          sort_dir: asc
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: level_key, width: 420, label: "Level · reason (click)"}
+            - {name: level_rank, width: 100, label: "#"}
+            - {name: level, width: 140, label: "Level (icon)"}
+            - {name: level_reason, width: 320, label: "Reason"}
+            - {name: checked_rows, width: 110, label: "Rows"}
+  - height: 620px
+    items:
+      - width: 12
+        table:
+          metrics_view: ledger_metrics
+          title: "3. Journals and wallets (problems first)"
+          dimension_filters: row_kind IN ('journal', 'wallet')
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: level
+          sort_dir: desc
+          columns:
+            - {name: op_date, label: Date}
+            - {name: level, label: Level}
+            - {name: what_happened, width: 440, wrap: true, label: What happened}
+            - {name: level_reason, label: Reason}
+            - {name: check_label, label: Checked}
+            - currency
+            - journal_type
+            - debit_exact
+            - credit_exact
+            - difference_exact
+            - ledger_exact
+            - wallet_exact
+            - wallet_difference_exact
+            - user_id
+            - player_id
+            - wallet_id
+            - op_id
+            - tenant_id
+            - brand_id
+  - height: 360px
+    items:
+      - width: 12
+        table:
+          metrics_view: ledger_metrics
+          title: "4. Casino side: where the money sits (by owner type, account family, pocket and currency)"
+          dimension_filters: row_kind IN ('account')
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: currency
+          sort_dir: asc
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: owner_type, width: 110, label: "Owner type"}
+            - {name: family, width: 110, label: "Account family"}
+            - {name: pocket, width: 100, label: Pocket}
+            - {name: currency, width: 100, label: Currency}
+            - {name: balance_exact, width: 240, label: Balance}
+            - {name: account_rows, width: 100, label: Accounts}

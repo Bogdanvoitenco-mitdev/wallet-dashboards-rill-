@@ -1,0 +1,54 @@
+version: 1
+type: metrics_view
+display_name: Ledger balance
+description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Row kinds: journal (one per ledger journal), wallet (one per wallet: ledger balance vs wallet balance), currency (ledger totals per currency), account (where the money sits). Amounts are exact numeric(38,18) whole units."
+model: ledger_rows
+timeseries: op_date
+dimensions:
+  - {name: row_kind, display_name: Row kind, column: row_kind}
+  - {name: check_label, display_name: Checked, column: check_label, description: "What the row is: a Journal, a Wallet, a Currency total or an Account."}
+  - {name: currency, display_name: Currency, column: currency}
+  - {name: tenant_id, display_name: Tenant, column: tenant_id}
+  - {name: brand_id, display_name: Brand, expression: "coalesce(brand_id, '')"}
+  - {name: journal_type, display_name: Journal type, expression: "coalesce(journal_type, '')"}
+  - {name: owner_type, display_name: Owner type, expression: "coalesce(owner_type, '')"}
+  - {name: family, display_name: Account family, expression: "coalesce(family, '')"}
+  - {name: pocket, display_name: Pocket, expression: "coalesce(pocket, '')"}
+  - {name: wallet_id, display_name: Wallet id, expression: "coalesce(wallet_id, '')"}
+  - {name: user_id, display_name: User id, expression: "coalesce(user_id, '')"}
+  - {name: player_id, display_name: Player id, expression: "coalesce(player_id, '')"}
+  - {name: op_id, display_name: Journal / wallet id, column: op_id}
+  - {name: debit_exact, display_name: Debit, expression: "coalesce(debit_exact, '')"}
+  - {name: credit_exact, display_name: Credit, expression: "coalesce(credit_exact, '')"}
+  - {name: difference_exact, display_name: "Difference (debit - credit)", expression: "coalesce(difference_exact, '')"}
+  - {name: cur_debit_exact, display_name: Total debit (currency), column: cur_debit_exact, description: "Sum of all debit postings of the currency (exact; the whole ledger, not limited by the filters)."}
+  - {name: cur_credit_exact, display_name: Total credit (currency), column: cur_credit_exact, description: "Sum of all credit postings of the currency (exact; the whole ledger, not limited by the filters)."}
+  - {name: cur_difference_exact, display_name: Difference (currency), column: cur_difference_exact, description: "Total debit minus total credit of the currency. Must be exactly 0."}
+  - {name: cur_journals, display_name: Journals (currency), expression: "coalesce(cur_journals, 0)", description: "Number of journals of the currency (the whole ledger, not limited by the filters)."}
+  - {name: cur_postings, display_name: Postings (currency), expression: "coalesce(cur_postings, 0)", description: "Number of postings of the currency (the whole ledger, not limited by the filters)."}
+  - {name: ledger_exact, display_name: Ledger balance, expression: "coalesce(ledger_exact, '')"}
+  - {name: wallet_exact, display_name: Wallet balance, expression: "coalesce(wallet_exact, '')"}
+  - {name: wallet_difference_exact, display_name: "Difference (ledger - wallet)", expression: "coalesce(wallet_difference_exact, '')"}
+  - {name: balance_exact, display_name: Balance, expression: "coalesce(balance_exact, '')", description: "Account balance on the account's normal side (debit minus credit for debit-normal accounts, credit minus debit for credit-normal accounts)."}
+  - {name: level, display_name: "Level (icon)", column: level, description: "🔴 Mismatch or ⚪ OK."}
+  - {name: level_name, display_name: Level, column: level_name, description: "Mismatch or OK. Currency rows carry the worst level of their journals and wallets."}
+  - {name: level_reason, display_name: Reason, column: level_reason}
+  - {name: level_key, display_name: "Level · reason (click)", column: level_key}
+  - {name: reason_short, display_name: Reason (chart), expression: "level_reason"}
+  - {name: what_happened, display_name: What happened, expression: "coalesce(what_happened, '')", description: "One plain English sentence for every Mismatch row, built from the row's own values (empty for OK rows)."}
+  - {name: level_rank, display_name: "#", column: level_rank, description: "Level number: 1 Mismatch, 3 OK (for ordering)."}
+  - {name: op_date, display_name: Date, column: op_date}
+measures:
+  - {name: journals, display_name: Journals, expression: "sum(journals) filter (where row_kind = 'currency')"}
+  - {name: postings, display_name: Postings, expression: "sum(postings) filter (where row_kind = 'currency')"}
+  - {name: journal_rows, display_name: Journals checked, expression: "count(*) filter (where row_kind = 'journal')"}
+  - {name: wallet_rows, display_name: Wallets checked, expression: "count(*) filter (where row_kind = 'wallet')"}
+  - {name: account_rows, display_name: Accounts, expression: "sum(accounts) filter (where row_kind = 'account')"}
+  - {name: total_debit, display_name: Total debit (whole units), expression: "sum(debit_amt) filter (where row_kind = 'currency')"}
+  - {name: total_credit, display_name: Total credit (whole units), expression: "sum(credit_amt) filter (where row_kind = 'currency')"}
+  - {name: total_difference, display_name: Difference (whole units), expression: "sum(debit_amt - credit_amt) filter (where row_kind = 'currency')"}
+  - {name: mismatch_rows, display_name: "🔴 Mismatch (count)", expression: "count(*) filter (where row_kind in ('journal', 'wallet') and level_rank = 1)"}
+  - {name: ok_rows, display_name: "⚪ OK (count)", expression: "count(*) filter (where row_kind in ('journal', 'wallet') and level_rank = 3)"}
+  - {name: mismatch_journals, display_name: "🔴 Journals", expression: "count(*) filter (where row_kind = 'journal' and level_rank = 1)"}
+  - {name: mismatch_wallets, display_name: "🔴 Wallets", expression: "count(*) filter (where row_kind = 'wallet' and level_rank = 1)"}
+  - {name: checked_rows, display_name: Checked rows, expression: "count(*) filter (where row_kind in ('journal', 'wallet'))"}

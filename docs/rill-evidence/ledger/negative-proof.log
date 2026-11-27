@@ -1,0 +1,31 @@
+ledger negative proof 20261127T152529Z (scratch database wallet_e2e_ledger_scratch_84880_9e5384cef3eb in wallet-e2e-demo-postgres-1)
+== demo database, model result (read-only):
+journal | OK | OK | 10076
+wallet | Mismatch | Ledger balance differs from wallet balance | 125
+wallet | OK | OK | 275
+== creating the scratch copy wallet_e2e_ledger_scratch_84880_9e5384cef3eb
+scratch database wallet_e2e_ledger_scratch_84880_9e5384cef3eb created
+copy holds the same journal count as the demo database
+== scratch copy BEFORE injection:
+journal | OK | OK | 10076
+wallet | Mismatch | Ledger balance differs from wallet balance | 125
+wallet | OK | OK | 275
+== injecting into the COPY only: (1) a journal with debit 100 and credit 90, (2) a journal with no postings, (3) wallet real_balance + 1 on a wallet that matched
+== scratch copy AFTER injection (same model SELECT):
+journal | Mismatch | Journal does not balance | 1
+journal | Mismatch | Journal has no postings | 1
+journal | OK | OK | 10076
+wallet | Mismatch | Ledger balance differs from wallet balance | 126
+wallet | OK | OK | 274
+Journal aaaaaaaa-0000-4000-8000-000000000001 (gameplay_debit) has debits of 100 USDT but credits of 90 USDT, a difference of 10 (debit minus credit).
+Journal aaaaaaaa-0000-4000-8000-000000000002 (gameplay_debit) has no postings, so it records no money at all.
+The ledger holds 4894.8 USDT for this player, but the wallet balance is 4885.8 USDT, a difference of 9 (ledger minus wallet).
+ok   the unbalanced journal turns RED: Journal does not balance (1)
+ok   the journal without postings turns RED: Journal has no postings (1)
+ok   the wallet difference turns RED: Ledger balance differs from wallet balance (125 -> 126)
+ok   sentence names both sums and the difference
+ok   wallet sentence names both values and the difference (+10 from the injected unbalanced journal on the same player account, -1 from the wallet change = 9)
+== the demo database is unchanged by this proof:
+ok   demo model result identical before and after
+negative proof OK
+scratch database wallet_e2e_ledger_scratch_84880_9e5384cef3eb removed (verified gone)
