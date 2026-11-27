@@ -1,0 +1,12 @@
+{'level': 'ℹ️ Refused', 'operations': 80, 'reason_short': 'Invalid provider signature', 'what_happened': "The game provider's message was refused: its signature is wrong."}
+{'level': 'ℹ️ Refused', 'operations': 69, 'reason_short': 'Missing provider signature', 'what_happened': "The game provider's message was refused: it had no signature."}
+{'level': 'ℹ️ Refused', 'operations': 8, 'reason_short': 'Withdrawal never reserved', 'what_happened': 'Tried to complete or release a withdrawal that was never reserved, so it was refused.'}
+{'level': 'ℹ️ Refused', 'operations': 2, 'reason_short': 'Wallet not found', 'what_happened': 'Tried a withdrawal for a wallet that does not exist.'}
+{'level': '🔴 Mismatch', 'operations': 1, 'reason_short': 'Not recorded in accounting', 'what_happened': 'A cancelled deposit of 5 USDT was taken back: balance 960.1 -> 955.1, but this is not recorded in accounting.'}
+{'level': '🔴 Mismatch', 'operations': 1, 'reason_short': 'Not recorded in accounting', 'what_happened': 'A cancelled deposit of 2 USDT was taken back: balance 1014 -> 1012, but this is not recorded in accounting.'}
+{'level': '🔴 Mismatch', 'operations': 1, 'reason_short': 'Not recorded in accounting', 'what_happened': 'A cancelled bet of 0.5 USDT was returned: balance 4902.05 -> 4902.55, but this is not recorded in accounting.'}
+{'level': '🔴 Mismatch', 'operations': 1, 'reason_short': 'Not recorded in accounting', 'what_happened': 'A cancelled bet of 0.002 MBTC was returned: balance 1.768 -> 1.77, but this is not recorded in accounting.'}
+{'level': '🔴 Mismatch', 'operations': 1, 'reason_short': 'Not recorded in accounting', 'what_happened': 'A cancelled deposit of 10 USDT was taken back: balance 510 -> 500, but this is not recorded in accounting.'}
+{'level': 'ℹ️ Refused', 'operations': 1, 'reason_short': 'Withdrawal already reserved', 'what_happened': 'This withdrawal was already reserved, so the repeat was refused.'}
+{'level': 'ℹ️ Refused', 'operations': 1, 'reason_short': 'Not enough money', 'what_happened': 'A withdrawal of 1189.75 USDT was refused: not enough money available.'}
+{'level': '🔴 Mismatch', 'operations': 1, 'reason_short': 'Not recorded in accounting', 'what_happened': 'A cancelled bet of 5 USDC was returned: balance 94 -> 99, but this is not recorded in accounting.'}

@@ -1,0 +1,128 @@
+2026-11-27T09:35:37.768	[34mINFO[0m	Hydrating project '/Users/bogdanmitdev/Developer/dragoon-wallet-e2e/rill'
+2026-11-27T09:35:37.925	[34mINFO[0m	Reconciling resource	{"name": "catalog_categories", "type": "Model"}
+2026-11-27T09:35:37.925	[34mINFO[0m	Reconciling resource	{"name": "wallets--component-0-0", "type": "Component"}
+2026-11-27T09:35:37.925	[34mINFO[0m	Reconciling resource	{"name": "wallets--component-1-0", "type": "Component"}
+2026-11-27T09:35:37.925	[34mINFO[0m	Reconciling resource	{"name": "postgres_demo", "type": "Connector"}
+2026-11-27T09:35:37.925	[34mINFO[0m	Reconciling resource	{"name": "results", "type": "Model"}
+2026-11-27T09:35:37.925	[34mINFO[0m	Reconciling resource	{"name": "catalog_cards", "type": "Model"}
+2026-11-27T09:35:37.926	[34mINFO[0m	Reconciling resource	{"name": "postgres", "type": "Connector"}
+2026-11-27T09:35:37.927	[34mINFO[0m	Reconciled resource	{"name": "wallets--component-0-0", "type": "Component", "elapsed": "2ms"}
+2026-11-27T09:35:37.927	[34mINFO[0m	Reconciled resource	{"name": "wallets--component-1-0", "type": "Component", "elapsed": "2ms"}
+2026-11-27T09:35:37.945	[34mINFO[0m	Reconciled resource	{"name": "postgres_demo", "type": "Connector", "elapsed": "20ms"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciling resource	{"name": "wallets_wallets", "type": "Model"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciling resource	{"name": "wallets_operations", "type": "Model"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciled resource	{"name": "postgres", "type": "Connector", "elapsed": "20ms"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciling resource	{"name": "lab_invariants", "type": "Model"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciling resource	{"name": "lab_refusals", "type": "Model"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciling resource	{"name": "lab_sessions", "type": "Model"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciling resource	{"name": "lab_transactions", "type": "Model"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciling resource	{"name": "lab_gameplay", "type": "Model"}
+2026-11-27T09:35:37.946	[34mINFO[0m	Reconciling resource	{"name": "lab_journals", "type": "Model"}
+2026-11-27T09:35:39.885	[34mINFO[0m	Reconciled resource	{"name": "catalog_cards", "type": "Model", "elapsed": "1.959s"}
+2026-11-27T09:35:39.886	[34mINFO[0m	Reconciled resource	{"name": "wallets_wallets", "type": "Model", "elapsed": "1.941s"}
+2026-11-27T09:35:39.888	[34mINFO[0m	Reconciled resource	{"name": "catalog_categories", "type": "Model", "elapsed": "1.964s"}
+2026-11-27T09:35:45.895	[34mINFO[0m	Reconciled resource	{"name": "lab_transactions", "type": "Model", "elapsed": "7.949s", "retrigger_on": "2026-11-27T09:40:45+02:00"}
+2026-11-27T09:35:46.788	[34mINFO[0m	Reconciled resource	{"name": "lab_gameplay", "type": "Model", "elapsed": "8.842s", "retrigger_on": "2026-11-27T09:40:46+02:00"}
+2026-11-27T09:35:48.776	[34mINFO[0m	Reconciled resource	{"name": "lab_journals", "type": "Model", "elapsed": "10.83s", "retrigger_on": "2026-11-27T09:40:48+02:00"}
+2026-11-27T09:35:49.701	[34mINFO[0m	Reconciled resource	{"name": "lab_refusals", "type": "Model", "elapsed": "11.755s", "retrigger_on": "2026-11-27T09:40:49+02:00"}
+2026-11-27T09:35:49.702	[34mINFO[0m	Reconciled resource	{"name": "results", "type": "Model", "elapsed": "11.777s", "retrigger_on": "2026-11-27T09:36:49+02:00"}
+2026-11-27T09:35:49.702	[34mINFO[0m	Reconciling resource	{"name": "coverage", "type": "Model"}
+2026-11-27T09:35:49.702	[34mINFO[0m	Reconciling resource	{"name": "e2e_checks", "type": "Model"}
+2026-11-27T09:35:49.703	[34mINFO[0m	Reconciled resource	{"name": "lab_sessions", "type": "Model", "elapsed": "11.757s", "retrigger_on": "2026-11-27T09:40:49+02:00"}
+2026-11-27T09:36:04.415	[34mINFO[0m	Reconciled resource	{"name": "lab_invariants", "type": "Model", "elapsed": "26.469s", "retrigger_on": "2026-11-27T09:41:04+02:00"}
+2026-11-27T09:36:14.003	[34mINFO[0m	Reconciled resource	{"name": "wallets_operations", "type": "Model", "elapsed": "36.057s", "retrigger_on": "2026-11-27T09:38:14+02:00"}
+2026-11-27T09:36:14.003	[34mINFO[0m	Reconciled resource	{"name": "coverage", "type": "Model", "elapsed": "24.301s"}
+2026-11-27T09:36:14.003	[34mINFO[0m	Reconciling resource	{"name": "wallets_rows", "type": "Model"}
+2026-11-27T09:36:14.003	[34mINFO[0m	Reconciling resource	{"name": "coverage_metrics", "type": "MetricsView"}
+2026-11-27T09:36:15.122	[34mINFO[0m	Reconciled resource	{"name": "e2e_checks", "type": "Model", "elapsed": "25.42s"}
+2026-11-27T09:36:15.122	[34mINFO[0m	Reconciling resource	{"name": "latest_run", "type": "Model"}
+2026-11-27T09:36:15.122	[34mINFO[0m	Reconciling resource	{"name": "e2e_runs_metrics", "type": "MetricsView"}
+2026-11-27T09:36:15.301	[34mINFO[0m	Reconciled resource	{"name": "coverage_metrics", "type": "MetricsView", "elapsed": "1.298s"}
+2026-11-27T09:36:15.301	[34mINFO[0m	Reconciling resource	{"name": "coverage", "type": "Explore"}
+2026-11-27T09:36:15.301	[34mINFO[0m	Reconciled resource	{"name": "coverage", "type": "Explore"}
+2026-11-27T09:36:15.741	[34mINFO[0m	Reconciled resource	{"name": "e2e_runs_metrics", "type": "MetricsView", "elapsed": "619ms"}
+2026-11-27T09:36:15.741	[34mINFO[0m	Reconciling resource	{"name": "e2e_runs", "type": "Explore"}
+2026-11-27T09:36:15.741	[34mINFO[0m	Reconciled resource	{"name": "e2e_runs", "type": "Explore"}
+2026-11-27T09:36:21.986	[34mINFO[0m	Reconciled resource	{"name": "wallets_rows", "type": "Model", "elapsed": "7.983s"}
+2026-11-27T09:36:21.986	[34mINFO[0m	Reconciling resource	{"name": "wallets_metrics", "type": "MetricsView"}
+2026-11-27T09:36:21.995	[34mINFO[0m	Reconciled resource	{"name": "wallets_metrics", "type": "MetricsView", "elapsed": "8ms"}
+2026-11-27T09:36:21.995	[34mINFO[0m	Reconciling resource	{"name": "wallets--component-2-0", "type": "Component"}
+2026-11-27T09:36:21.995	[34mINFO[0m	Reconciling resource	{"name": "wallets--component-4-0", "type": "Component"}
+2026-11-27T09:36:21.995	[34mINFO[0m	Reconciling resource	{"name": "wallets--component-3-0", "type": "Component"}
+2026-11-27T09:36:21.995	[34mINFO[0m	Reconciled resource	{"name": "wallets--component-4-0", "type": "Component"}
+2026-11-27T09:36:21.996	[34mINFO[0m	Reconciled resource	{"name": "wallets--component-3-0", "type": "Component", "elapsed": "1ms"}
+2026-11-27T09:36:21.996	[34mINFO[0m	Reconciled resource	{"name": "wallets--component-2-0", "type": "Component", "elapsed": "1ms"}
+2026-11-27T09:36:21.996	[34mINFO[0m	Reconciling resource	{"name": "wallets", "type": "Canvas"}
+2026-11-27T09:36:21.996	[34mINFO[0m	Reconciled resource	{"name": "wallets", "type": "Canvas"}
+2026-11-27T09:36:22.265	[34mINFO[0m	Reconciled resource	{"name": "latest_run", "type": "Model", "elapsed": "7.143s"}
+2026-11-27T09:36:22.265	[34mINFO[0m	Reconciling resource	{"name": "gameplay_data", "type": "Model"}
+2026-11-27T09:36:22.265	[34mINFO[0m	Reconciling resource	{"name": "invariants_data", "type": "Model"}
+2026-11-27T09:36:22.265	[34mINFO[0m	Reconciling resource	{"name": "refusals_data", "type": "Model"}
+2026-11-27T09:36:22.265	[34mINFO[0m	Reconciling resource	{"name": "money_flow_data", "type": "Model"}
+2026-11-27T09:36:24.943	[34mINFO[0m	Reconciled resource	{"name": "gameplay_data", "type": "Model", "elapsed": "2.678s"}
+2026-11-27T09:36:24.943	[34mINFO[0m	Reconciling resource	{"name": "gameplay_metrics", "type": "MetricsView"}
+2026-11-27T09:36:26.157	[34mINFO[0m	Reconciled resource	{"name": "refusals_data", "type": "Model", "elapsed": "3.892s"}
+2026-11-27T09:36:26.157	[34mINFO[0m	Reconciling resource	{"name": "refusals_metrics", "type": "MetricsView"}
+2026-11-27T09:36:27.342	[34mINFO[0m	Reconciled resource	{"name": "invariants_data", "type": "Model", "elapsed": "5.077s"}
+2026-11-27T09:36:27.342	[34mINFO[0m	Reconciling resource	{"name": "wallet_invariants_metrics", "type": "MetricsView"}
+2026-11-27T09:36:27.765	[34mINFO[0m	Reconciled resource	{"name": "gameplay_metrics", "type": "MetricsView", "elapsed": "2.822s"}
+2026-11-27T09:36:27.765	[34mINFO[0m	Reconciling resource	{"name": "gameplay", "type": "Explore"}
+2026-11-27T09:36:27.765	[34mINFO[0m	Reconciled resource	{"name": "gameplay", "type": "Explore"}
+2026-11-27T09:36:27.802	[34mINFO[0m	Reconciled resource	{"name": "money_flow_data", "type": "Model", "elapsed": "5.536s"}
+2026-11-27T09:36:27.802	[34mINFO[0m	Reconciling resource	{"name": "money_flow_metrics", "type": "MetricsView"}
+2026-11-27T09:36:27.976	[34mINFO[0m	Reconciled resource	{"name": "refusals_metrics", "type": "MetricsView", "elapsed": "1.819s"}
+2026-11-27T09:36:27.977	[34mINFO[0m	Reconciling resource	{"name": "refusals", "type": "Explore"}
+2026-11-27T09:36:27.977	[34mINFO[0m	Reconciled resource	{"name": "refusals", "type": "Explore"}
+2026-11-27T09:36:28.086	[34mINFO[0m	Reconciled resource	{"name": "wallet_invariants_metrics", "type": "MetricsView", "elapsed": "743ms"}
+2026-11-27T09:36:28.086	[34mINFO[0m	Reconciling resource	{"name": "wallet_invariants", "type": "Explore"}
+2026-11-27T09:36:28.086	[34mINFO[0m	Reconciled resource	{"name": "wallet_invariants", "type": "Explore"}
+2026-11-27T09:36:28.464	[34mINFO[0m	Reconciled resource	{"name": "money_flow_metrics", "type": "MetricsView", "elapsed": "662ms"}
+2026-11-27T09:36:28.464	[34mINFO[0m	Reconciling resource	{"name": "money_flow", "type": "Explore"}
+2026-11-27T09:36:28.464	[34mINFO[0m	Reconciled resource	{"name": "money_flow", "type": "Explore"}
+
+Resources
+  KIND (40)     NAME                        STATUS   ERROR   WARNING   FILE PATH                                 TIMEOUT  
+ ------------- --------------------------- -------- ------- --------- ----------------------------------------- --------- 
+  Canvas        wallets                     Idle                       /dashboards/wallets.yaml                  No       
+  Component     wallets--component-3-0      Idle                       /dashboards/wallets.yaml                  No       
+  Component     wallets--component-4-0      Idle                       /dashboards/wallets.yaml                  No       
+  Component     wallets--component-0-0      Idle                       /dashboards/wallets.yaml                  No       
+  Component     wallets--component-1-0      Idle                       /dashboards/wallets.yaml                  No       
+  Component     wallets--component-2-0      Idle                       /dashboards/wallets.yaml                  No       
+  Connector     postgres                    Idle                       /connectors/postgres.yaml                 No       
+  Connector     postgres_demo               Idle                       /connectors/postgres_demo.yaml            No       
+  Explore       coverage                    Idle                       /dashboards/coverage.yaml                 No       
+  Explore       e2e_runs                    Idle                       /dashboards/e2e_runs.yaml                 No       
+  Explore       gameplay                    Idle                       /dashboards/gameplay.yaml                 No       
+  Explore       money_flow                  Idle                       /dashboards/money_flow.yaml               No       
+  Explore       refusals                    Idle                       /dashboards/refusals.yaml                 No       
+  Explore       wallet_invariants           Idle                       /dashboards/wallet_invariants.yaml        No       
+  MetricsView   coverage_metrics            Idle                       /metrics/coverage_metrics.yaml            No       
+  MetricsView   e2e_runs_metrics            Idle                       /metrics/e2e_runs_metrics.yaml            No       
+  MetricsView   gameplay_metrics            Idle                       /metrics/gameplay_metrics.yaml            No       
+  MetricsView   money_flow_metrics          Idle                       /metrics/money_flow_metrics.yaml          No       
+  MetricsView   refusals_metrics            Idle                       /metrics/refusals_metrics.yaml            No       
+  MetricsView   wallet_invariants_metrics   Idle                       /metrics/wallet_invariants_metrics.yaml   No       
+  MetricsView   wallets_metrics             Idle                       /metrics/wallets_metrics.yaml             No       
+  Model         e2e_checks                  Idle                       /models/e2e_checks.yaml                   No       
+  Model         lab_gameplay                Idle                       /models/lab_gameplay.yaml                 No       
+  Model         lab_invariants              Idle                       /models/lab_invariants.yaml               No       
+  Model         lab_refusals                Idle                       /models/lab_refusals.yaml                 No       
+  Model         results                     Idle                       /models/results.yaml                      No       
+  Model         wallets_operations          Idle                       /models/wallets_operations.yaml           No       
+  Model         catalog_categories          Idle                       /models/catalog_categories.yaml           No       
+  Model         gameplay_data               Idle                       /models/gameplay_data.yaml                No       
+  Model         invariants_data             Idle                       /models/invariants_data.yaml              No       
+  Model         lab_journals                Idle                       /models/lab_journals.yaml                 No       
+  Model         money_flow_data             Idle                       /models/money_flow_data.yaml              No       
+  Model         refusals_data               Idle                       /models/refusals_data.yaml                No       
+  Model         wallets_rows                Idle                       /models/wallets_rows.yaml                 No       
+  Model         catalog_cards               Idle                       /models/catalog_cards.yaml                No       
+  Model         lab_sessions                Idle                       /models/lab_sessions.yaml                 No       
+  Model         lab_transactions            Idle                       /models/lab_transactions.yaml             No       
+  Model         wallets_wallets             Idle                       /models/wallets_wallets.yaml              No       
+  Model         coverage                    Idle                       /models/coverage.yaml                     No       
+  Model         latest_run                  Idle                       /models/latest_run.yaml                   No       
+
+Validation completed successfully
+2026-11-27T09:36:28.474	[34mINFO[0m	Rill shutdown gracefully

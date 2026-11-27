@@ -1,0 +1,6 @@
+ledger_journals|130072
+security_events|3502
+transaction_events|130325
+wallet_operation_results|121261
+wallet_operations|121261
+wallets|3533

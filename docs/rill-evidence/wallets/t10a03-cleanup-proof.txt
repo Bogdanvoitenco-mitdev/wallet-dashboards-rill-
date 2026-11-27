@@ -1,0 +1,2 @@
+wallet-e2e-demo-postgres-1: casino_wallet_prod,postgres,template0,template1
+wallet-e2e-lab-s1-postgres-1: casino_wallet_prod,postgres,template0,template1

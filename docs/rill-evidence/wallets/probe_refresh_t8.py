@@ -3,10 +3,10 @@
 
     python3 docs/rill-evidence/wallets/probe_refresh_t8.py <seconds> <out.csv>
 
-About once a second it sends the three queries the canvas issues against `wallets_metrics`: L1 (table 1: per currency the operations, the period wallet measure and the 🔴/🟠/⚪/ℹ️ counts),
-L2 (table 2: per level_key, operations, ordered by level rank) and CHART (the 'Problems by reason' bars: operations per SHORT reason label for 🔴/🟠/ℹ️, sorted descending, must equal table 2's rows), FILTER (table 1 with the Level filter = Normal) and L3 (table 3: the newest 25 operation rows, one per operation, with level, limit, what-was-cancelled). The demo stand is
-quiet now (batch 2 is finished), so the answers must be 200, non-empty and EQUAL to the first answer (operations, wallets), the four level counts must add up to the operations of the same
-answer (one snapshot) and critical must be 0. One CSV row per query; exit 0 only when nothing failed.
+About once a second it sends the three queries the canvas issues against `wallets_metrics`: L1 (table 1: per currency the operations, the period wallet measure and the 🔴/⚪/ℹ️ counts),
+L2 (table 2: per level_key, operations, ordered by level rank) and CHART (the 'Problems by reason' bars: operations per SHORT reason label for 🔴/ℹ️, sorted descending, must equal table 2's rows), FILTER (table 1 with the Level filter = Normal) and L3 (table 3: the newest 25 operation rows, one per operation, with level, limit, what-was-cancelled). The demo stand is
+quiet now (batch 2 is finished), so the answers must be 200, non-empty and EQUAL to the first answer (operations, wallets), the three level counts must add up to the operations of the same
+answer (one snapshot). One CSV row per query; exit 0 only when nothing failed.
 """
 import csv
 import datetime
@@ -20,10 +20,10 @@ URL = "http://127.0.0.1:9009/v1/instances/default/queries/metrics-views/wallets_
 OPS = {"cond": {"op": "OPERATION_EQ", "exprs": [{"ident": "row_kind"}, {"val": "operation"}]}}
 Q = {
     "L1": {"metricsView": "wallets_metrics", "dimensions": [{"name": "currency"}],
-           "measures": [{"name": n} for n in ("operations", "active_wallets_period", "critical_ops", "known_ops", "normal_ops", "refusal_ops")], "limit": "20"},
+           "measures": [{"name": n} for n in ("operations", "active_wallets_period", "mismatch_ops", "ok_ops", "refused_ops")], "limit": "20"},
     "L2": {"metricsView": "wallets_metrics", "dimensions": [{"name": "level_key"}, {"name": "level_rank"}], "measures": [{"name": "operations"}], "where": OPS, "sort": [{"name": "level_rank"}], "limit": "50"},
     "CHART": {"metricsView": "wallets_metrics", "dimensions": [{"name": "reason_short"}, {"name": "level"}], "measures": [{"name": "operations"}],
-              "where": {"cond": {"op": "OPERATION_AND", "exprs": [OPS, {"cond": {"op": "OPERATION_IN", "exprs": [{"ident": "level_rank"}, {"val": [1, 2, 4]}]}}]}},
+              "where": {"cond": {"op": "OPERATION_AND", "exprs": [OPS, {"cond": {"op": "OPERATION_IN", "exprs": [{"ident": "level_rank"}, {"val": [1, 4]}]}}]}},
               "sort": [{"name": "operations", "desc": True}], "limit": "20"},
     "FILTER": {"metricsView": "wallets_metrics", "dimensions": [{"name": "currency"}], "measures": [{"name": "operations"}, {"name": "active_wallets_period"}],
                "where": {"cond": {"op": "OPERATION_AND", "exprs": [OPS, {"cond": {"op": "OPERATION_IN", "exprs": [{"ident": "level_name"}, {"val": ["OK"]}]}}]}}, "limit": "20"},
@@ -62,13 +62,13 @@ def main() -> int:
                     g = lambda n: sum(int(r.get(n) or 0) for r in rows)  # noqa: E731
                     ops, wal = g("operations"), g("active_wallets_period")
                     first = first or (ops, wal)
-                    ok = (ops, wal) == first and g("critical_ops") + g("known_ops") + g("normal_ops") + g("refusal_ops") == ops and g("critical_ops") == 0
-                    detail = f"ops={ops} wallets={wal} critical={g('critical_ops')} known={g('known_ops')} normal={g('normal_ops')} refusal={g('refusal_ops')}"
+                    ok = (ops, wal) == first and g("mismatch_ops") + g("ok_ops") + g("refused_ops") == ops
+                    detail = f"ops={ops} wallets={wal} mismatch={g('mismatch_ops')} ok={g('ok_ops')} refused={g('refused_ops')}"
                 elif ok and name == "CHART":
                     counts = [int(r["operations"]) for r in rows]
-                    l2 = sorted((v for k, v in last.get("L2", {}).items() if not (k.startswith("⚪") or k.startswith("⚪ OK"))), reverse=True)
+                    l2 = sorted((v for k, v in last.get("L2", {}).items() if not k.startswith("⚪")), reverse=True)
                     ok = bool(l2) and counts == l2 and len({r["reason_short"] for r in rows}) == len(rows)
-                    detail = f"bars={len(rows)} total={sum(counts)} (counts equal table 2 without Normal, sorted desc, labels distinct)"
+                    detail = f"bars={len(rows)} total={sum(counts)} (counts equal table 2 without OK, sorted desc, labels distinct)"
                 elif ok and name == "FILTER":
                     detail = f"Level=OK ops={sum(int(r.get('operations') or 0) for r in rows)} wallets={sum(int(r.get('active_wallets_period') or 0) for r in rows)}"
                 elif ok and name == "L3":

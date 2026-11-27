@@ -1,0 +1,326 @@
+=== wallets
+{
+ "displayName": "Wallets",
+ "banner": "",
+ "maxWidth": 0,
+ "gapX": 0,
+ "gapY": 0,
+ "theme": "",
+ "embeddedTheme": null,
+ "timeRanges": [
+  {
+   "range": "inf",
+   "comparisonTimeRanges": []
+  },
+  {
+   "range": "P7D",
+   "comparisonTimeRanges": []
+  },
+  {
+   "range": "P1D",
+   "comparisonTimeRanges": []
+  },
+  {
+   "range": "PT6H",
+   "comparisonTimeRanges": []
+  }
+ ],
+ "allowCustomTimeRange": true,
+ "timeZones": [],
+ "filtersEnabled": true,
+ "defaultPreset": {
+  "timeRange": "inf",
+  "comparisonMode": "EXPLORE_COMPARISON_MODE_NONE",
+  "filterExpr": {}
+ },
+ "variables": [],
+ "rows": [
+  {
+   "height": 200,
+   "heightUnit": "px",
+   "items": [
+    {
+     "component": "wallets--component-0-0",
+     "definedInCanvas": true,
+     "params": null,
+     "width": 12,
+     "widthUnit": "",
+     "conditionExpression": ""
+    }
+   ],
+   "tabGroup": null,
+   "conditionExpression": ""
+  },
+  {
+   "height": 440,
+   "heightUnit": "px",
+   "items": [
+    {
+     "component": "wallets--component-1-0",
+     "definedInCanvas": true,
+     "params": null,
+     "width": 12,
+     "widthUnit": "",
+     "conditionExpression": ""
+    }
+   ],
+   "tabGroup": null,
+   "conditionExpression": ""
+  },
+  {
+   "height": 330,
+   "heightUnit": "px",
+   "items": [
+    {
+     "component": "wallets--component-2-0",
+     "definedInCanvas": true,
+     "params": null,
+     "width": 12,
+     "widthUnit": "",
+     "conditionExpression": ""
+    }
+   ],
+   "tabGroup": null,
+   "conditionExpression": ""
+  },
+  {
+   "height": 360,
+   "heightUnit": "px",
+   "items": [
+    {
+     "component": "wallets--component-3-0",
+     "definedInCanvas": true,
+     "params": null,
+     "width": 12,
+     "widthUnit": "",
+     "conditionExpression": ""
+    }
+   ],
+   "tabGroup": null,
+   "conditionExpression": ""
+  },
+  {
+   "height": 620,
+   "heightUnit": "px",
+   "items": [
+    {
+     "component": "wallets--component-4-0",
+     "definedInCanvas": true,
+     "params": null,
+     "width": 12,
+     "widthUnit": "",
+     "conditionExpression": ""
+    }
+   ],
+   "tabGroup": null,
+   "conditionExpression": ""
+  }
+ ],
+ "securityRules": [],
+ "pinnedFilters": [
+  "tenant_id",
+  "brand_id",
+  "level_name"
+ ],
+ "requiredFilters": [],
+ "annotations": {},
+ "aiPrompts": []
+}
+=== wallets--component-0-0
+{
+ "displayName": "",
+ "description": "",
+ "renderer": "markdown",
+ "rendererProperties": {
+  "content": "**Legend**\n- 🔴 **Mismatch**: the data or the money does not add up. The reason says what exactly.\n- ⚪ **OK**: the operation adds up.\n- ℹ️ **Refused**: the wallet refused the operation (for example not enough money or an invalid callback signature).\n- **Real balance**: all money on the wallet. **Locked**: the part reserved for a withdrawal.\n- Data refreshes every 2 minutes.\n"
+ },
+ "params": [],
+ "input": [],
+ "output": null,
+ "definedInCanvas": true,
+ "conditionExpression": ""
+}
+=== wallets--component-1-0
+{
+ "displayName": "",
+ "description": "",
+ "renderer": "custom_chart",
+ "rendererProperties": {
+  "metrics_sql": [
+   "SELECT reason_short, level, operations FROM wallets_metrics WHERE row_kind = 'operation' AND level_rank IN (1, 4) ORDER BY operations DESC LIMIT 20\n"
+  ],
+  "vega_spec": "{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"width\": \"container\",\n  \"height\": \"container\",\n  \"autosize\": {\n    \"type\": \"fit\"\n  },\n  \"title\": \"Problems by reason\",\n  \"data\": {\n    \"name\": \"query1\"\n  },\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"bar\",\n        \"height\": {\n          \"band\": 0.7\n        }\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"level\",\n          \"type\": \"nominal\",\n          \"title\": \"Level\",\n          \"scale\": {\n            \"domain\": [\n              \"🔴 Mismatch\",\n              \"⚪ OK\",\n              \"ℹ️ Refused\"\n            ],\n            \"range\": [\n              \"#d62728\",\n              \"#9e9e9e\",\n              \"#1f77b4\"\n            ]\n          },\n          \"legend\": {\n            \"orient\": \"top\"\n          }\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"reason_short\",\n            \"type\": \"nominal\",\n            \"title\": \"Reason\"\n          },\n          {\n            \"field\": \"level\",\n            \"type\": \"nominal\",\n            \"title\": \"Level\"\n          },\n          {\n            \"field\": \"operations\",\n            \"type\": \"quantitative\",\n            \"title\": \"Operations\"\n          }\n        ],\n        \"y\": {\n          \"field\": \"reason_short\",\n          \"type\": \"nominal\",\n          \"title\": null,\n          \"sort\": null,\n          \"axis\": {\n            \"labelLimit\": 420,\n            \"labelFontSize\": 12\n          }\n        },\n        \"x\": {\n          \"field\": \"operations\",\n          \"type\": \"quantitative\",\n          \"title\": \"Operations\",\n          \"axis\": {\n            \"format\": \"d\",\n            \"tickMinStep\": 1\n          }\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"baseline\": \"middle\",\n        \"dx\": 4,\n        \"fontSize\": 12\n      },\n      \"encoding\": {\n        \"text\": {\n          \"field\": \"operations\",\n          \"type\": \"quantitative\",\n          \"format\": \"d\"\n        },\n        \"y\": {\n          \"field\": \"reason_short\",\n          \"type\": \"nominal\",\n          \"title\": null,\n          \"sort\": null,\n          \"axis\": {\n            \"labelLimit\": 420,\n            \"labelFontSize\": 12\n          }\n        },\n        \"x\": {\n          \"field\": \"operations\",\n          \"type\": \"quantitative\",\n          \"title\": \"Operations\",\n          \"axis\": {\n            \"format\": \"d\",\n            \"tickMinStep\": 1\n          }\n        }\n      }\n    }\n  ]\n}\n"
+ },
+ "params": [],
+ "input": [],
+ "output": null,
+ "definedInCanvas": true,
+ "conditionExpression": ""
+}
+=== wallets--component-2-0
+{
+ "displayName": "",
+ "description": "",
+ "renderer": "table",
+ "rendererProperties": {
+  "columns": [
+   {
+    "label": "Currency",
+    "name": "currency",
+    "width": 100
+   },
+   {
+    "label": "Active wallets",
+    "name": "active_wallets_period",
+    "width": 100
+   },
+   {
+    "label": "Frozen",
+    "name": "frozen_wallets_period",
+    "width": 90
+   },
+   {
+    "label": "Balance > 0",
+    "name": "wallets_balance_gt_0_period",
+    "width": 110
+   },
+   {
+    "label": "Balance sum (current)",
+    "name": "balance_sum_text",
+    "width": 200
+   },
+   {
+    "label": "Operations",
+    "name": "operations",
+    "width": 110
+   },
+   {
+    "label": "🔴 Mismatch",
+    "name": "mismatch_ops",
+    "width": 120
+   },
+   {
+    "label": "ℹ️ Refused",
+    "name": "refused_ops",
+    "width": 120
+   },
+   {
+    "label": "⚪ OK",
+    "name": "ok_ops",
+    "width": 110
+   }
+  ],
+  "fit_to_width": true,
+  "metrics_view": "wallets_metrics",
+  "title": "1. Currency",
+  "wrap_headers": true
+ },
+ "params": [],
+ "input": [],
+ "output": null,
+ "definedInCanvas": true,
+ "conditionExpression": ""
+}
+=== wallets--component-3-0
+{
+ "displayName": "",
+ "description": "",
+ "renderer": "table",
+ "rendererProperties": {
+  "columns": [
+   {
+    "label": "Level · reason (click)",
+    "name": "level_key",
+    "width": 440
+   },
+   {
+    "label": "#",
+    "name": "level_rank",
+    "width": 100
+   },
+   {
+    "label": "Level (icon)",
+    "name": "level",
+    "width": 150
+   },
+   {
+    "label": "Reason",
+    "name": "level_reason",
+    "width": 320
+   },
+   {
+    "label": "Operations",
+    "name": "operations",
+    "width": 100
+   }
+  ],
+  "dimension_filters": "row_kind IN ('operation')",
+  "fit_to_width": true,
+  "metrics_view": "wallets_metrics",
+  "sort_by": "level_rank",
+  "sort_dir": "asc",
+  "title": "2. Level · reason (one row per operation; click the first column)",
+  "wrap_headers": true
+ },
+ "params": [],
+ "input": [],
+ "output": null,
+ "definedInCanvas": true,
+ "conditionExpression": ""
+}
+=== wallets--component-4-0
+{
+ "displayName": "",
+ "description": "",
+ "renderer": "table",
+ "rendererProperties": {
+  "click_to_filter": false,
+  "columns": [
+   {
+    "label": "Operation date",
+    "name": "op_date"
+   },
+   {
+    "label": "Level",
+    "name": "level"
+   },
+   {
+    "label": "What happened",
+    "name": "what_happened",
+    "width": 440,
+    "wrap": true
+   },
+   {
+    "label": "Reason",
+    "name": "level_reason"
+   },
+   "currency",
+   "op_type",
+   "amount_exact",
+   "limit_exact",
+   "real_before_exact",
+   "real_after_exact",
+   "locked_before_exact",
+   "locked_after_exact",
+   "cancelled",
+   "user_id",
+   "player_id",
+   "wallet_id",
+   "tenant_id",
+   "brand_id",
+   "error_code",
+   "op_id"
+  ],
+  "dimension_filters": "row_kind IN ('operation') AND op_primary IN ('Y')",
+  "hide_totals_row": true,
+  "metrics_view": "wallets_metrics",
+  "sort_by": "op_date",
+  "sort_dir": "desc",
+  "title": "3. Operations (newest first)"
+ },
+ "params": [],
+ "input": [],
+ "output": null,
+ "definedInCanvas": true,
+ "conditionExpression": ""
+}

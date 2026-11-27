@@ -1,7 +1,7 @@
 version: 1
 type: metrics_view
 display_name: Wallets
-description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Wallet rows (row_kind wallet) and operation rows (row_kind operation) of the demo database. operations counts each operation once (is_primary); the category counts (reversed, suspicious, rejected, normal, category_rows) count an operation in every category it belongs to: a reverse without journal is both reversed and suspicious. Refused callbacks have no currency in the wallet: they sit under currency '-'. Amounts are exact numeric(38,18) whole units."
+description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Wallet rows (row_kind wallet) and operation rows (row_kind operation) of the demo database. operations counts each operation once (is_primary); the category counts (reversed, suspicious, rejected, normal, category_rows) count an operation in every category it belongs to: an old category row may repeat an operation. Refused callbacks have no currency in the wallet: they sit under currency '-'. Amounts are exact numeric(38,18) whole units."
 model: wallets_rows
 timeseries: op_date
 dimensions:
@@ -9,8 +9,7 @@ dimensions:
   - {name: currency, display_name: Currency, column: currency}
   - {name: category, display_name: Category, column: category}
   - {name: sub_category, display_name: Sub-category, column: sub_category}
-  - {name: cause, display_name: Known cause, expression: "coalesce(cause, '')"}
-  - {name: reason, display_name: Reason, column: reason}
+  - {name: cause, display_name: Cause code, expression: "coalesce(cause, '')"}
   - {name: error_code, display_name: Error code, expression: "coalesce(error_code, '')"}
   - {name: op_type, display_name: Type, column: op_type}
   - {name: reference, display_name: Reference, expression: "coalesce(reference, '')"}
@@ -29,12 +28,13 @@ dimensions:
   - {name: locked_before_exact, display_name: Locked before, expression: "coalesce(locked_before_exact, '')", description: "CALCULATED from the ledger: cumulative postings on the player's locked pocket (R2 holds) before the operation. Event rows: as of the event time (empty for bet_limit_change). Empty where the ledger has no link (rejected R2, refused callbacks)."}
   - {name: locked_after_exact, display_name: Locked after, expression: "coalesce(locked_after_exact, '')", description: "CALCULATED from the ledger: locked after the operation (a reserve raises it, a settle or release lowers it). Event rows: as of the event time (events do not change it)."}
   - {name: balance_sum_text, display_name: "Balance sum, current (exact, currency precision)", description: "CURRENT balances of the wallets of the currency (not limited by the selected time range).", expression: "coalesce(balance_sum_text, '')"}
-  - {name: level, display_name: "Level (icon)", column: level, description: "One level per operation: 🔴 New wallet error, 🟠 Known wallet bug, ⚪ OK, ℹ️ Correctly refused."}
-  - {name: level_name, display_name: Level, column: level_name, description: "The level in plain words (New wallet error, Known wallet bug, OK, Correctly refused). Wallet rows carry the worst level of their operations."}
-  - {name: level_reason, display_name: Level reason, column: level_reason, description: "Why the operation has its level (the reasons of the highest level, combined)."}
-  - {name: reason_short, display_name: Reason, expression: "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(level_reason, 'credit or debit without a ledger journal', 'No ledger journal'), 'journal unbalanced or without postings', 'Unbalanced journal'), 'wallet balance differs from its newest event', 'Wallet differs from newest event'), 'negative balance or locked above real', 'Negative balance / locked above real'), 'event with a negative balance', 'Negative event balance'), 'event chain break', 'Event chain break'), 'R2 settle did not lower the real balance by exactly its amount', 'R2 settle: wrong real change'), 'R2 reserve changed the real balance', 'R2 reserve: real changed'), 'R2 release changed the real balance', 'R2 release: real changed'), 'R2 real balance cannot be checked (no receipt amount or ledger link)', 'R2: real not checkable'), 'reverse without a ledger journal (CBK-05/MNY-05)', 'CBK-05 reverse without journal'), 'MNY-07 amount has more decimals than the currency allows', 'MNY-07 extra decimals'), 'R2 command rejected: hold_not_found', 'R2: hold not found'), 'R2 command rejected: insufficient_funds', 'R2: insufficient funds'), 'R2 command rejected: wallet_not_found', 'R2: wallet not found'), 'R2 command rejected: operation_already_reserved', 'R2: already reserved'), 'refused callback:invalid_signature', 'Invalid callback signature'), 'refused callback:missing_signature', 'Missing callback signature')", description: "Short reason label for the chart axis (the level is the bar colour). The long label stays in Level · reason (click)."}
+  - {name: level, display_name: "Level (icon)", column: level, description: "One level per operation: 🔴 Mismatch, ⚪ OK, ℹ️ Refused."}
+  - {name: level_name, display_name: Level, column: level_name, description: "The level in plain words (Mismatch, OK, Refused). Wallet rows carry the worst level of their operations."}
+  - {name: level_reason, display_name: Reason, column: level_reason, description: "Why the operation has its level, in a few plain words (the reasons of the highest level, combined)."}
+  - {name: reason_short, display_name: Reason (chart), expression: "level_reason", description: "Short reason label for the chart axis (the level is the bar colour)."}
   - {name: level_key, display_name: "Level · reason (click)", column: level_key}
-  - {name: level_rank, display_name: "#", column: level_rank, description: "Level number: 1 critical, 2 known defect, 3 normal, 4 refusal (for ordering)."}
+  - {name: what_happened, display_name: What happened, expression: "coalesce(what_happened, '')", description: "One plain English sentence for every Mismatch or Refused operation, built from the row's own values (empty for OK rows)."}
+  - {name: level_rank, display_name: "#", column: level_rank, description: "Level number: 1 Mismatch, 3 OK, 4 Refused (for ordering)."}
   - {name: op_primary, display_name: One row per operation, column: op_primary, description: "Y on exactly one row of every operation (an operation can have several category rows)."}
   - {name: cancelled, display_name: What was cancelled, expression: "coalesce(cancelled, '')", description: "Reverse / rollback rows: the original type and reference and the original operation id (transaction_events.metadata original_type, original_event_id). Gameplay refunds carry no such key: empty."}
   - {name: limit_exact, display_name: Limit, expression: "coalesce(limit_exact, '')", description: "bet_limit_change rows: the new bet limit (exact). Such rows have no real, locked or available balance."}
@@ -49,15 +49,14 @@ measures:
   - {name: normal, display_name: Normal, expression: "count(*) filter (where row_kind = 'operation' and category = 'normal')"}
   - {name: reversed, display_name: Reversed, expression: "count(*) filter (where row_kind = 'operation' and category = 'reversed')"}
   - {name: suspicious, display_name: Suspicious, expression: "count(*) filter (where row_kind = 'operation' and category = 'suspicious')"}
-  - {name: suspicious_new, display_name: Suspicious - new, expression: "count(*) filter (where row_kind = 'operation' and category = 'suspicious' and sub_category = 'new')"}
-  - {name: suspicious_known, display_name: Suspicious - known cause, expression: "count(*) filter (where row_kind = 'operation' and category = 'suspicious' and sub_category = 'known cause')"}
+  - {name: suspicious_new, display_name: Suspicious - no listed cause, expression: "count(*) filter (where row_kind = 'operation' and category = 'suspicious' and sub_category = 'new')"}
+  - {name: suspicious_known, display_name: Suspicious - listed cause, expression: "count(*) filter (where row_kind = 'operation' and category = 'suspicious' and sub_category = 'known cause')"}
   - {name: rejected, display_name: Rejected, expression: "count(*) filter (where row_kind = 'operation' and category = 'rejected')"}
   - {name: category_rows, display_name: Operations in the category, expression: "count(*) filter (where row_kind = 'operation')"}
   - {name: amount, display_name: Amount, expression: "sum(amount)"}
   - {name: active_wallets_period, display_name: Active wallets, expression: "count(distinct wallet_id) filter (where row_kind = 'operation' and wallet_now_status = 'active')", description: "Period semantics (S5/T8): a wallet counts when it has at least one operation in the selected time range (not by creation date); all time = every wallet with an operation. Status is the current one."}
   - {name: frozen_wallets_period, display_name: Frozen wallets, expression: "count(distinct wallet_id) filter (where row_kind = 'operation' and wallet_now_status = 'frozen')", description: "Wallets with an operation in the range whose CURRENT status is frozen."}
   - {name: wallets_balance_gt_0_period, display_name: Wallets with balance > 0, expression: "count(distinct wallet_id) filter (where row_kind = 'operation' and wallet_now_real > 0)", description: "Wallets with an operation in the range whose CURRENT real balance is above zero."}
-  - {name: critical_ops, display_name: "🔴 New wallet error (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 1)"}
-  - {name: known_ops, display_name: "🟠 Known wallet bug (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 2)"}
-  - {name: normal_ops, display_name: "⚪ OK (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 3)"}
-  - {name: refusal_ops, display_name: "ℹ️ Correctly refused (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 4)"}
+  - {name: mismatch_ops, display_name: "🔴 Mismatch (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 1)"}
+  - {name: ok_ops, display_name: "⚪ OK (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 3)"}
+  - {name: refused_ops, display_name: "ℹ️ Refused (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 4)"}

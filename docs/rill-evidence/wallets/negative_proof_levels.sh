@@ -142,7 +142,7 @@ t = open(sys.argv[1]).read()
 print(textwrap.dedent(t.split("sql: |\n", 1)[1].split("\nrefresh:", 1)[0]))
 PY
 # the Wallets model (the SAME text Rill runs), restricted to the operation rows (one per operation), as one statement
-{ printf 'select level_rank, level_key, level_reason, wallet_id, op_type, op_id from (\n'; cat "$TMP/model.sql"; printf '\n) m where row_kind = %s and is_primary and level_rank = 1 order by level_reason, wallet_id;\n' "'operation'"; } > "$TMP/red.sql"
+{ printf 'select level_rank, level_key, level_reason, wallet_id, op_type, op_id, what_happened from (\n'; cat "$TMP/model.sql"; printf '\n) m where row_kind = %s and is_primary and level_rank = 1 order by level_reason, wallet_id;\n' "'operation'"; } > "$TMP/red.sql"
 { printf 'select level_rank, count(*) from (\n'; cat "$TMP/model.sql"; printf '\n) m where row_kind = %s and is_primary group by 1 order by 1;\n' "'operation'"; } > "$TMP/levels.sql"
 counts() { docker exec "$1" psql -U postgres -d "${2:-$DB}" -At -F ' ' -c "select (select count(*) from wallets), (select count(*) from transaction_events), (select count(*) from ledger_journals), (select count(*) from ledger_postings), (select count(*) from wallet_operation_results), (select count(*) from security_events)"; }
 # a batch load into the demo stand (central, S5/T8 note) must not be mid-write when the copy is taken: two reads 12 s apart must be equal
@@ -152,14 +152,14 @@ LAB_BEFORE=$(counts "$LABPG")
 say "demo database counts before (wallets events journals postings results security_events), stable across two reads 12 s apart: $DEMO_BEFORE"
 say "lab database counts before: $LAB_BEFORE"
 
-say "== the untouched demo database (read-only): levels and critical rows of the model"
+say "== the untouched demo database (read-only): levels and Mismatch rows of the model"
 evalsql "$DB" "$TMP/levels.sql" "$TMP/live_levels.txt" readonly || fail "evaluating the model on the demo database failed: $(head -3 "$TMP/eval.err")"
 [ "$(grep -c . "$TMP/live_levels.txt")" -gt 0 ] || fail "the level evaluation on the demo database returned no rows"
-say "operations per level on the demo database (1 critical, 2 known defect, 3 normal, 4 refusal):"; tee -a "$LOG" < "$TMP/live_levels.txt"
-evalsql "$DB" "$TMP/red.sql" "$TMP/live_red.txt" readonly || fail "evaluating the critical rows on the demo database failed: $(head -3 "$TMP/eval.err")"
+say "operations per level on the demo database (1 Mismatch, 3 OK, 4 Refused):"; tee -a "$LOG" < "$TMP/live_levels.txt"
+evalsql "$DB" "$TMP/red.sql" "$TMP/live_red.txt" readonly || fail "evaluating the Mismatch rows on the demo database failed: $(head -3 "$TMP/eval.err")"
 LIVE_RED=$(grep -c . "$TMP/live_red.txt" || true)
-say "critical rows on the demo database: $LIVE_RED (expected 0)"
-[ "$LIVE_RED" = 0 ] || fail "the demo database already has critical rows"
+say "Mismatch rows on the demo database: $LIVE_RED (expected 104: 96 reversals without a journal + 8 decimals)"
+[ "$LIVE_RED" = 104 ] || fail "the demo database does not have the 104 expected Mismatch rows"
 
 create_scratch || fail "cannot create the scratch database $SCRATCH (it exists or the demo stand is down): nothing dropped"
 docker exec "$PG" pg_dump -U postgres --no-owner --no-privileges "$DB" > "$TMP/dump.sql" 2>"$TMP/dump.err" || fail "dumping the demo database failed: $(head -3 "$TMP/dump.err")"
@@ -170,10 +170,10 @@ SCR_COPY=$(counts "$PG" "$SCRATCH")
 say "scratch copy counts: $SCR_COPY (demo at the time of the copy: $DEMO_BEFORE2)"
 [ "$SCR_COPY" = "$DEMO_BEFORE2" ] || fail "the scratch copy differs from the demo database"
 evalsql "$SCRATCH" "$TMP/levels.sql" "$TMP/base_levels.txt" || fail "baseline evaluation failed: $(head -3 "$TMP/eval.err")"
-evalsql "$SCRATCH" "$TMP/red.sql" "$TMP/base_red.txt" || fail "baseline critical evaluation failed: $(head -3 "$TMP/eval.err")"
+evalsql "$SCRATCH" "$TMP/red.sql" "$TMP/base_red.txt" || fail "baseline Mismatch evaluation failed: $(head -3 "$TMP/eval.err")"
 BASE_RED=$(grep -c . "$TMP/base_red.txt" || true)
-say "baseline on the scratch copy: critical rows $BASE_RED (expected 0); operations per level:"; tee -a "$LOG" < "$TMP/base_levels.txt"
-[ "$BASE_RED" = 0 ] || fail "the scratch copy already has critical rows"
+say "baseline on the scratch copy: Mismatch rows $BASE_RED (expected 104); operations per level:"; tee -a "$LOG" < "$TMP/base_levels.txt"
+[ "$BASE_RED" = 104 ] || fail "the scratch copy does not start with 104 Mismatch rows"
 
 # THE INJECTIONS, scratch only. Wallets are picked by rule from the copy: ETH wallets (no R2 activity) for (a)-(d), the first committed R2 settle and reserve (different players) for (e).
 # the wallet's own guards forbid these states (CHECK locked <= real; append-only ledger and receipt triggers): the cases (c), (e1), (e2) need states the wallet cannot reach, so the guards are removed IN THE SCRATCH COPY ONLY
@@ -229,41 +229,41 @@ end \$\$;
 SQL
 say "scratch: injected (a) chain break, (b) wallet balance off by 1, (c) locked above real, (d1) credit without journal, (d2) journal 3 debit / 2 credit, (e1) R2 settle receipt amount +1, (e2) R2 reserve postings +1"
 
-say "== the Wallets model on the SCRATCH copy: operations per level, then the critical rows"
+say "== the Wallets model on the SCRATCH copy: operations per level, then the Mismatch rows"
 evalsql "$SCRATCH" "$TMP/levels.sql" "$TMP/scr_levels.txt" || fail "the level evaluation on the scratch copy failed: $(head -3 "$TMP/eval.err")"
 tee -a "$LOG" < "$TMP/scr_levels.txt"
-evalsql "$SCRATCH" "$TMP/red.sql" "$TMP/scr_red.txt" || fail "the critical evaluation on the scratch copy failed: $(head -3 "$TMP/eval.err")"
+evalsql "$SCRATCH" "$TMP/red.sql" "$TMP/scr_red.txt" || fail "the Mismatch evaluation on the scratch copy failed: $(head -3 "$TMP/eval.err")"
 tee -a "$LOG" < "$TMP/scr_red.txt"
 cp "$TMP/scr_red.txt" "$ROOT/docs/rill-evidence/wallets/negative-proof-levels-red-rows.txt"
 SCR_RED=$(grep -c . "$TMP/scr_red.txt" || true)
-say "critical rows on the scratch copy: $SCR_RED (expected 7)"
+say "Mismatch rows on the scratch copy: $SCR_RED (expected 111 = 104 + 7 injected)"
 # wallets of the cases, read from the copy
 wid() { pgx "select id from wallets where tenant_id = '$TENANT' and currency = 'ETH' order by user_id offset $1 limit 1" "$SCRATCH"; }
 WA=$(wid 0); WB=$(wid 1); WC=$(wid 2); WD1=$(wid 3); WD2=$(wid 4)
 WE1=$(pgx "select w.id from wallet_operation_results r join wallets w on w.tenant_id = r.tenant_id and w.user_id = r.player_id and w.currency = 'USDT' where r.tenant_id = '$TENANT' and r.operation_type = 'withdrawal_settle' and r.status = 'committed' order by r.inserted_at limit 1" "$SCRATCH")
 WE2=$(pgx "select w.id from wallet_operation_results r join wallets w on w.tenant_id = r.tenant_id and w.user_id = r.player_id and w.currency = 'USDT' where r.tenant_id = '$TENANT' and r.operation_type = 'withdrawal_reserve' and r.status = 'committed' and r.player_id <> (select player_id from wallet_operation_results where tenant_id = '$TENANT' and operation_type = 'withdrawal_settle' and status = 'committed' order by inserted_at limit 1) order by r.inserted_at limit 1" "$SCRATCH")
-okcase() { # okcase <rule> <reason text> <wallet id>: the row with that reason AND that wallet exists and is critical
-  if grep -F "$2" "$TMP/scr_red.txt" | grep -qF "$3"; then say "OK   rule $1: critical row '$2' on wallet $3"; else fail "rule $1: no critical row with '$2' on wallet $3"; fi
+okcase() { # okcase <rule> <reason text> <wallet id> <sentence fragment>: the row with that reason AND that wallet AND that sentence exists and is Mismatch
+  if grep -F "$2" "$TMP/scr_red.txt" | grep -F "$3" | grep -qF "$4"; then say "OK   rule $1: Mismatch row '$2' on wallet $3 with sentence containing '$4'"; else fail "rule $1: no Mismatch row with '$2' and '$4' on wallet $3"; fi
 }
-okcase a "event chain break" "$WA"
-okcase b "wallet balance differs from its newest event" "$WB"
-okcase c "negative balance or locked above real" "$WC"
-okcase d1 "credit or debit without a ledger journal" "$WD1"
-okcase d2 "journal unbalanced or without postings" "$WD2"
-okcase e1 "R2 settle did not lower the real balance by exactly its amount" "$WE1"
-okcase e2 "R2 reserve changed the real balance" "$WE2"
-[ "$SCR_RED" = 7 ] || fail "expected exactly 7 critical rows in the scratch copy, got $SCR_RED"
-# nothing else moved: known defects (2) and refusals (4) are equal to the baseline
-for lvl in 2 4; do
+okcase a "Money missing between operations" "$WA" "starts from"
+okcase b "Wallet balance differs from last operation" "$WB" "The wallet shows"
+okcase c "Reserved more than the balance" "$WC" "reserved for a withdrawal"
+okcase d1 "No accounting record" "$WD1" "accounting has no record"
+okcase d2 "Accounting record does not balance" "$WD2" "does not balance"
+okcase e1 "Withdrawal changed balance by wrong amount" "$WE1" "real balance changed by"
+okcase e2 "Withdrawal changed balance by wrong amount" "$WE2" "real balance changed by"
+[ "$SCR_RED" = 111 ] || fail "expected exactly 111 Mismatch rows in the scratch copy (104 + 7), got $SCR_RED"
+# nothing else moved: Refused (4) is equal to the baseline and OK (3) lost nothing but the injected operations (checked by the Mismatch count above)
+for lvl in 4; do
   b=$(awk -v l=$lvl '$1 == l {print $2}' FS=' [|] ' "$TMP/base_levels.txt"); s=$(awk -v l=$lvl '$1 == l {print $2}' FS=' [|] ' "$TMP/scr_levels.txt")
   say "level $lvl: baseline ${b:-0}, scratch ${s:-0}"; [ "${b:-0}" = "${s:-0}" ] || fail "level $lvl changed by the injections (baseline ${b:-0}, scratch ${s:-0})"
 done
 
 say "== the same evaluation on the untouched demo database again (read-only)"
-evalsql "$DB" "$TMP/red.sql" "$TMP/live_red2.txt" readonly || fail "the final critical evaluation on the demo database failed: $(head -3 "$TMP/eval.err")"
+evalsql "$DB" "$TMP/red.sql" "$TMP/live_red2.txt" readonly || fail "the final Mismatch evaluation on the demo database failed: $(head -3 "$TMP/eval.err")"
 LIVE_RED2=$(grep -c . "$TMP/live_red2.txt" || true)
-say "critical rows on the demo database after the proof: $LIVE_RED2 (expected 0)"
-[ "$LIVE_RED2" = 0 ] || fail "the demo database has critical rows after the proof"
+say "Mismatch rows on the demo database after the proof: $LIVE_RED2 (expected 104)"
+[ "$LIVE_RED2" = 104 ] || fail "the demo database Mismatch rows changed after the proof"
 
 drop_scratch
 say "scratch database present after the drop: $(pgx "select count(*) from pg_database where datname = '$SCRATCH'") (expected 0); databases now: $(pgx "select string_agg(datname, ',' order by datname) from pg_database")"
@@ -272,4 +272,4 @@ say "demo database counts after: $DEMO_AFTER"; say "lab database counts after: $
 [ "$DEMO_BEFORE2" = "$DEMO_AFTER" ] || fail "the demo database counts changed during the proof"
 [ "$LAB_BEFORE" = "$LAB_AFTER" ] || fail "the lab database counts changed"
 exists "$SCRATCH" && fail "the scratch database is still there"
-say "NEGATIVE PROOF OBSERVED: each of the critical rules (a)..(e) is shown as a critical row with its reason and wallet in the scratch copy (7 critical rows, nothing else moved); demo database 0 critical rows before and after, counts equal; lab counts equal; scratch removed"
+say "NEGATIVE PROOF OBSERVED: each injected case (a)..(e) is shown as a Mismatch row with its plain reason, wallet and What-happened sentence in the scratch copy (104 + 7 Mismatch rows, Refused unchanged); demo database 104 Mismatch rows before and after, counts equal; lab counts equal; scratch removed"

@@ -1,0 +1,16 @@
+== check_imports
+OK check_imports: no journey->journey, harness->journey or earlier-suite import
+== check_money_types
+OK check_money_types: no float() and no non-time float literals in harness/ and journeys/
+== scan_secrets
+skip evidence (missing)
+OK scan_secrets: no JWT, PEM or Authorization value found
+== check_catalog
+OK CATALOG.md: 16 categories, 57 cards, all approved
+== ruff
+All checks passed!
+== harness tests
+........................................................................ [ 53%]
+...............................................................          [100%]
+135 passed in 4.13s
+ALL OK

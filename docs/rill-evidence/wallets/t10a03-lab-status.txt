@@ -1,0 +1,6 @@
+NAME                           STATUS                  PORTS
+wallet-e2e-lab-s1-postgres-1   Up 47 hours (healthy)   127.0.0.1:5433->5432/tcp
+wallet-e2e-lab-s1-rabbitmq-1   Up 47 hours (healthy)   127.0.0.1:5673->5672/tcp, 127.0.0.1:15673->15672/tcp
+wallet-e2e-lab-s1-redis-1      Up 47 hours (healthy)   127.0.0.1:6380->6379/tcp
+wallet-e2e-lab-s1-wallet-1     Up 47 hours (healthy)   127.0.0.1:9568->9568/tcp, 127.0.0.1:4001->4000/tcp
+lab: all published ports are bound to 127.0.0.1

@@ -49,7 +49,7 @@ def main() -> int:
     ops = "row_kind = 'operation'"
     wal = {r["currency"]: r for r in ask("select currency, active_wallets, frozen_wallets, wallets_balance_gt_0 from wallets_metrics where row_kind = 'wallet'")}
     walp = {r["currency"]: r for r in ask("select currency, active_wallets_period, frozen_wallets_period, wallets_balance_gt_0_period from wallets_metrics where row_kind = 'operation'")}
-    lev = ask("select currency, critical_ops, known_ops, normal_ops, refusal_ops from wallets_metrics where row_kind = 'operation'")
+    lev = ask("select currency, mismatch_ops, ok_ops, refused_ops from wallets_metrics where row_kind = 'operation'")
     tot = {r["currency"]: r for r in ask("select currency, operations, normal from wallets_metrics where " + ops)}
     sub = ask("select currency, category, sub_category, cause, category_rows from wallets_metrics where " + ops)
     rej = ask("select currency, error_code, category_rows from wallets_metrics where category = 'rejected'")
@@ -85,13 +85,12 @@ def main() -> int:
     for code in sorted(set(exp["unattributed_rejected"]) | set(un)):
         check(f"'-' refused callbacks {code}", exp["unattributed_rejected"].get(code, 0), un.get(code, 0))
     check("operations total, all currencies", sum(m["operations"]["total"] for m in exp["currencies"].values()), sum(num(r["operations"]) for r in tot.values()))
-    # S5/T8 levels: critical = suspicious new, known defect = reverse without journal + MNY-07, refusal = rejected R2 + refused callbacks, normal = the rest (one level per operation)
+    # S5/T10 levels (three): mismatch = suspicious new + reverse without journal + MNY-07 (the former critical AND known-defect cases), refused = rejected R2 + refused callbacks, ok = the rest (one level per operation)
     ex = exp["currencies"]
-    want = {"critical": sum(m["operations"]["suspicious_new"] for m in ex.values()),
-            "known": sum(m["operations"]["suspicious_known"]["reverse_without_journal"] + m["operations"]["suspicious_known"]["mny07_precision"] for m in ex.values()),
-            "refusal": sum(sum(m["operations"]["rejected"].values()) for m in ex.values()) + sum(exp["unattributed_rejected"].values())}
-    want["normal"] = sum(m["operations"]["total"] for m in ex.values()) - sum(want.values())
-    for key, col in (("critical", "critical_ops"), ("known", "known_ops"), ("normal", "normal_ops"), ("refusal", "refusal_ops")):
+    want = {"mismatch": sum(m["operations"]["suspicious_new"] + m["operations"]["suspicious_known"]["reverse_without_journal"] + m["operations"]["suspicious_known"]["mny07_precision"] for m in ex.values()),
+            "refused": sum(sum(m["operations"]["rejected"].values()) for m in ex.values()) + sum(exp["unattributed_rejected"].values())}
+    want["ok"] = sum(m["operations"]["total"] for m in ex.values()) - sum(want.values())
+    for key, col in (("mismatch", "mismatch_ops"), ("ok", "ok_ops"), ("refused", "refused_ops")):
         check(f"level {key} operations, all currencies", want[key], sum(num(r[col]) for r in lev))
     check("suspicious_new in the metrics view", 0, num(new[0]["suspicious_new"]) if new else 0)
     check("refused callbacks counted once", sum(exp["unattributed_rejected"].values()), cb_total)
