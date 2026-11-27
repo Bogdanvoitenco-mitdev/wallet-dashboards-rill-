@@ -1,0 +1,48 @@
+== T10 evidence through the Docker Rill (UTC 07:03:59)
+$ select level_name, level, operations from wallets_metrics where row_kind = 'operation' order by operations desc
+  LEVEL NAME          LEVEL                 OPERATIONS  
+ ------------------- --------------------- ------------ 
+  OK                  ⚪ OK                 5567        
+  Correctly refused   ℹ️ Correctly refused   167         
+  Known wallet bug    🟠 Known wallet bug   104         
+
+$ select critical_ops, known_ops, normal_ops, refusal_ops, operations from wallets_metrics where row_kind = 'operation'
+  CRITICAL OPS   KNOWN OPS   NORMAL OPS   REFUSAL OPS   OPERATIONS  
+ -------------- ----------- ------------ ------------- ------------ 
+  0              104         5567         167           5838        
+
+$ select level_key, operations from wallets_metrics where row_kind = 'operation' order by level_rank, operations desc
+Error: failed to execute query: rpc error: code = InvalidArgument desc = can't sort by "level_rank": name not present in context (InvalidArgument)
+
+$ select level_name, active_wallets from wallets_metrics where row_kind = 'wallet' order by level_name
+  LEVEL NAME          ACTIVE WALLETS  
+ ------------------- ---------------- 
+  Correctly refused   10              
+  Known wallet bug    86              
+  OK                  254             
+
+$ table 2 keys (level_key) with the new names
+  LEVEL KEY (14)                                          LEVEL RANK   OPERATIONS  
+ ------------------------------------------------------- ------------ ------------ 
+  🟠 Known wallet bug · reverse without a ledger          2            96          
+  journal (CBK-05/MNY-05)                                                          
+  🟠 Known wallet bug · MNY-07 amount has more            2            8           
+  decimals than the currency allows                                                
+  ⚪ OK · credit or debit                                 3            5228        
+  ⚪ OK · R2 settle: real balance lowered by the amount   3            31          
+  ⚪ OK · bet limit change                                3            43          
+  ⚪ OK · refund                                          3            168         
+  ⚪ OK · R2 release: real balance unchanged              3            26          
+  ⚪ OK · R2 reserve: real balance unchanged              3            71          
+  ℹ️ Correctly refused · R2 command rejected:              4            1           
+  operation_already_reserved                                                       
+  ℹ️ Correctly refused · R2 command rejected:              4            2           
+  wallet_not_found                                                                 
+  ℹ️ Correctly refused · R2 command rejected:              4            7           
+  insufficient_funds                                                               
+  ℹ️ Correctly refused · refused                           4            69          
+  callback:missing_signature                                                       
+  ℹ️ Correctly refused · refused                           4            80          
+  callback:invalid_signature                                                       
+  ℹ️ Correctly refused · R2 command rejected:              4            8           
+  hold_not_found                                                                   

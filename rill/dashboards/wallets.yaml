@@ -16,16 +16,16 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 230px
+  - height: 270px
     items:
       - width: 12
         markdown:
           content: |
             **Legend**
-            - 🔴 **Critical**: the wallet made an error, the money does not add up. Act now.
-            - 🟠 **Known defect**: a confirmed wallet bug (CBK-05/MNY-05 reverse without a ledger journal, MNY-07 extra decimals). No action unless the count grows.
-            - ⚪ **Normal**: expected behaviour (ordinary operations, bet-limit changes, R2 withdrawal steps, reversals with a journal).
-            - ℹ️ **Refusal**: the wallet correctly refused (insufficient funds, hold not found, invalid or missing callback signature).
+            - 🔴 **New wallet error**: the wallet made an error that is not known yet, the money does not add up. Act now.
+            - 🟠 **Known wallet bug**: a confirmed wallet bug that repeats every time until the wallet is fixed (every reversal without a ledger journal, CBK-05/MNY-05; every amount with extra decimals, MNY-07). Expected to grow with reversals; alarm only if it appears where it should not.
+            - ⚪ **OK**: the operation is correct (ordinary operations, bet-limit changes, R2 withdrawal steps, refunds).
+            - ℹ️ **Correctly refused**: the wallet rightly refused the request (insufficient funds, hold not found, invalid or missing callback signature).
             - **Real balance**: all money on the wallet. **Locked**: the part reserved for a withdrawal.
             - Data refreshes every 2 minutes.
   - height: 440px
@@ -62,9 +62,9 @@ rows:
                       "title": "Level",
                       "scale": {
                         "domain": [
-                          "🔴 Critical",
-                          "🟠 Known defect",
-                          "ℹ️ Refusal"
+                          "🔴 New wallet error",
+                          "🟠 Known wallet bug",
+                          "ℹ️ Correctly refused"
                         ],
                         "range": [
                           "#d62728",
@@ -166,10 +166,10 @@ rows:
             - {name: wallets_balance_gt_0_period, width: 100, label: "Balance > 0"}
             - {name: balance_sum_text, width: 190, label: "Balance sum (current)"}
             - {name: operations, width: 100, label: Operations}
-            - {name: critical_ops, width: 100, label: "🔴 Critical"}
-            - {name: known_ops, width: 110, label: "🟠 Known defect"}
-            - {name: refusal_ops, width: 100, label: "ℹ️ Refusal"}
-            - {name: normal_ops, width: 100, label: "⚪ Normal"}
+            - {name: critical_ops, width: 100, label: "🔴 New wallet error"}
+            - {name: known_ops, width: 110, label: "🟠 Known wallet bug"}
+            - {name: refusal_ops, width: 100, label: "ℹ️ Correctly refused"}
+            - {name: normal_ops, width: 100, label: "⚪ OK"}
   - height: 360px
     items:
       - width: 12

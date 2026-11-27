@@ -19,7 +19,7 @@ type: model
 # One operation has AT MOST ONE suspicious row: its reasons are combined in the reason text, sub_category is `new` when any reason is new, else `known cause`.
 # LEVELS (S5/T8): every operation row also carries ONE level (level_rank 1 critical = wallet error, 2 known defect, 3 normal, 4 refusal), its reason, level_key, op_primary ('Y' on one row per operation), cancelled (reverse/rollback: original type, reference, id),
 # limit_exact (bet_limit_change: the limit; such rows have no real/locked/available), the wallet's CURRENT status and real balance (wallet_now_*, for period semantics) and level_name (the plain level for the Level filter);
-# WALLET rows carry the worst level of their operations (Critical > Known defect > Refusal > Normal), so a Level filter keeps their counts. Level 3 of the dashboard shows real and locked only (available = real - locked stays in the result). The new columns are at the end of the result; all earlier columns are unchanged.
+# WALLET rows carry the worst level of their operations (New wallet error > Known wallet bug > Correctly refused > OK), so a Level filter keeps their counts. Level 3 of the dashboard shows real and locked only (available = real - locked stays in the result). The new columns are at the end of the result; all earlier columns are unchanged.
 connector: postgres_demo
 sql: |
   with ev as (
@@ -192,7 +192,7 @@ sql: |
   ) s),
   -- LEVELS (S5/T8), exactly one per operation: 1 critical (wallet error), 2 known wallet defect, 3 normal, 4 refusal. An operation gets the LOWEST rank of its reasons (a critical reason wins over a known one),
   -- and the short texts of that rank are combined. Events: from flags_all (an unflagged event is an ordinary credit or debit). R2 commands, orphan journals and callbacks: from their row.
-  -- Critical rule (e), R2 only, uses the T6 real balance (real = available + locked): a settle must lower the real balance by exactly its amount, a reserve or release must leave it unchanged;
+  -- New-wallet-error rule (e), R2 only, uses the T6 real balance (real = available + locked): a settle must lower the real balance by exactly its amount, a reserve or release must leave it unchanged;
   -- a committed command whose real balance or amount cannot be derived (no receipt or journal) is critical too, because rule (e) cannot be checked.
   lv_ev0 as (
     select id, lrank, short from flags_all
@@ -218,9 +218,9 @@ sql: |
           from opsfinal o where o.source <> 'event') x),
   lvx as (
     select l.source, l.op_id, l.lrank as level_rank, l.short as level_reason,
-           case l.lrank when 1 then '🔴 Critical' when 2 then '🟠 Known defect' when 3 then '⚪ Normal' else 'ℹ️ Refusal' end as level,
-           case l.lrank when 1 then '🔴 Critical' when 2 then '🟠 Known defect' when 3 then '⚪ Normal' else 'ℹ️ Refusal' end || ' · ' || l.short as level_key,
-           case l.lrank when 1 then 'Critical' when 2 then 'Known defect' when 3 then 'Normal' else 'Refusal' end as level_name,
+           case l.lrank when 1 then '🔴 New wallet error' when 2 then '🟠 Known wallet bug' when 3 then '⚪ OK' else 'ℹ️ Correctly refused' end as level,
+           case l.lrank when 1 then '🔴 New wallet error' when 2 then '🟠 Known wallet bug' when 3 then '⚪ OK' else 'ℹ️ Correctly refused' end || ' · ' || l.short as level_key,
+           case l.lrank when 1 then 'New wallet error' when 2 then 'Known wallet bug' when 3 then 'OK' else 'Correctly refused' end as level_name,
            -- what a reverse / rollback cancelled: the original type, its reference and its id from transaction_events.metadata (original_type, original_event_id); gameplay refunds carry no such key
            case when e.metadata ? 'original_event_id' then coalesce(e.metadata->>'original_type', '?') || coalesce(' ' || oe.reference, '') || ' · ' || (e.metadata->>'original_event_id') end as cancelled,
            case when e.type = 'bet_limit_change' and e.metadata ? 'new_limit' then trim_scale(((e.metadata->>'new_limit')::numeric * 0.000000000000000001)::numeric(38,18))::text end as limit_exact,
@@ -236,7 +236,7 @@ sql: |
            w.tenant_id, w.brand_id, w.inserted_at as op_date,
            (w.real_balance * 0.000000000000000001)::numeric(38,18) as real_balance, (w.locked_balance * 0.000000000000000001)::numeric(38,18) as locked_balance
     from wallets w where w.tenant_id = 'de0de0de-0000-4000-8000-000000000001' and w.brand_id = 'demo-brand'),
-  -- the WORST level of the wallet's operations (Critical > Known defect > Refusal > Normal; a wallet without operations is Normal), so a Level filter keeps the wallets that have such operations
+  -- the WORST level of the wallet's operations (New wallet error > Known wallet bug > Correctly refused > OK; a wallet without operations is OK), so a Level filter keeps the wallets that have such operations
   wlv as (
     select ow.wallet_id, min(case x.level_rank when 1 then 1 when 2 then 2 when 4 then 3 else 4 end) as worst
     from (select distinct on (source, op_id) source, op_id, wallet_id from opsfinal order by source, op_id) ow join lvx x on x.source = ow.source and x.op_id = ow.op_id
@@ -253,9 +253,9 @@ sql: |
            null::varchar, null::varchar, null::numeric, null::numeric, null::numeric, null::boolean, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric, null::numeric,
            null::numeric, null::numeric, null::text, null::text, null::text, null::text, null::text, null::text, null::text, null::text, w.wallet_status, w.real_balance, w.locked_balance,
            case coalesce(v.worst, 4) when 1 then 1 when 2 then 2 when 3 then 4 else 3 end, null::text,
-           case coalesce(v.worst, 4) when 1 then '🔴 Critical' when 2 then '🟠 Known defect' when 3 then 'ℹ️ Refusal' else '⚪ Normal' end,
+           case coalesce(v.worst, 4) when 1 then '🔴 New wallet error' when 2 then '🟠 Known wallet bug' when 3 then 'ℹ️ Correctly refused' else '⚪ OK' end,
            null::text, null::text, null::text, null::text, null::text, null::numeric,
-           case coalesce(v.worst, 4) when 1 then 'Critical' when 2 then 'Known defect' when 3 then 'Refusal' else 'Normal' end
+           case coalesce(v.worst, 4) when 1 then 'New wallet error' when 2 then 'Known wallet bug' when 3 then 'Correctly refused' else 'OK' end
     from wal w left join wlv v on v.wallet_id = w.wallet_id) r
   left join sums sm on sm.currency = r.currency
 refresh:

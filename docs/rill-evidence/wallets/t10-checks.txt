@@ -1,0 +1,25 @@
+T10 check time (UTC): 07:04:15
+compare_manifest (cumulative): 77 numbers compared, 0 different
+rill validate rill: exit=0
+tools/check_all.sh: exit=0 ALL OK
+stack/demo.sh status: exit=0
+stack/lab.sh status: exit=0
+lab counts: identical
+other dashboards/models diff lines:        0
+Reconcile failed for wallets since 06:40 UTC:        0
+grep AFTER (level names in rill/, docs/DEMO.md, README.md, docs/REPORT.md):
+(end grep)
+ M README.md
+ M docs/DEMO.md
+ M docs/REPORT.md
+ M docs/rill-evidence/wallets/manifest-vs-dashboard.md
+ M docs/rill-evidence/wallets/probe_refresh_t8.py
+ M rill/dashboards/wallets.yaml
+ M rill/metrics/wallets_metrics.yaml
+ M rill/models/wallets_operations.yaml
+?? docs/rill-evidence/wallets/t10-checks.txt
+?? docs/rill-evidence/wallets/t10-levels.txt
+?? docs/rill-evidence/wallets/t10-probe-log.txt
+?? docs/rill-evidence/wallets/t10-probe-transition-old-filter-name.csv
+?? docs/rill-evidence/wallets/t10-probe.csv
+?? docs/rill-evidence/wallets/t10-runtime-spec.txt

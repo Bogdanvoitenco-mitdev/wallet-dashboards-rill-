@@ -26,7 +26,7 @@ Q = {
               "where": {"cond": {"op": "OPERATION_AND", "exprs": [OPS, {"cond": {"op": "OPERATION_IN", "exprs": [{"ident": "level_rank"}, {"val": [1, 2, 4]}]}}]}},
               "sort": [{"name": "operations", "desc": True}], "limit": "20"},
     "FILTER": {"metricsView": "wallets_metrics", "dimensions": [{"name": "currency"}], "measures": [{"name": "operations"}, {"name": "active_wallets_period"}],
-               "where": {"cond": {"op": "OPERATION_AND", "exprs": [OPS, {"cond": {"op": "OPERATION_IN", "exprs": [{"ident": "level_name"}, {"val": ["Normal"]}]}}]}}, "limit": "20"},
+               "where": {"cond": {"op": "OPERATION_AND", "exprs": [OPS, {"cond": {"op": "OPERATION_IN", "exprs": [{"ident": "level_name"}, {"val": ["OK"]}]}}]}}, "limit": "20"},
     "L3": {"metricsView": "wallets_metrics", "dimensions": [{"name": n} for n in ("op_date", "level", "op_type", "amount_exact", "limit_exact", "real_after_exact", "locked_after_exact", "cancelled", "wallet_id")],
            "where": {"cond": {"op": "OPERATION_AND", "exprs": [OPS, {"cond": {"op": "OPERATION_IN", "exprs": [{"ident": "op_primary"}, {"val": ["Y"]}]}}]}},
            "sort": [{"name": "op_date", "desc": True}], "limit": "25"},
@@ -66,11 +66,11 @@ def main() -> int:
                     detail = f"ops={ops} wallets={wal} critical={g('critical_ops')} known={g('known_ops')} normal={g('normal_ops')} refusal={g('refusal_ops')}"
                 elif ok and name == "CHART":
                     counts = [int(r["operations"]) for r in rows]
-                    l2 = sorted((v for k, v in last.get("L2", {}).items() if not k.startswith("⚪")), reverse=True)
+                    l2 = sorted((v for k, v in last.get("L2", {}).items() if not (k.startswith("⚪") or k.startswith("⚪ OK"))), reverse=True)
                     ok = bool(l2) and counts == l2 and len({r["reason_short"] for r in rows}) == len(rows)
                     detail = f"bars={len(rows)} total={sum(counts)} (counts equal table 2 without Normal, sorted desc, labels distinct)"
                 elif ok and name == "FILTER":
-                    detail = f"Level=Normal ops={sum(int(r.get('operations') or 0) for r in rows)} wallets={sum(int(r.get('active_wallets_period') or 0) for r in rows)}"
+                    detail = f"Level=OK ops={sum(int(r.get('operations') or 0) for r in rows)} wallets={sum(int(r.get('active_wallets_period') or 0) for r in rows)}"
                 elif ok and name == "L3":
                     ok = len(rows) == 25
                 bad += not ok

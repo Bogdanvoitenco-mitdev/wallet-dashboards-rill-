@@ -1,0 +1,15 @@
+pinned filters: ['tenant_id', 'brand_id', 'level_name']
+components: ['markdown', 'custom_chart', 'table', 'table', 'table'] errors: ['', '', '', '', ''] canvas error: 
+legend as served:
+**Legend**
+- 🔴 **New wallet error**: the wallet made an error that is not known yet, the money does not add up. Act now.
+- 🟠 **Known wallet bug**: a confirmed wallet bug that repeats every time until the wallet is fixed (every reversal without a ledger journal, CBK-05/MNY-05; every amount with extra decimals, MNY-07). Expected to grow with reversals; alarm only if it appears where it should not.
+- ⚪ **OK**: the operation is correct (ordinary operations, bet-limit changes, R2 withdrawal steps, refunds).
+- ℹ️ **Correctly refused**: the wallet rightly refused the request (insufficient funds, hold not found, invalid or missing callback signature).
+- **Real balance**: all money on the wallet. **Locked**: the part reserved for a withdrawal.
+- Data refreshes every 2 minutes.
+
+chart colour domain/range: ['🔴 New wallet error', '🟠 Known wallet bug', 'ℹ️ Correctly refused'] ['#d62728', '#ff7f0e', '#1f77b4'] | y sort: None
+table 1 labels: ['Currency', 'Active wallets', 'Frozen', 'Balance > 0', 'Balance sum (current)', 'Operations', '🔴 New wallet error', '🟠 Known wallet bug', 'ℹ️ Correctly refused', '⚪ OK']
+measures: [('critical_ops', '🔴 New wallet error (count)'), ('known_ops', '🟠 Known wallet bug (count)'), ('normal_ops', '⚪ OK (count)'), ('refusal_ops', 'ℹ️ Correctly refused (count)')]
+level dims: [('level', 'Level (icon)', 'One level per operation: 🔴 New wallet error, 🟠 Known wallet bug, ⚪ OK, ℹ️ Correctly refuse'), ('level_name', 'Level', 'The level in plain words (New wallet error, Known wallet bug, OK, Correctly refused). Wall')]
