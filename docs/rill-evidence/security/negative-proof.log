@@ -1,0 +1,51 @@
+security negative proof 20261130T064908Z (scratch database wallet_e2e_security_scratch_2515_786648dedc04 in wallet-e2e-demo-postgres-1)
+== demo database, model result (read-only):
+key_deactivated | OK | Key deactivated | 2
+key_registered | OK | Key registered | 3
+signature_rejected | Refused | Request refused: bad or missing signature | 281
+== creating the scratch copy wallet_e2e_security_scratch_2515_786648dedc04
+scratch database wallet_e2e_security_scratch_2515_786648dedc04 created
+copy holds the same event count as the demo database
+== scratch copy BEFORE injection:
+key_deactivated | OK | Key deactivated | 2
+key_registered | OK | Key registered | 3
+signature_rejected | Refused | Request refused: bad or missing signature | 281
+== injecting into the COPY only: (1) an event of the type wallet_drained_xyz, which the wallet does not define (the table CHECK is dropped in the COPY so the row can exist), (2) an ip_rejected refusal with the reason ip_not_whitelisted, (3) a refusal whose details carry secret-looking keys and a path with a query string and a secret, and a provider id header holding a secret-looking value, and a source IP holding token-looking text
+== scratch copy AFTER injection (same model SELECT):
+ip_rejected | Refused | Request refused: caller IP not allowed | 1
+key_deactivated | OK | Key deactivated | 3
+key_registered | OK | Key registered | 3
+provider_rejected | Refused | Request refused: provider not accepted | 3
+signature_rejected | Refused | Request refused: bad or missing signature | 282
+wallet_drained_xyz | Mismatch | Unknown security event type | 1
+The wallet recorded a security event of type "wallet_drained_xyz", which the wallet does not define (provider demo-provider, from 10.9.9.9).
+The wallet refused a POST request to /api/wallet/bet from 10.9.9.8 (provider demo-provider): IP not allowed.
+The wallet refused a request to (hidden) from (invalid IP #eca3c8) (provider (unregistered provider #e7062e)): invalid signature.
+A provider key was deactivated for provider demo-provider (from 10.9.9.6).
+The wallet refused a POST request to /api/wallet/bet from 10.9.9.5 (provider (unregistered provider #4bb163)): unknown provider.
+The wallet refused a POST request to /api/wallet/bet from 10.9.9.5 (provider (unregistered provider #4bb163)): unknown provider.
+The wallet refused a POST request to /api/wallet/bet from 10.9.9.5 (provider (unregistered provider #b9acff)): unknown provider.
+ok   the undefined event type turns RED: Unknown security event type (1)
+ok   the IP refusal is Refused (1)
+ok   the 281 original signature refusals and the injected one stay Refused (282)
+ok   key lifecycle events stay OK (key_deactivated 3)
+ok   unknown-type sentence names the type
+ok   IP-refusal sentence names method, path, IP, provider and the mapped reason
+ok   a path with a query string is shown as (hidden), an unlisted method is dropped, an unregistered provider id and a non-IP source are replaced by fixed words
+(unregistered provider #4bb163) | 10.9.9.5 | 2 | 2026-11-30 03:49:10 | 2026-11-30 04:49:10 | 2 | 3 | 2026-11-30 03:49:10 / 2026-11-30 04:49:10 | 2026-11-30 03:49:10 / 2026-11-30 05:49:10
+(unregistered provider #b9acff) | 10.9.9.5 | 1 | 2026-11-30 05:49:10 | 2026-11-30 05:49:10 | 1 | 3 | 2026-11-30 05:49:10 / 2026-11-30 05:49:10 | 2026-11-30 03:49:10 / 2026-11-30 05:49:10
+ok   two unregistered providers behind one IP stay TWO rows: #4bb163 with 2 events and #b9acff with 1 (stable labels = first 6 hex of md5 of the raw id), provider totals 2 and 1, IP total 3
+ok   the canary CANARY_SECRET_PROVIDER_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_UP1_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_UP2_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_IP_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_METHOD_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_PATH_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_SIG_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_KEY_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_BODY_9f3a (injected) does not appear anywhere in the model output
+ok   the canary CANARY_SECRET_REASON_9f3a (injected) does not appear anywhere in the model output
+== the demo database is unchanged by this proof:
+ok   demo model result identical before and after
+negative proof OK
+scratch database wallet_e2e_security_scratch_2515_786648dedc04 removed (verified gone)

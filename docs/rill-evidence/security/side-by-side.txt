@@ -1,0 +1,58 @@
+number                                                                                                        SQL on the demo DB        Rill metrics (dashboard)  result
+T1 [all] event types listed                                                                                                    3                               3  equal
+T1 [all] signature_rejected events                                                                                           281                             281  equal
+T1 [all] signature_rejected level counts (refused/ok/mismatch)                                                           281/0/0                         281/0/0  equal
+T1 [all] key_registered events                                                                                                 3                               3  equal
+T1 [all] key_registered level counts (refused/ok/mismatch)                                                                 0/3/0                           0/3/0  equal
+T1 [all] key_deactivated events                                                                                                2                               2  equal
+T1 [all] key_deactivated level counts (refused/ok/mismatch)                                                                0/2/0                           0/2/0  equal
+T1 [event type signature_rejected] event types listed                                                                          1                               1  equal
+T1 [event type signature_rejected] signature_rejected events                                                                 281                             281  equal
+T1 [event type signature_rejected] signature_rejected level counts (refused/ok/mismatch)                                 281/0/0                         281/0/0  equal
+T1 [level OK] event types listed                                                                                               2                               2  equal
+T1 [level OK] key_registered events                                                                                            3                               3  equal
+T1 [level OK] key_registered level counts (refused/ok/mismatch)                                                            0/3/0                           0/3/0  equal
+T1 [level OK] key_deactivated events                                                                                           2                               2  equal
+T1 [level OK] key_deactivated level counts (refused/ok/mismatch)                                                           0/2/0                           0/2/0  equal
+T1 [level Refused] event types listed                                                                                          1                               1  equal
+T1 [level Refused] signature_rejected events                                                                                 281                             281  equal
+T1 [level Refused] signature_rejected level counts (refused/ok/mismatch)                                                 281/0/0                         281/0/0  equal
+T1 [level Mismatch] event types listed                                                                                         0                               0  equal
+T1 signature_rejected first / last seen                                                           2026-11-26 09:04:16 / 2026-11-27 08:20:18  2026-11-26 09:04:16 / 2026-11-27 08:20:18  equal
+T1 key_deactivated first / last seen                                                              2026-11-26 13:13:04 / 2026-11-27 08:06:30  2026-11-26 13:13:04 / 2026-11-27 08:06:30  equal
+T1 key_registered first / last seen                                                               2026-11-26 09:03:46 / 2026-11-27 08:06:30  2026-11-26 09:03:46 / 2026-11-27 08:06:30  equal
+T2 [all] provider/IP rows listed                                                                                               1                               1  equal
+T2 [all] demo-provider / 172.25.0.1 events (refused)                                                                   286 (281)                       286 (281)  equal
+T2 [all] demo-provider / 172.25.0.1 provider total / IP total                                                          286 / 286                       286 / 286  equal
+T2 [all] demo-provider / 172.25.0.1 first / last seen                                             2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+T2 [all] provider demo-provider first / last seen                                                 2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+T2 [all] source IP 172.25.0.1 first / last seen                                                   2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+T2 [provider click demo-provider] provider/IP rows listed                                                                      1                               1  equal
+T2 [provider click demo-provider] demo-provider / 172.25.0.1 events (refused)                                          286 (281)                       286 (281)  equal
+T2 [provider click demo-provider] demo-provider / 172.25.0.1 provider total / IP total                                 286 / 286                       286 / 286  equal
+T2 [provider click demo-provider] demo-provider / 172.25.0.1 first / last seen                    2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+T2 [provider click demo-provider] provider demo-provider first / last seen                        2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+T2 [provider click demo-provider] source IP 172.25.0.1 first / last seen                          2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+T2 [event type key_registered] provider/IP rows listed                                                                         1                               1  equal
+T2 [event type key_registered] demo-provider / 172.25.0.1 events (refused)                                                 3 (0)                           3 (0)  equal
+T2 [event type key_registered] demo-provider / 172.25.0.1 provider total / IP total                                    286 / 286                       286 / 286  equal
+T2 [event type key_registered] demo-provider / 172.25.0.1 first / last seen                       2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+T2 [event type key_registered] provider demo-provider first / last seen                           2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+T2 [event type key_registered] source IP 172.25.0.1 first / last seen                             2026-11-26 09:03:46 / 2026-11-27 08:20:18  2026-11-26 09:03:46 / 2026-11-27 08:20:18  equal
+Chart [all] hour/type bars listed                                                                                              8                               8  equal
+Chart [all] 2026-11-26T09:00:00Z key_registered                                                                                1                               1  equal
+Chart [all] 2026-11-26T09:00:00Z signature_rejected                                                                          125                             125  equal
+Chart [all] 2026-11-26T13:00:00Z key_deactivated                                                                               1                               1  equal
+Chart [all] 2026-11-26T13:00:00Z key_registered                                                                                1                               1  equal
+Chart [all] 2026-11-26T13:00:00Z signature_rejected                                                                           24                              24  equal
+Chart [all] 2026-11-27T08:00:00Z key_deactivated                                                                               1                               1  equal
+Chart [all] 2026-11-27T08:00:00Z key_registered                                                                                1                               1  equal
+Chart [all] 2026-11-27T08:00:00Z signature_rejected                                                                          132                             132  equal
+Chart [event type signature_rejected] hour/type bars listed                                                                    3                               3  equal
+Chart [event type signature_rejected] 2026-11-26T09:00:00Z signature_rejected                                                125                             125  equal
+Chart [event type signature_rejected] 2026-11-26T13:00:00Z signature_rejected                                                 24                              24  equal
+Chart [event type signature_rejected] 2026-11-27T08:00:00Z signature_rejected                                                132                             132  equal
+T3 events listed                                                                                                             286                             286  equal
+T3 events whose displayed detail fields / sentence / level differ from the independent rendering                               0                               0  equal
+T3 free-text deactivation reason never shown (events whose sentence contains it)                                               0                               0  equal
+56 numbers compared, 0 different

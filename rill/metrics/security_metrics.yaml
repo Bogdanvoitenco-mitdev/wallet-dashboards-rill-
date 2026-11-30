@@ -1,0 +1,40 @@
+version: 1
+type: metrics_view
+display_name: Security
+description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001). One row per wallet security event. Only safe fields are shown: event type, provider, source IP, time and three derived detail fields; the raw details are never exposed."
+model: security_rows
+timeseries: op_date
+dimensions:
+  - {name: tenant_id, display_name: Tenant, column: tenant_id}
+  - {name: event_type, display_name: Event type, column: event_type}
+  - {name: provider_id, display_name: Provider, column: provider_id}
+  - {name: source_ip, display_name: Source IP, column: source_ip}
+  - {name: hour_bucket, display_name: Hour (UTC), column: hour_bucket}
+  - {name: op_id, display_name: Event id, column: op_id}
+  - {name: detail_reason, display_name: Refusal reason, expression: "coalesce(detail_reason, '')", description: "Refusal events only: the wallet's refusal reason mapped to a fixed list of words (anything else is shown as other). Never free text."}
+  - {name: detail_method, display_name: Method, expression: "coalesce(detail_method, '')"}
+  - {name: detail_path, display_name: Path, expression: "coalesce(detail_path, '')"}
+  - {name: type_first_seen, display_name: Type first seen (UTC), column: type_first_seen, description: "First event of this type (not limited by the filters)."}
+  - {name: type_last_seen, display_name: Type last seen (UTC), column: type_last_seen, description: "Last event of this type (not limited by the filters)."}
+  - {name: pair_first_seen, display_name: First seen (UTC), column: pair_first_seen, description: "First event of this provider and source IP (not limited by the filters)."}
+  - {name: pair_last_seen, display_name: Last seen (UTC), column: pair_last_seen, description: "Last event of this provider and source IP (not limited by the filters)."}
+  - {name: prov_events, display_name: Provider total, expression: "coalesce(prov_events, 0)", description: "All events of the provider (not limited by the filters)."}
+  - {name: ip_events, display_name: Source IP total, expression: "coalesce(ip_events, 0)", description: "All events from the source IP (not limited by the filters)."}
+  - {name: prov_first_seen, display_name: Provider first seen (UTC), column: prov_first_seen, description: "First event of this provider (not limited by the filters)."}
+  - {name: prov_last_seen, display_name: Provider last seen (UTC), column: prov_last_seen, description: "Last event of this provider (not limited by the filters)."}
+  - {name: ip_first_seen, display_name: Source IP first seen (UTC), column: ip_first_seen, description: "First event from this source IP (not limited by the filters)."}
+  - {name: ip_last_seen, display_name: Source IP last seen (UTC), column: ip_last_seen, description: "Last event from this source IP (not limited by the filters)."}
+  - {name: level, display_name: "Level (icon)", column: level, description: "🔴 Mismatch (unknown event type), ℹ️ Refused (the wallet correctly refused a request) or ⚪ OK (key lifecycle)."}
+  - {name: level_name, display_name: Level, column: level_name}
+  - {name: level_reason, display_name: Reason, column: level_reason}
+  - {name: level_key, display_name: "Level · reason (click)", column: level_key}
+  - {name: what_happened, display_name: What happened, column: what_happened}
+  - {name: level_rank, display_name: "#", column: level_rank, description: "Level number: 1 Mismatch, 3 OK, 4 Refused (for ordering)."}
+  - {name: op_date, display_name: Time, column: op_date}
+measures:
+  - {name: events, display_name: Events, expression: "count(*)"}
+  - {name: refused_events, display_name: "ℹ️ Refused", expression: "count(*) filter (where level_rank = 4)"}
+  - {name: ok_events, display_name: "⚪ OK", expression: "count(*) filter (where level_rank = 3)"}
+  - {name: mismatch_events, display_name: "🔴 Mismatch", expression: "count(*) filter (where level_rank = 1)"}
+  - {name: providers, display_name: Providers, expression: "count(distinct provider_id)"}
+  - {name: source_ips, display_name: Source IPs, expression: "count(distinct source_ip)"}

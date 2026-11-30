@@ -1,0 +1,36 @@
+S6/T3 AC3: the mapping of security event types to levels, proven from the wallet source (read only; the wallet checkout is never edited).
+Sources (relative to the wallet checkout):
+  lib/casino_wallet_web/authentication/provider/security_event.ex   @event_types (the Ecto enum) =
+        @event_types [
+          :signature_rejected,
+          :ip_rejected,
+          :provider_rejected,
+          :credential_rejected,
+          :key_registered,
+          :key_rotated,
+          :key_deactivated
+        ]
+  priv/repo/migrations/20260511113000_create_security_events.exs     the table CHECK lists the same seven values:
+      22:          "event_type IN ('signature_rejected','ip_rejected','provider_rejected','credential_rejected','key_registered','key_rotated','key_deactivated')"
+  lib/casino_wallet_web/authentication/provider/security_audit.ex    rejection_event_type/1 (refusals): 
+        def rejection_event_type(:ip_not_whitelisted), do: :ip_rejected
+      
+        def rejection_event_type(reason) when reason in @signature_reasons,
+          do: :signature_rejected
+      
+        def rejection_event_type(reason) when reason in @provider_reasons,
+          do: :provider_rejected
+      
+        def rejection_event_type(reason) when reason in @credential_reasons,
+          do: :credential_rejected
+      
+        def rejection_event_type(_reason), do: :credential_rejected
+        def rejection_event_type(_reason), do: :credential_rejected
+      
+  lib/casino_wallet_web/controllers/provider_admin_controller.ex     log_key_event(...) calls: `provider_admin_controller.ex:36` logs :key_registered, `:51` :key_rotated, `:63` :key_deactivated (successful credential management).
+Mapping used by rill/models/security_data.yaml:
+  signature_rejected, ip_rejected, provider_rejected, credential_rejected  -> ℹ️ Refused   (log_rejection: the wallet refused a provider request)
+  key_registered, key_rotated, key_deactivated                              -> ⚪ OK        (log_event: a successful credential management action = key lifecycle)
+  any other event_type                                                      -> 🔴 Mismatch "Unknown security event type"
+The demo database holds signature_rejected (281), key_registered (3), key_deactivated (2). The table CHECK makes an undefined type impossible in the real database, so the red rule has no live example; it is proven on a scratch copy
+(negative-proof.log) where the CHECK is dropped in the COPY only.

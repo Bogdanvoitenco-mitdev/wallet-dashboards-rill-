@@ -1,0 +1,63 @@
+type: model
+# S6/T3: Security dashboard. One statement, one PostgreSQL snapshot, DEMO tenant only (tenant de0de0de-0000-4000-8000-000000000001) through the read-only demo connector. security_events has no brand column.
+# One row per security event. Classification (proven from the wallet source, docs/rill-evidence/security/type-mapping.txt): the wallet defines seven event types (CasinoWallet.Provider.SecurityEvent, the same list is the table's CHECK):
+#   signature_rejected, ip_rejected, provider_rejected, credential_rejected  -> ℹ️ Refused (the wallet correctly refused a request)
+#   key_registered, key_rotated, key_deactivated                              -> ⚪ OK (key lifecycle)
+#   any other event type                                                      -> 🔴 Mismatch "Unknown security event type"
+# SAFETY (docs/rill-evidence/security/details-safety.txt): details is never shown as a whole. Only three fields are derived, each from a closed list: detail_reason (the refusal reason, only for the four refusal types, mapped to a fixed word list, else "other"),
+# detail_method (only GET/POST/PUT/PATCH/DELETE) and detail_path (only a plain request path of letters, digits and _ . / - up to 80 characters, else "(hidden)"). A deactivation reason is free text typed by an admin: never shown. Provider id and
+# source IP come from request headers (caller-supplied text): a provider id is shown only when it is a registered provider of the tenant (provider_credentials, id column only), else "(unregistered provider #xxxxxx)"; a source IP only when it
+# consists of hex digits, dots and colons (an IPv4 or IPv6 address), else "(invalid IP #xxxxxx)". xxxxxx = the first 6 hex digits of the md5 of the raw value: a stable label that keeps distinct unknown providers / IPs apart
+# (counts, totals and first/last seen are grouped on the REAL value, rp / rip, which is never selected into the dashboard); the raw value itself is never shown.
+# Every row also repeats its event type's, provider+IP pair's, provider's and IP's totals and first/last seen (type_*, pair_*, prov_events, ip_events: NOT limited by the filters, same pattern as the Ledger and Locked dashboards).
+connector: postgres_demo
+sql: |
+  with scope as (select 'de0de0de-0000-4000-8000-000000000001'::text as tenant_id),
+  reg as (select provider_id from provider_credentials where tenant_id = (select tenant_id from scope)),  -- ONLY the provider id is read from this table (never its key columns), to tell registered providers from caller-supplied text
+  ev as (
+    select e.id, e.tenant_id, e.provider_id as rp, e.source_ip as rip,
+           case when exists (select 1 from reg where reg.provider_id = e.provider_id) then e.provider_id else '(unregistered provider #' || left(md5(e.provider_id), 6) || ')' end as provider_id,
+           case when e.source_ip ~ '^[0-9A-Fa-f.:]{2,45}$' then e.source_ip else '(invalid IP #' || left(md5(e.source_ip), 6) || ')' end as source_ip,
+           e.event_type, e.inserted_at,
+           case when e.event_type in ('signature_rejected', 'ip_rejected', 'provider_rejected', 'credential_rejected') then 4
+                when e.event_type in ('key_registered', 'key_rotated', 'key_deactivated') then 3 else 1 end as lrank,
+           case when e.event_type in ('signature_rejected', 'ip_rejected', 'provider_rejected', 'credential_rejected') then
+                  case e.details->>'reason'
+                    when 'duplicate_signature_header' then 'duplicate signature header' when 'invalid_public_key' then 'invalid public key' when 'invalid_signature' then 'invalid signature'
+                    when 'invalid_signature_encoding' then 'invalid signature encoding' when 'missing_signature' then 'missing signature' when 'raw_body_unavailable' then 'request body unavailable'
+                    when 'unsupported_signature_algorithm' then 'unsupported signature algorithm' when 'ip_not_whitelisted' then 'IP not allowed'
+                    when 'duplicate_provider_id_header' then 'duplicate provider header' when 'duplicate_tenant_id_header' then 'duplicate tenant header' when 'missing_provider_id' then 'missing provider'
+                    when 'missing_tenant_id' then 'missing tenant' when 'unknown_provider' then 'unknown provider' when 'credential_load_failed' then 'credential could not be loaded'
+                    when 'provider_deactivated' then 'provider deactivated' else 'other' end end as reason_txt,
+           case when e.event_type in ('signature_rejected', 'ip_rejected', 'provider_rejected', 'credential_rejected') and e.details->>'method' in ('GET', 'POST', 'PUT', 'PATCH', 'DELETE') then e.details->>'method' end as method_txt,
+           case when e.event_type in ('signature_rejected', 'ip_rejected', 'provider_rejected', 'credential_rejected') and e.details ? 'path' then
+                  case when e.details->>'path' ~ '^/[A-Za-z0-9_./-]{0,79}$' then e.details->>'path' else '(hidden)' end end as path_txt
+    from security_events e where e.tenant_id = (select tenant_id from scope)),
+  ty as (select event_type, min(inserted_at) as f, max(inserted_at) as l from ev group by event_type),
+  pr as (select rp, rip, min(inserted_at) as f, max(inserted_at) as l from ev group by rp, rip),
+  pt as (select rp, count(*) as n, min(inserted_at) as f, max(inserted_at) as l from ev group by rp),
+  ip as (select rip, count(*) as n, min(inserted_at) as f, max(inserted_at) as l from ev group by rip)
+  select ev.id::text as op_id, ev.tenant_id, ev.provider_id, ev.event_type, ev.source_ip, ev.inserted_at as op_date,
+         to_char(date_trunc('hour', ev.inserted_at), 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as hour_bucket,
+         coalesce(ev.reason_txt, '') as detail_reason, coalesce(ev.method_txt, '') as detail_method, coalesce(ev.path_txt, '') as detail_path,
+         to_char(ty.f, 'YYYY-MM-DD HH24:MI:SS') as type_first_seen, to_char(ty.l, 'YYYY-MM-DD HH24:MI:SS') as type_last_seen,
+         to_char(pr.f, 'YYYY-MM-DD HH24:MI:SS') as pair_first_seen, to_char(pr.l, 'YYYY-MM-DD HH24:MI:SS') as pair_last_seen, pt.n::bigint as prov_events, ip.n::bigint as ip_events,
+         to_char(pt.f, 'YYYY-MM-DD HH24:MI:SS') as prov_first_seen, to_char(pt.l, 'YYYY-MM-DD HH24:MI:SS') as prov_last_seen, to_char(ip.f, 'YYYY-MM-DD HH24:MI:SS') as ip_first_seen, to_char(ip.l, 'YYYY-MM-DD HH24:MI:SS') as ip_last_seen,
+         case ev.lrank when 1 then '🔴 Mismatch' when 4 then 'ℹ️ Refused' else '⚪ OK' end as level, case ev.lrank when 1 then 'Mismatch' when 4 then 'Refused' else 'OK' end as level_name, ev.lrank as level_rank,
+         case ev.event_type when 'signature_rejected' then 'Request refused: bad or missing signature' when 'ip_rejected' then 'Request refused: caller IP not allowed' when 'provider_rejected' then 'Request refused: provider not accepted'
+              when 'credential_rejected' then 'Request refused: credential not accepted' when 'key_registered' then 'Key registered' when 'key_rotated' then 'Key rotated' when 'key_deactivated' then 'Key deactivated'
+              else 'Unknown security event type' end as level_reason,
+         case ev.lrank when 1 then '🔴 Mismatch' when 4 then 'ℹ️ Refused' else '⚪ OK' end || ' · ' ||
+           case ev.event_type when 'signature_rejected' then 'Request refused: bad or missing signature' when 'ip_rejected' then 'Request refused: caller IP not allowed' when 'provider_rejected' then 'Request refused: provider not accepted'
+              when 'credential_rejected' then 'Request refused: credential not accepted' when 'key_registered' then 'Key registered' when 'key_rotated' then 'Key rotated' when 'key_deactivated' then 'Key deactivated'
+              else 'Unknown security event type' end as level_key,
+         case when ev.lrank = 4 then 'The wallet refused ' || coalesce('a ' || ev.method_txt || ' request ', 'a request ') || coalesce('to ' || ev.path_txt || ' ', '') || 'from ' || ev.source_ip || ' (provider ' || ev.provider_id || '): ' ||
+                coalesce(ev.reason_txt, 'other') || '.'
+              when ev.lrank = 3 then 'A provider key was ' || case ev.event_type when 'key_registered' then 'registered' when 'key_rotated' then 'rotated' else 'deactivated' end || ' for provider ' || ev.provider_id || ' (from ' || ev.source_ip || ').'
+              else 'The wallet recorded a security event of type "' || left(regexp_replace(ev.event_type, '[^A-Za-z0-9_.:-]', '?', 'g'), 40) || '", which the wallet does not define (provider ' || ev.provider_id || ', from ' || ev.source_ip || ').' end as what_happened
+  from ev join ty on ty.event_type = ev.event_type join pr on pr.rp = ev.rp and pr.rip = ev.rip join pt on pt.rp = ev.rp join ip on ip.rip = ev.rip
+refresh:
+  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+output:
+  connector: duckdb

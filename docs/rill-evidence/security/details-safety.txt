@@ -1,0 +1,18 @@
+S6/T3 AC4: which fields of security_events.details are shown. Keys found in the demo data (details-safety-data.txt) plus the keys the wallet source can write (SecurityAudit / ProviderAuth / ProviderAdminController, read only):
+
+key                       where                              decision  why
+------------------------  ---------------------------------  --------  ---------------------------------------------------------------------------------------------------------------
+reason (refusal events)   signature/ip/provider/credential   SAFE*     the wallet writes the atom name of a fixed list of refusal reasons (SecurityAudit @signature_reasons, @provider_reasons,
+                          _rejected                                    @credential_reasons, ip_not_whitelisted); *shown only after mapping to a fixed word list, anything else is shown as "other"
+method                    refusal events                     SAFE*     the HTTP method; *shown only when it is GET, POST, PUT, PATCH or DELETE
+path                      refusal events                     SAFE*     the request path (conn.request_path, no query string, no body); *shown only when it matches ^/[A-Za-z0-9_./-]{0,79}$, else "(hidden)"
+reason (key_deactivated)  key_deactivated                    UNSAFE    free text typed by an admin (deactivation_details); could hold anything: NEVER shown (only counted here)
+grace_period_hours        key_rotated                        not shown the wallet may write it; it is not needed on the dashboard
+signature, public_key_pem, previous/new_public_key_pem, raw_body, body, payload, x-provider-signature
+                          none (SecurityAudit removes these keys and any key containing "signature" before insert)   UNSAFE   never shown, never read by the model
+any other key             unknown                            UNSAFE    not read by the model
+
+The model (rill/models/security_data.yaml) reads only details->>'reason', 'method' and 'path', only for the four refusal types, and only through the closed mappings above. The raw details column is not selected into the dashboard model at all.
+provider_id, source_ip and tenant_id are caller-supplied request headers (ProviderAuth.audit_rejection): a provider id is shown only if it is a registered provider of the tenant (the model reads ONLY the provider_id column of provider_credentials,
+never its key columns), else "(unregistered provider #xxxxxx)" (xxxxxx = first 6 hex of the md5 of the raw id: distinct unknown providers stay distinct, counted on the real id, raw id never shown); a source IP only if it is made of hex digits, dots and colons, else "(invalid IP #xxxxxx)" (same rule). The tenant is filtered to the demo tenant in SQL. Event type is shown as stored (the table CHECK limits it to the seven wallet types).
+Secret scan of this evidence folder: uv run python tools/scan_secrets.py docs/rill-evidence/security (see the handoff).

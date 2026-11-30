@@ -85,6 +85,10 @@ An 8th Rill dashboard, **Ledger balance** (`rill/dashboards/ledger.yaml`), check
 
 A 9th Rill dashboard, **Locked money** (`rill/dashboards/locked_money.yaml`), shows the money reserved on the demo wallets: per currency the active locks (count, exact amount), consumed and released locks and wallets with an active lock; the active locks by age (0–1 h, 1–24 h, > 24 h); and the checks 🔴 "Lock expired but still active", "Locked balance differs from active locks" and "More locked than the wallet has". Open http://localhost:9009 -> Locked money. Details and evidence: [docs/DEMO.md](docs/DEMO.md) and `docs/rill-evidence/locked_money/`.
 
+## Security dashboard (demo, S6/T3)
+
+A 10th Rill dashboard, **Security** (`rill/dashboards/security.yaml`), shows the wallet's security events on the demo stand over time: an hourly chart by event type (a spike stands out), counts per event type, provider and source IP with first and last seen, and each event with a plain sentence. Refusals are ℹ️ Refused, key changes ⚪ OK, an event type the wallet does not define 🔴. Only safe fields are shown (never signatures, keys, tokens or raw details). Open http://localhost:9009 -> Security. Details and evidence: [docs/DEMO.md](docs/DEMO.md) and `docs/rill-evidence/security/`.
+
 ## Start the lab
 
     stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys, the read-only role rill_reader

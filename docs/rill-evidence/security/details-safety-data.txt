@@ -1,0 +1,30 @@
+== keys of details per event type, with the type of the value, the number of distinct values and the longest value (values are listed only where they come from a closed list)
+     event_type     |  key   | json_type | events | distinct_values | longest 
+--------------------+--------+-----------+--------+-----------------+---------
+ key_deactivated    | reason | string    |      2 |               1 |      13
+ signature_rejected | method | string    |    281 |               1 |       4
+ signature_rejected | path   | string    |    281 |               1 |      15
+ signature_rejected | reason | string    |    281 |               2 |      17
+(4 rows)
+
+== events with no details at all
+   event_type   | count 
+----------------+-------
+ key_registered |     3
+(1 row)
+
+== the values of the keys that are shown (method, path, reason of refusal events): all of them
+     event_type     |  key   |       value       | count 
+--------------------+--------+-------------------+-------
+ signature_rejected | method | POST              |   281
+ signature_rejected | path   | /api/wallet/bet   |   281
+ signature_rejected | reason | invalid_signature |   151
+ signature_rejected | reason | missing_signature |   130
+(4 rows)
+
+== the free-text key (key_deactivated reason): only the number of events, never the text
+ events_with_free_text_reason 
+------------------------------
+                            2
+(1 row)
+

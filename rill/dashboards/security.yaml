@@ -1,0 +1,118 @@
+type: canvas
+display_name: "Security"
+# S6/T3: the wallet's security events over time. Demo stand only (tenant de0de0de-0000-4000-8000-000000000001; see docs/DEMO.md). Click an event type (table 1), then a provider and source IP (table 2): the click filters the whole canvas,
+# table 3 lists the events. Default range: all time.
+filters:
+  enable: true
+  pinned:
+    - tenant_id
+    - event_type
+    - level_name
+time_ranges:
+  - inf
+  - P7D
+  - P1D
+  - PT6H
+defaults:
+  time_range: inf
+rows:
+  - height: 250px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            **Legend**
+            - This page shows what the wallet recorded about the security of its provider connections: refused requests (bad or missing signature, caller IP not allowed, unknown provider, bad credential) and key changes (registered, rotated, deactivated). A tall bar in the chart is a spike.
+            - ℹ️ **Refused**: the wallet correctly refused a request. A few are normal; a burst from one source IP is worth a look.
+            - ⚪ **OK**: a provider key was registered, rotated or deactivated.
+            - 🔴 **Mismatch**: an event type the wallet does not define ("Unknown security event type"). Healthy: none.
+            - Only safe fields are shown (type, provider, source IP, time, the refusal reason from a fixed list, the request method and path). Signatures, keys, tokens and the raw event details are never shown. Times are UTC.
+            - Data refreshes every 2 minutes.
+  - height: 340px
+    items:
+      - width: 12
+        custom_chart:
+          metrics_sql:
+            - |
+              SELECT hour_bucket, event_type, events FROM security_metrics ORDER BY hour_bucket ASC LIMIT 500
+          vega_spec: |
+            {
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "width": "container",
+              "height": "container",
+              "autosize": {"type": "fit"},
+              "title": "Security events per hour (UTC) by type",
+              "data": {"name": "query1"},
+              "mark": {"type": "bar", "minBandSize": 6},
+              "encoding": {
+                "x": {"field": "hour_bucket", "type": "temporal", "timeUnit": "utcyearmonthdatehours", "title": "Hour (UTC)", "axis": {"format": "%d %b %H:00", "labelAngle": -30}},
+                "y": {"field": "events", "type": "quantitative", "title": "Events", "stack": "zero", "axis": {"format": "d", "tickMinStep": 1}},
+                "color": {"field": "event_type", "type": "nominal", "title": "Event type", "legend": {"orient": "top"}},
+                "tooltip": [
+                  {"field": "hour_bucket", "type": "nominal", "title": "Hour (UTC)"},
+                  {"field": "event_type", "type": "nominal", "title": "Event type"},
+                  {"field": "events", "type": "quantitative", "title": "Events"}
+                ]
+              }
+            }
+  - height: 300px
+    items:
+      - width: 12
+        table:
+          metrics_view: security_metrics
+          title: "1. Event type (click to filter)"
+          sort_by: events
+          sort_dir: desc
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: event_type, width: 200, label: "Event type"}
+            - {name: level, width: 140, label: "Level"}
+            - {name: events, width: 110, label: "Events"}
+            - {name: type_first_seen, width: 190, label: "First seen (UTC)"}
+            - {name: type_last_seen, width: 190, label: "Last seen (UTC)"}
+  - height: 300px
+    items:
+      - width: 12
+        table:
+          metrics_view: security_metrics
+          title: "2. Provider · source IP (click to filter)"
+          sort_by: events
+          sort_dir: desc
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: provider_id, width: 180, label: "Provider"}
+            - {name: source_ip, width: 160, label: "Source IP"}
+            - {name: events, width: 110, label: "Events"}
+            - {name: refused_events, width: 120, label: "ℹ️ Refused"}
+            - {name: prov_events, width: 130, label: "Provider total"}
+            - {name: ip_events, width: 130, label: "Source IP total"}
+            - {name: pair_first_seen, width: 190, label: "First seen (UTC)"}
+            - {name: pair_last_seen, width: 190, label: "Last seen (UTC)"}
+            - {name: prov_first_seen, width: 190, label: "Provider first seen (UTC)"}
+            - {name: prov_last_seen, width: 190, label: "Provider last seen (UTC)"}
+            - {name: ip_first_seen, width: 190, label: "Source IP first seen (UTC)"}
+            - {name: ip_last_seen, width: 190, label: "Source IP last seen (UTC)"}
+  - height: 620px
+    items:
+      - width: 12
+        table:
+          metrics_view: security_metrics
+          title: "3. Events (newest first)"
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: op_date
+          sort_dir: desc
+          columns:
+            - {name: op_date, label: Time (UTC)}
+            - {name: event_type, label: Event type}
+            - {name: provider_id, label: Provider}
+            - {name: source_ip, label: Source IP}
+            - {name: detail_reason, label: Refusal reason}
+            - {name: detail_method, label: Method}
+            - {name: detail_path, label: Path}
+            - {name: level, label: Level}
+            - {name: what_happened, width: 520, wrap: true, label: What happened}
+            - {name: tenant_id, label: Tenant}
+            - {name: op_id, label: Event id}
