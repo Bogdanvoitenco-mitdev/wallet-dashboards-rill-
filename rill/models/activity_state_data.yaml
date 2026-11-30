@@ -1,0 +1,38 @@
+type: model
+# S6/T4/A02: the CURRENT STATE of the demo wallets (one row per wallet), for the Top 10 and balance bucket tables. Its metrics view (activity_state_metrics) has NO time dimension, so the canvas period does not apply to it: these tables
+# show every wallet whatever period is selected. One PostgreSQL statement through the read-only demo connector, DEMO tenant and brand only; exact text amounts; the same bucket edges and rankings as before:
+# Balance buckets, edges per currency (also in the dashboard legend): empty = 0; small < 500 / medium < 2000 / large >= 2000 for USDT and USDC; small < 0.1 / medium < 1 / large >= 1 for ETH; small < 5 / medium < 20 / large >= 20 for MBTC.
+# Top 10 rankings are ALL-TIME and per currency (turnover = sum of the wallet's bet events, balance = current real balance), ties broken by wallet id.
+connector: postgres_demo
+sql: |
+  with scope as (select 'de0de0de-0000-4000-8000-000000000001'::text as tenant_id, 'demo-brand'::text as brand_id),
+  ev as (
+    select e.wallet_id, e.amount from transaction_events e join wallets w on w.id = e.wallet_id
+    where w.tenant_id = (select tenant_id from scope) and w.brand_id = (select brand_id from scope) and e.type = 'debit' and e.reference = 'bet'),
+  turn as (select wallet_id, sum(amount) as t from ev group by wallet_id),
+  wb as (
+    select w.*, coalesce(t.t, 0) as turnover,
+           case when w.real_balance = 0 then 0
+                when w.currency in ('USDT', 'USDC') then case when w.real_balance < 500 * 1000000000000000000::numeric then 1 when w.real_balance < 2000 * 1000000000000000000::numeric then 2 else 3 end
+                when w.currency = 'ETH' then case when w.real_balance < 100000000000000000::numeric then 1 when w.real_balance < 1000000000000000000::numeric then 2 else 3 end
+                when w.currency = 'MBTC' then case when w.real_balance < 5 * 1000000000000000000::numeric then 1 when w.real_balance < 20 * 1000000000000000000::numeric then 2 else 3 end
+                else case when w.real_balance < 1000000000000000000::numeric then 1 else 3 end end as bucket,
+           rank() over (partition by w.currency order by coalesce(t.t, 0) desc, w.id) as rank_t, rank() over (partition by w.currency order by w.real_balance desc, w.id) as rank_b
+    from wallets w left join turn t on t.wallet_id = w.id
+    where w.tenant_id = (select tenant_id from scope) and w.brand_id = (select brand_id from scope))
+  select wb.currency, wb.tenant_id, wb.brand_id, wb.id::text as wallet_id, wb.user_id, wb.player_id, wb.status as wallet_status,
+         case wb.bucket when 0 then '0 · empty' when 1 then '1 · small' when 2 then '2 · medium' else '3 · large' end as balance_bucket,
+         case wb.bucket when 0 then 'exactly 0' else
+           case when wb.currency in ('USDT', 'USDC') then case wb.bucket when 1 then 'above 0 to below 500' when 2 then '500 to below 2000' else '2000 and above' end
+                when wb.currency = 'ETH' then case wb.bucket when 1 then 'above 0 to below 0.1' when 2 then '0.1 to below 1' else '1 and above' end
+                when wb.currency = 'MBTC' then case wb.bucket when 1 then 'above 0 to below 5' when 2 then '5 to below 20' else '20 and above' end
+                else case wb.bucket when 1 then 'above 0 to below 1' else '1 and above' end end end as bucket_range,
+         trim_scale((wb.real_balance * 0.000000000000000001)::numeric(38,18))::text as balance_exact, trim_scale((wb.turnover * 0.000000000000000001)::numeric(38,18))::text as turnover_exact,
+         trim_scale((wb.total_wagered * 0.000000000000000001)::numeric(38,18))::text as life_wagered_exact,
+         wb.rank_t::int as rank_turnover, wb.rank_b::int as rank_balance, wb.currency || ' ' || lpad(wb.rank_t::text, 3, '0') as turnover_key, wb.currency || ' ' || lpad(wb.rank_b::text, 3, '0') as balance_key
+  from wb
+refresh:
+  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+output:
+  connector: duckdb

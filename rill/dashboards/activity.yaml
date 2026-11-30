@@ -1,0 +1,176 @@
+type: canvas
+display_name: "Wallet activity"
+# S6/T4: the business view of the demo wallets: how many, how active, how much money moves, who the biggest are. Demo stand only (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand; see docs/DEMO.md).
+# Click a currency row (table 1) to filter the whole canvas. Default range: all time.
+filters:
+  enable: true
+  pinned:
+    - tenant_id
+    - brand_id
+    - currency
+time_ranges:
+  - inf
+  - P7D
+  - P1D
+  - PT6H
+defaults:
+  time_range: inf
+rows:
+  - height: 330px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            **Legend**
+            - This page shows how many wallets the demo stand has, how active they are, how much money moves and who the biggest wallets are. It only shows numbers; it does not judge them (the Wallets and Ledger balance dashboards do that).
+            - **Active wallet**: a wallet with at least one operation in the selected period: a money event (deposit, withdrawal, bet, win, refund, reversal ...) or an R2 withdrawal command (reserve, release, settle), the same rule as the Wallets dashboard. **Dormant**: no operation in the period. **New**: created in the period. The wallet count, **Frozen** and the **balance sum** are current, not limited by the period, and every currency stays in table 1 for any period of at least one minute (a quiet period shows zeros).
+            - **Honest note**: the demo stand stamps server time on everything, so all demo wallets and operations sit on a few days (26 and 27 November 2026, UTC). The day chart therefore has only a few points, and a short period such as 6 hours can show no activity at all.
+            - **Money moved**: deposits, withdrawals, bets and wins are summed from the wallet's money events in the period (exact). A committed R2 settle counts as a withdrawal (its gross amount). The wallets' own lifetime totals (the `total_*` columns) are shown under each number as they are; they are not compared here.
+            - **Balance buckets** (edges per currency): empty = exactly 0; USDT and USDC: small below 500, medium 500 to below 2000, large 2000 and above; ETH: small below 0.1, medium 0.1 to below 1, large 1 and above; MBTC: small below 5, medium 5 to below 20, large 20 and above.
+            - **Top 10** lists and the balance buckets show the current state of every wallet whatever period is selected (they have no time dimension). The Top 10 lists are all time (turnover = the sum of the wallet's bets), per currency. All amounts are exact text.
+            - Data refreshes every 2 minutes.
+  - height: 320px
+    items:
+      - width: 12
+        custom_chart:
+          metrics_sql:
+            - |
+              SELECT day_bucket, new_wallets, active_wallets FROM activity_metrics WHERE row_kind IN ('created', 'event') ORDER BY day_bucket ASC LIMIT 400
+          vega_spec: |
+            {
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "width": "container",
+              "height": "container",
+              "autosize": {"type": "fit"},
+              "title": "New and active wallets per day (UTC)",
+              "data": {"name": "query1"},
+              "transform": [{"fold": ["new_wallets", "active_wallets"], "as": ["series", "wallets"]},
+                            {"calculate": "datum.series === 'new_wallets' ? 'New wallets' : 'Active wallets'", "as": "series_name"}],
+              "encoding": {
+                "x": {"field": "day_bucket", "type": "temporal", "timeUnit": "utcyearmonthdate", "title": "Day (UTC)", "axis": {"format": "%d %b"}},
+                "y": {"field": "wallets", "type": "quantitative", "title": "Wallets", "axis": {"format": "d", "tickMinStep": 1}},
+                "color": {"field": "series_name", "type": "nominal", "title": null, "legend": {"orient": "top"}}
+              },
+              "layer": [
+                {"mark": {"type": "line", "point": true}, "encoding": {"tooltip": [{"field": "day_bucket", "type": "nominal", "title": "Day"}, {"field": "series_name", "type": "nominal", "title": "Series"}, {"field": "wallets", "type": "quantitative", "title": "Wallets"}]}},
+                {"mark": {"type": "text", "dy": -10, "fontSize": 12}, "encoding": {"text": {"field": "wallets", "type": "quantitative", "format": "d"}}}
+              ]
+            }
+  - height: 330px
+    items:
+      - width: 12
+        custom_chart:
+          metrics_sql:
+            - |
+              SELECT currency, cur_life_deposited_exact,cur_life_withdrawn_exact,cur_life_wagered_exact,cur_life_won_exact, dep_whole, dep_hi, dep_lo, wd_whole, wd_hi, wd_lo, bet_whole, bet_hi, bet_lo, win_whole, win_hi, win_lo FROM activity_metrics WHERE row_kind IN ('calendar', 'event') ORDER BY currency ASC LIMIT 50
+          vega_spec: |
+            {
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "width": "container",
+              "height": "container",
+              "autosize": {"type": "fit"},
+              "title": "Money moved in the period (exact, from money events) with the wallets' own lifetime totals underneath",
+              "data": {"name": "query1"},
+              "transform": [
+                {"calculate": "datum.dep_lo % 1000000000", "as": "dep_lo_rem"},
+                {"calculate": "datum.dep_hi + floor(datum.dep_lo / 1000000000)", "as": "dep_hi_t"},
+                {"calculate": "datum.dep_hi_t % 1000000000", "as": "dep_hi_rem"},
+                {"calculate": "datum.dep_whole + floor(datum.dep_hi_t / 1000000000)", "as": "dep_w_t"},
+                {"calculate": "replace(slice('000000000' + datum.dep_hi_rem, -9) + slice('000000000' + datum.dep_lo_rem, -9), /0+$/, '')", "as": "dep_frac"},
+                {"calculate": "datum.dep_w_t + (datum.dep_frac ? '.' + datum.dep_frac : '')", "as": "dep_text"},
+                {"calculate": "'lifetime ' + datum.cur_life_deposited_exact", "as": "dep_life"},
+                {"calculate": "datum.wd_lo % 1000000000", "as": "wd_lo_rem"},
+                {"calculate": "datum.wd_hi + floor(datum.wd_lo / 1000000000)", "as": "wd_hi_t"},
+                {"calculate": "datum.wd_hi_t % 1000000000", "as": "wd_hi_rem"},
+                {"calculate": "datum.wd_whole + floor(datum.wd_hi_t / 1000000000)", "as": "wd_w_t"},
+                {"calculate": "replace(slice('000000000' + datum.wd_hi_rem, -9) + slice('000000000' + datum.wd_lo_rem, -9), /0+$/, '')", "as": "wd_frac"},
+                {"calculate": "datum.wd_w_t + (datum.wd_frac ? '.' + datum.wd_frac : '')", "as": "wd_text"},
+                {"calculate": "'lifetime ' + datum.cur_life_withdrawn_exact", "as": "wd_life"},
+                {"calculate": "datum.bet_lo % 1000000000", "as": "bet_lo_rem"},
+                {"calculate": "datum.bet_hi + floor(datum.bet_lo / 1000000000)", "as": "bet_hi_t"},
+                {"calculate": "datum.bet_hi_t % 1000000000", "as": "bet_hi_rem"},
+                {"calculate": "datum.bet_whole + floor(datum.bet_hi_t / 1000000000)", "as": "bet_w_t"},
+                {"calculate": "replace(slice('000000000' + datum.bet_hi_rem, -9) + slice('000000000' + datum.bet_lo_rem, -9), /0+$/, '')", "as": "bet_frac"},
+                {"calculate": "datum.bet_w_t + (datum.bet_frac ? '.' + datum.bet_frac : '')", "as": "bet_text"},
+                {"calculate": "'lifetime ' + datum.cur_life_wagered_exact", "as": "bet_life"},
+                {"calculate": "datum.win_lo % 1000000000", "as": "win_lo_rem"},
+                {"calculate": "datum.win_hi + floor(datum.win_lo / 1000000000)", "as": "win_hi_t"},
+                {"calculate": "datum.win_hi_t % 1000000000", "as": "win_hi_rem"},
+                {"calculate": "datum.win_whole + floor(datum.win_hi_t / 1000000000)", "as": "win_w_t"},
+                {"calculate": "replace(slice('000000000' + datum.win_hi_rem, -9) + slice('000000000' + datum.win_lo_rem, -9), /0+$/, '')", "as": "win_frac"},
+                {"calculate": "datum.win_w_t + (datum.win_frac ? '.' + datum.win_frac : '')", "as": "win_text"},
+                {"calculate": "'lifetime ' + datum.cur_life_won_exact", "as": "win_life"}
+              ],
+              "layer": [{"mark": {"type": "text", "align": "left", "fontSize": 13, "fontWeight": "bold", "dy": -7}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 220}, "text": {"field": "dep_text", "type": "nominal"}, "tooltip": [{"field": "currency", "type": "nominal", "title": "Currency"}, {"field": "dep_text", "type": "nominal", "title": "Deposits in the period (exact)"}, {"field": "dep_life", "type": "nominal", "title": "Wallet totals"}]}}, {"mark": {"type": "text", "align": "left", "fontSize": 11, "color": "#777", "dy": 9}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 220}, "text": {"field": "dep_life", "type": "nominal"}}}, {"mark": {"type": "text", "align": "left", "fontSize": 13, "fontWeight": "bold", "dy": -7}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 520}, "text": {"field": "wd_text", "type": "nominal"}, "tooltip": [{"field": "currency", "type": "nominal", "title": "Currency"}, {"field": "wd_text", "type": "nominal", "title": "Withdrawals in the period (exact)"}, {"field": "wd_life", "type": "nominal", "title": "Wallet totals"}]}}, {"mark": {"type": "text", "align": "left", "fontSize": 11, "color": "#777", "dy": 9}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 520}, "text": {"field": "wd_life", "type": "nominal"}}}, {"mark": {"type": "text", "align": "left", "fontSize": 13, "fontWeight": "bold", "dy": -7}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 820}, "text": {"field": "bet_text", "type": "nominal"}, "tooltip": [{"field": "currency", "type": "nominal", "title": "Currency"}, {"field": "bet_text", "type": "nominal", "title": "Bets in the period (exact)"}, {"field": "bet_life", "type": "nominal", "title": "Wallet totals"}]}}, {"mark": {"type": "text", "align": "left", "fontSize": 11, "color": "#777", "dy": 9}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 820}, "text": {"field": "bet_life", "type": "nominal"}}}, {"mark": {"type": "text", "align": "left", "fontSize": 13, "fontWeight": "bold", "dy": -7}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 1120}, "text": {"field": "win_text", "type": "nominal"}, "tooltip": [{"field": "currency", "type": "nominal", "title": "Currency"}, {"field": "win_text", "type": "nominal", "title": "Wins in the period (exact)"}, {"field": "win_life", "type": "nominal", "title": "Wallet totals"}]}}, {"mark": {"type": "text", "align": "left", "fontSize": 11, "color": "#777", "dy": 9}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 1120}, "text": {"field": "win_life", "type": "nominal"}}}, {"mark": {"type": "text", "align": "left", "fontSize": 13, "fontWeight": "bold"}, "encoding": {"y": {"field": "currency", "type": "ordinal", "axis": null}, "x": {"value": 10}, "text": {"field": "currency", "type": "nominal"}}}, {"data": {"values": [{"h": "Deposits in the period (exact)"}]}, "mark": {"type": "text", "align": "left", "fontSize": 12, "fontWeight": "bold", "color": "#555"}, "encoding": {"y": {"value": 14}, "x": {"value": 220}, "text": {"field": "h", "type": "nominal"}}}, {"data": {"values": [{"h": "Withdrawals in the period (exact)"}]}, "mark": {"type": "text", "align": "left", "fontSize": 12, "fontWeight": "bold", "color": "#555"}, "encoding": {"y": {"value": 14}, "x": {"value": 520}, "text": {"field": "h", "type": "nominal"}}}, {"data": {"values": [{"h": "Bets in the period (exact)"}]}, "mark": {"type": "text", "align": "left", "fontSize": 12, "fontWeight": "bold", "color": "#555"}, "encoding": {"y": {"value": 14}, "x": {"value": 820}, "text": {"field": "h", "type": "nominal"}}}, {"data": {"values": [{"h": "Wins in the period (exact)"}]}, "mark": {"type": "text", "align": "left", "fontSize": 12, "fontWeight": "bold", "color": "#555"}, "encoding": {"y": {"value": 14}, "x": {"value": 1120}, "text": {"field": "h", "type": "nominal"}}}, {"data": {"values": [{"h": "Currency"}]}, "mark": {"type": "text", "align": "left", "fontSize": 12, "fontWeight": "bold", "color": "#555"}, "encoding": {"y": {"value": 14}, "x": {"value": 10}, "text": {"field": "h", "type": "nominal"}}}]
+            }
+  - height: 300px
+    items:
+      - width: 12
+        table:
+          metrics_view: activity_metrics
+          title: "1. Currency (click to filter)"
+          hide_totals_row: true
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: currency, width: 100, label: Currency}
+            - {name: wallets, width: 100, label: "Wallets"}
+            - {name: new_wallets, width: 110, label: "New in the period"}
+            - {name: active_wallets, width: 110, label: "Active in the period"}
+            - {name: dormant_wallets, width: 110, label: "Dormant in the period"}
+            - {name: frozen_wallets, width: 100, label: "Frozen"}
+            - {name: cur_balance_sum_exact, width: 220, label: "Balance sum (current, exact)"}
+  - height: 420px
+    items:
+      - width: 12
+        table:
+          metrics_view: activity_state_metrics
+          title: "2a. Top 10 wallets by turnover (bets, all time), per currency"
+          dimension_filters: rank_turnover IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: turnover_key
+          sort_dir: asc
+          columns:
+            - {name: turnover_key, width: 120, label: "Currency and rank"}
+            - {name: user_id, width: 160, label: "User id"}
+            - {name: turnover_exact, width: 220, label: "Turnover (bets, exact)"}
+            - {name: balance_exact, width: 220, label: "Balance (exact)"}
+            - {name: life_wagered_exact, width: 220, label: "Wallet total_wagered"}
+            - {name: wallet_status, width: 100, label: "Status"}
+            - {name: wallet_id, width: 300, label: "Wallet id"}
+  - height: 420px
+    items:
+      - width: 12
+        table:
+          metrics_view: activity_state_metrics
+          title: "2b. Top 10 wallets by balance, per currency"
+          dimension_filters: rank_balance IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: balance_key
+          sort_dir: asc
+          columns:
+            - {name: balance_key, width: 120, label: "Currency and rank"}
+            - {name: user_id, width: 160, label: "User id"}
+            - {name: balance_exact, width: 220, label: "Balance (exact)"}
+            - {name: turnover_exact, width: 220, label: "Turnover (bets, exact)"}
+            - {name: wallet_status, width: 100, label: "Status"}
+            - {name: wallet_id, width: 300, label: "Wallet id"}
+  - height: 330px
+    items:
+      - width: 12
+        table:
+          metrics_view: activity_state_metrics
+          title: "3. Balance buckets (wallets per bucket and currency)"
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: balance_bucket
+          sort_dir: asc
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: balance_bucket, width: 160, label: "Bucket"}
+            - {name: currency, width: 100, label: Currency}
+            - {name: bucket_range, width: 240, label: "Balance range"}
+            - {name: wallets, width: 110, label: "Wallets"}

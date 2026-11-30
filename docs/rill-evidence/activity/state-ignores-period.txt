@@ -1,0 +1,10 @@
+S6/T4/A02: the current-state view has NO time dimension, so a canvas period cannot remove its rows. Proof against the running Docker Rill API (2026-11-30T07:12Z):
+
+POST /v1/instances/default/queries/metrics-views/activity_state_metrics/aggregation  measures=wallets  dimensions=currency  timeRange 2026-12-01..2026-12-02 (a future window with no activity):
+[{"currency": "ETH", "wallets": 65}, {"currency": "MBTC", "wallets": 35}, {"currency": "USDC", "wallets": 100}, {"currency": "USDT", "wallets": 200}]
+
+same call with a past window 2026-11-28..2026-11-29 (quiet, no activity):
+[{"currency": "USDC", "wallets": 100}, {"currency": "MBTC", "wallets": 35}, {"currency": "USDT", "wallets": 200}, {"currency": "ETH", "wallets": 65}]
+
+contrast, the period view activity_metrics (has a time dimension) with the same quiet past window: every currency stays (calendar rows) with zero activity:
+[{"active_wallets": 0, "currency": "USDT", "dormant_wallets": 200, "new_wallets": 0, "wallets": 200}, {"active_wallets": 0, "currency": "USDC", "dormant_wallets": 100, "new_wallets": 0, "wallets": 100}, {"active_wallets": 0, "currency": "ETH", "dormant_wallets": 65, "new_wallets": 0, "wallets": 65}, {"active_wallets": 0, "currency": "MBTC", "dormant_wallets": 35, "new_wallets": 0, "wallets": 35}]

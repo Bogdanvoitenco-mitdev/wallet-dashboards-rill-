@@ -1,0 +1,24 @@
+version: 1
+type: metrics_view
+display_name: Wallet activity - current state
+description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). One row per wallet, current state, with NO time dimension: the canvas period does not apply to it. Used by the Top 10 and balance bucket tables of the Wallet activity dashboard. Amounts are exact text."
+model: activity_state_rows
+dimensions:
+  - {name: currency, display_name: Currency, column: currency}
+  - {name: tenant_id, display_name: Tenant, column: tenant_id}
+  - {name: brand_id, display_name: Brand, column: brand_id}
+  - {name: wallet_id, display_name: Wallet id, column: wallet_id}
+  - {name: user_id, display_name: User id, column: user_id}
+  - {name: player_id, display_name: Player id, column: player_id}
+  - {name: wallet_status, display_name: Wallet status, column: wallet_status, description: "Current wallet status."}
+  - {name: balance_bucket, display_name: Balance bucket, column: balance_bucket, description: "Current balance bucket of the wallet; the edges differ per currency (see the legend)."}
+  - {name: bucket_range, display_name: Bucket range, column: bucket_range}
+  - {name: balance_exact, display_name: "Balance (exact)", column: balance_exact}
+  - {name: turnover_exact, display_name: "Turnover - bets (exact, all time)", column: turnover_exact, description: "Sum of the wallet's bet events, all time."}
+  - {name: life_wagered_exact, display_name: "Lifetime wagered (wallet total)", column: life_wagered_exact, description: "The wallet's own total_wagered column, shown beside the events and not compared with them here."}
+  - {name: rank_turnover, display_name: Rank by turnover, column: rank_turnover}
+  - {name: rank_balance, display_name: Rank by balance, column: rank_balance}
+  - {name: turnover_key, display_name: Turnover rank key, column: turnover_key}
+  - {name: balance_key, display_name: Balance rank key, column: balance_key}
+measures:
+  - {name: wallets, display_name: Wallets, expression: "count(*)"}

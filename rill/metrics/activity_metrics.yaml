@@ -1,0 +1,45 @@
+version: 1
+type: metrics_view
+display_name: Wallet activity
+description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Row kinds: created (one per wallet at its creation time), event (one per operation: money events and R2 withdrawal commands) and calendar (one per currency and 15-minute mark, so every currency stays in the tables for any period). Current state (Top 10, buckets) is in activity_state_metrics, which has no time dimension. A wallet is active in a period when it has at least one operation in it. Amounts are exact."
+model: activity_rows
+timeseries: op_date
+dimensions:
+  - {name: row_kind, display_name: "Row kind", column: row_kind}
+  - {name: currency, display_name: "Currency", column: currency}
+  - {name: tenant_id, display_name: "Tenant", column: tenant_id}
+  - {name: brand_id, display_name: "Brand", column: brand_id}
+  - {name: wallet_id, display_name: "Wallet id", column: wallet_id}
+  - {name: user_id, display_name: "User id", column: user_id}
+  - {name: player_id, display_name: "Player id", column: player_id}
+  - {name: wallet_status, display_name: Wallet status, column: wallet_status, description: "Current wallet status."}
+  - {name: day_bucket, display_name: "Day (UTC)", column: day_bucket, description: "Day of the wallet's creation (created rows) or of the money event (event rows)."}
+  - {name: money_kind, display_name: "Money kind", column: money_kind, description: "Event rows: deposit, withdrawal (a withdrawal event or a committed R2 settle), bet, win or other."}
+  - {name: event_label, display_name: "Event", column: event_label}
+  - {name: cur_wallets_n, display_name: Wallets of the currency, column: cur_wallets_n}
+  - {name: cur_frozen_n, display_name: Frozen wallets of the currency, column: cur_frozen_n}
+  - {name: cur_balance_sum_exact, display_name: "Balance sum (currency, exact)", column: cur_balance_sum_exact, description: "Exact sum of the current balances of all demo wallets of the currency (not limited by the period or the filters)."}
+  - {name: cur_life_deposited_exact, display_name: "Lifetime deposited (currency)", column: cur_life_deposited_exact}
+  - {name: cur_life_withdrawn_exact, display_name: "Lifetime withdrawn (currency)", column: cur_life_withdrawn_exact}
+  - {name: cur_life_wagered_exact, display_name: "Lifetime wagered (currency)", column: cur_life_wagered_exact}
+  - {name: cur_life_won_exact, display_name: "Lifetime won (currency)", column: cur_life_won_exact}
+  - {name: op_date, display_name: "Time", column: op_date}
+measures:
+  - {name: wallets, display_name: "Wallets", expression: "max(cur_wallets_n)", description: "All wallets of the currency now (current state, not limited by the period). Meaningful per currency; the table hides the totals row."}
+  - {name: new_wallets, display_name: "New wallets", expression: "count(*) filter (where row_kind = 'created')", description: "Wallets created in the period."}
+  - {name: active_wallets, display_name: "Active wallets", expression: "count(distinct wallet_id) filter (where row_kind = 'event')", description: "Wallets with at least one operation (money event or R2 command) in the period."}
+  - {name: dormant_wallets, display_name: "Dormant wallets", expression: "max(cur_wallets_n) - count(distinct wallet_id) filter (where row_kind = 'event')", description: "Wallets without an operation in the period (wallets now minus active wallets)."}
+  - {name: frozen_wallets, display_name: "Frozen wallets", expression: "max(cur_frozen_n)", description: "Wallets of the currency that are frozen now (current, not limited by the period)."}
+  - {name: events, display_name: "Operations", expression: "count(*) filter (where row_kind = 'event')"}
+  - {name: dep_whole, display_name: "Deposits - whole units", expression: "coalesce(sum(amount_whole) filter (where row_kind = 'event' and money_kind = 'deposit'), 0)", description: "Exact whole number, part of the exact deposits total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: dep_hi, display_name: "Deposits - first 9 decimals", expression: "coalesce(sum(amount_hi) filter (where row_kind = 'event' and money_kind = 'deposit'), 0)", description: "Exact whole number, part of the exact deposits total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: dep_lo, display_name: "Deposits - last 9 decimals", expression: "coalesce(sum(amount_lo) filter (where row_kind = 'event' and money_kind = 'deposit'), 0)", description: "Exact whole number, part of the exact deposits total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: wd_whole, display_name: "Withdrawals - whole units", expression: "coalesce(sum(amount_whole) filter (where row_kind = 'event' and money_kind = 'withdrawal'), 0)", description: "Exact whole number, part of the exact withdrawals total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: wd_hi, display_name: "Withdrawals - first 9 decimals", expression: "coalesce(sum(amount_hi) filter (where row_kind = 'event' and money_kind = 'withdrawal'), 0)", description: "Exact whole number, part of the exact withdrawals total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: wd_lo, display_name: "Withdrawals - last 9 decimals", expression: "coalesce(sum(amount_lo) filter (where row_kind = 'event' and money_kind = 'withdrawal'), 0)", description: "Exact whole number, part of the exact withdrawals total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: bet_whole, display_name: "Bets - whole units", expression: "coalesce(sum(amount_whole) filter (where row_kind = 'event' and money_kind = 'bet'), 0)", description: "Exact whole number, part of the exact bets total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: bet_hi, display_name: "Bets - first 9 decimals", expression: "coalesce(sum(amount_hi) filter (where row_kind = 'event' and money_kind = 'bet'), 0)", description: "Exact whole number, part of the exact bets total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: bet_lo, display_name: "Bets - last 9 decimals", expression: "coalesce(sum(amount_lo) filter (where row_kind = 'event' and money_kind = 'bet'), 0)", description: "Exact whole number, part of the exact bets total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: win_whole, display_name: "Wins - whole units", expression: "coalesce(sum(amount_whole) filter (where row_kind = 'event' and money_kind = 'win'), 0)", description: "Exact whole number, part of the exact wins total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: win_hi, display_name: "Wins - first 9 decimals", expression: "coalesce(sum(amount_hi) filter (where row_kind = 'event' and money_kind = 'win'), 0)", description: "Exact whole number, part of the exact wins total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}
+  - {name: win_lo, display_name: "Wins - last 9 decimals", expression: "coalesce(sum(amount_lo) filter (where row_kind = 'event' and money_kind = 'win'), 0)", description: "Exact whole number, part of the exact wins total of the selected events (whole units, first 9 decimals, last 9 decimals); the money chart joins the three parts as text."}

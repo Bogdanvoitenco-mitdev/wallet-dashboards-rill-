@@ -1,0 +1,60 @@
+type: model
+# S6/T4: Wallet activity dashboard. One statement, one PostgreSQL snapshot, DEMO tenant and brand only (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand) through the read-only demo connector.
+# Amounts are exact: the wallet stores 10^-18 units in numeric(40,0); *_exact columns are trimmed numeric(38,18) TEXT; amount_whole / amount_hi / amount_lo split an event amount into whole units, the first 9 decimals and the last 9 decimals
+# as whole numbers so the dashboard can add them up under any filter and join the exact total as text in the chart (same route as the Locked money dashboard). No float amount anywhere.
+# Three row kinds, so every period measure is a plain count over rows whose op_date is in the selected time range:
+#   created  : one row per wallet at its creation time (inserted_at): "new wallets in the period" and the new-wallet line of the chart.
+#   event    : one row per operation of a demo wallet at its time: "active wallets in the period" (a wallet is active when it has at least one operation in the period, the same rule as the Wallets dashboard D-W65), the day buckets and the money moved.
+#              Two sources, as in the Wallets dashboard (rill/models/wallets_operations.yaml): (1) money events (transaction_events, which carry the wallet id): money_kind deposit = credit/deposit, withdrawal = debit/withdrawal, bet = debit/bet,
+#              win = credit/win, anything else = other (refunds, reversals, bet limit changes ...); (2) R2 withdrawal commands (wallet_operation_results, operation_type withdrawal_reserve / withdrawal_release / withdrawal_settle, linked to the wallet by
+#              tenant, brand, player and currency (the command's gameplay currency, USDT when empty), exactly like the Wallets dashboard): they change balances WITHOUT an event row, so they are not double counted with (1)
+#              (docs/rill-evidence/activity/sources.txt). A committed settle is money_kind withdrawal with the gross amount of its first debit leg (the settled money); reserve, release and rejected commands are operations (other) with amount 0.
+#   calendar : one row per currency and 1-MINUTE mark from the first activity until now (op_date = the mark, no wallet; about 5,800 rows per currency and day): it keeps every currency (wallets, dormant, frozen, exact balance sum, lifetime
+#              totals, zero period amounts) in the table and the money chart for ANY period that contains a whole minute mark, i.e. any period of one minute or more (also a quiet past period or the last 6 hours with no activity).
+#              Only a window shorter than one minute that falls between two marks and has no activity can show no currency.
+# The current state tables (Top 10, balance buckets) are a separate model without a time dimension: activity_state_data.
+# Balance buckets, edges per currency (also in the dashboard legend): empty = 0; small < 500 / medium < 2000 / large >= 2000 for USDT and USDC; small < 0.1 / medium < 1 / large >= 1 for ETH; small < 5 / medium < 20 / large >= 20 for MBTC.
+# Every row repeats its currency's current wallet count and frozen count (cur_wallets_n, cur_frozen_n), so table 1 shows them for ANY period, also a bounded one in the past (the wallet rows only exist "now").
+# Top 10 rankings are ALL-TIME (turnover = sum of the wallet's bet events, balance = current real balance), per currency, ties broken by wallet id.
+connector: postgres_demo
+sql: |
+  with scope as (select 'de0de0de-0000-4000-8000-000000000001'::text as tenant_id, 'demo-brand'::text as brand_id, (now() at time zone 'utc') as now_utc),
+  wb as (select w.* from wallets w where w.tenant_id = (select tenant_id from scope) and w.brand_id = (select brand_id from scope)),
+  ev as (
+    select e.id::text as op_id, e.wallet_id, e.inserted_at, e.type || ' / ' || coalesce(e.reference, '') as label, e.amount,
+           case when e.type = 'credit' and e.reference = 'deposit' then 'deposit' when e.type = 'debit' and e.reference = 'withdrawal' then 'withdrawal'
+                when e.type = 'debit' and e.reference = 'bet' then 'bet' when e.type = 'credit' and e.reference = 'win' then 'win' else 'other' end as kind
+    from transaction_events e join wb on wb.id = e.wallet_id),
+  r2 as (
+    select r.id::text as op_id, wb.id as wallet_id, coalesce(r.committed_at, r.inserted_at) as inserted_at, 'r2 ' || r.operation_type || ' / ' || r.status as label,
+           case when r.operation_type = 'withdrawal_settle' and r.status <> 'rejected' then
+                  (select (l->>'amount_units')::numeric from jsonb_array_elements(coalesce(r.result_payload->'posted_legs', '[]'::jsonb)) l where l->>'side' = 'debit' order by (l->>'sequence')::int limit 1) end as amount,
+           case when r.operation_type = 'withdrawal_settle' and r.status <> 'rejected' then 'withdrawal' else 'other' end as kind
+    from wallet_operation_results r left join wallet_operations o on o.id = r.operation_id and o.tenant_id = r.tenant_id and o.brand_id = r.brand_id
+      join wb on wb.user_id = r.player_id and wb.currency = coalesce(o.gameplay_currency, 'USDT')
+    where r.tenant_id = (select tenant_id from scope) and r.brand_id = (select brand_id from scope) and r.operation_type like 'withdrawal_%'),
+  allev as (select * from ev union all select op_id, wallet_id, inserted_at, label, coalesce(amount, 0), kind from r2),
+  turn as (select currency, count(*) as wn, count(*) filter (where status = 'frozen') as fn, sum(real_balance) as bal, sum(total_deposited) as td, sum(total_withdrawn) as tw, sum(total_wagered) as tg, sum(total_won) as tn from wb group by currency),
+  firstt as (select least(min(inserted_at), (select min(inserted_at) from wb)) as f from allev),
+  marks as (select generate_series(date_trunc('hour', (select f from firstt)), date_trunc('minute', (select now_utc from scope)), interval '1 minute') as m)
+  select u.row_kind, u.op_id, wb.currency, wb.tenant_id, wb.brand_id, wb.id::text as wallet_id, wb.user_id, wb.player_id, wb.status as wallet_status, u.op_date,
+         to_char(u.op_date, 'YYYY-MM-DD') as day_bucket, u.kind as money_kind, u.label as event_label,
+         case when u.kind <> 'other' and u.amt is not null then div(u.amt, 1000000000000000000)::bigint else 0 end as amount_whole,
+         case when u.kind <> 'other' and u.amt is not null then div(mod(u.amt, 1000000000000000000), 1000000000)::bigint else 0 end as amount_hi,
+         case when u.kind <> 'other' and u.amt is not null then mod(u.amt, 1000000000)::bigint else 0 end as amount_lo,
+         cur.wn::bigint as cur_wallets_n, cur.fn::bigint as cur_frozen_n, trim_scale((cur.bal * 0.000000000000000001)::numeric(38,18))::text as cur_balance_sum_exact,
+         trim_scale((cur.td * 0.000000000000000001)::numeric(38,18))::text as cur_life_deposited_exact, trim_scale((cur.tw * 0.000000000000000001)::numeric(38,18))::text as cur_life_withdrawn_exact,
+         trim_scale((cur.tg * 0.000000000000000001)::numeric(38,18))::text as cur_life_wagered_exact, trim_scale((cur.tn * 0.000000000000000001)::numeric(38,18))::text as cur_life_won_exact
+  from (select 'created' as row_kind, wb2.id::text as op_id, wb2.id as wid, wb2.inserted_at as op_date, 'other' as kind, ''::text as label, null::numeric as amt from wb wb2
+        union all select 'event', allev.op_id, allev.wallet_id, allev.inserted_at, allev.kind, allev.label, allev.amount from allev) u
+       join wb on wb.id = u.wid join turn cur on cur.currency = wb.currency
+  union all
+  select 'calendar', 'calendar:' || cur.currency || ':' || to_char(marks.m, 'YYYYMMDDHH24MI'), cur.currency, (select tenant_id from scope), (select brand_id from scope), '', '', '', '', marks.m, to_char(marks.m, 'YYYY-MM-DD'), '', '', 0, 0, 0,
+         cur.wn::bigint, cur.fn::bigint, trim_scale((cur.bal * 0.000000000000000001)::numeric(38,18))::text, trim_scale((cur.td * 0.000000000000000001)::numeric(38,18))::text, trim_scale((cur.tw * 0.000000000000000001)::numeric(38,18))::text,
+         trim_scale((cur.tg * 0.000000000000000001)::numeric(38,18))::text, trim_scale((cur.tn * 0.000000000000000001)::numeric(38,18))::text
+  from turn cur cross join marks
+refresh:
+  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+output:
+  connector: duckdb

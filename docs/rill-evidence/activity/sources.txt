@@ -1,0 +1,55 @@
+S6/T4 sources (read-only SELECTs on the demo DB, tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand, 2026-11-30T07:15Z)
+
+1. Operations of a wallet = money events (transaction_events carry wallet_id) PLUS R2 withdrawal commands (wallet_operation_results, operation_type withdrawal_reserve/release/settle), which the Wallets dashboard also counts (rows_r2).
+   An R2 command is linked to a wallet like the Wallets dashboard does: tenant, brand, player_id = wallet user_id, currency = the command's gameplay currency (USDT when empty). wallet_operations.source_wallet_id is empty (0 of 6006 rows) so it cannot be used as the link.
+ wallet_operations_rows | with_source_wallet_id 
+------------------------+-----------------------
+                   6006 |                     0
+(1 row)
+
+   operation_type   |  status   | commands | linked_to_a_wallet 
+--------------------+-----------+----------+--------------------
+ withdrawal_release | committed |       45 |                 45
+ withdrawal_release | rejected  |       10 |                 10
+ withdrawal_reserve | committed |      135 |                135
+ withdrawal_reserve | rejected  |       24 |                 17
+ withdrawal_settle  | committed |       61 |                 61
+ withdrawal_settle  | rejected  |        9 |                  9
+(6 rows)
+
+2. R2 commands have no event rows, so they are not double counted: events that mention an R2 operation id (idempotency key, reference or metadata):
+ events_referring_to_an_r2_operation 
+-------------------------------------
+                                   0
+(1 row)
+
+3. money kinds used (type / reference) and their counts:
+       type       |    reference     | count 
+------------------+------------------+-------
+ bet_limit_change | bet_limit_change |    81
+ credit           | deposit          |  1513
+ credit           | refund           |   326
+ credit           | win              |  2102
+ debit            | bet              |  5130
+ debit            | withdrawal       |   764
+ reverse          | reverse          |    75
+ reverse          | rollback         |   130
+(8 rows)
+
+4. the wallets' own total_* columns differ from the event sums for withdrawals, bets and wins (shown side by side on the dashboard, NOT judged here; that is the Wallets dashboard):
+ currency |     total_withdrawn      |      total_wagered      |        total_won        
+----------+--------------------------+-------------------------+-------------------------
+ ETH      |     0.455400000000000000 |    0.380340000000000000 |    0.512610000000000000
+ MBTC     |     7.820000000000000000 |    5.793000000000000000 |    1.239000000000000000
+ USDC     |  3188.000000000000000000 | 2023.600000000000000000 | 2801.450000000000000000
+ USDT     | 36345.650000000000000000 | 3900.200000000000000000 | 4022.300000000000000000
+(4 rows)
+
+ currency |    events_withdrawals    |       events_bets        |       events_wins        
+----------+--------------------------+--------------------------+--------------------------
+ ETH      |     0.455400000000000000 |     1.012260000000000000 |     1.611315000000000000
+ MBTC     |     7.820000000000000000 |    16.583000000000000000 |    16.114000000000000000
+ USDC     |  3188.000000000000000000 |  5213.700000000000000000 |  6935.950000000000000000
+ USDT     | 31765.400000000000000000 | 21291.100000000000000000 | 27369.900000000000000000
+(4 rows)
+

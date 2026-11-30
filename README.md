@@ -89,6 +89,10 @@ A 9th Rill dashboard, **Locked money** (`rill/dashboards/locked_money.yaml`), sh
 
 A 10th Rill dashboard, **Security** (`rill/dashboards/security.yaml`), shows the wallet's security events on the demo stand over time: an hourly chart by event type (a spike stands out), counts per event type, provider and source IP with first and last seen, and each event with a plain sentence. Refusals are ℹ️ Refused, key changes ⚪ OK, an event type the wallet does not define 🔴. Only safe fields are shown (never signatures, keys, tokens or raw details). Open http://localhost:9009 -> Security. Details and evidence: [docs/DEMO.md](docs/DEMO.md) and `docs/rill-evidence/security/`.
 
+## Wallet activity dashboard (demo, S6/T4)
+
+An 11th Rill dashboard, **Wallet activity** (`rill/dashboards/activity.yaml`), is the business view of the demo wallets: per currency the wallets, new, active, dormant and frozen wallets and the exact balance sum; the money moved in the period (deposits, withdrawals, bets, wins, exact) with the wallets' own lifetime totals beside it; the top 10 wallets by turnover and by balance; the balance buckets; and a day chart of new and active wallets. Open http://localhost:9009 -> Wallet activity. Details and evidence: [docs/DEMO.md](docs/DEMO.md) and `docs/rill-evidence/activity/`.
+
 ## Start the lab
 
     stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys, the read-only role rill_reader

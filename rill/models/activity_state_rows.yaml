@@ -1,0 +1,6 @@
+type: model
+# S6/T4/A02: the rows of the current-state tables (Top 10, balance buckets): a copy of activity_state_data (one PostgreSQL snapshot, refreshed every 2 minutes there); no schedule, rebuilt after each refresh of its source.
+# MATERIALIZED like the other dashboards' row models (see activity_rows).
+connector: duckdb
+materialize: true
+sql: select * from activity_state_data
