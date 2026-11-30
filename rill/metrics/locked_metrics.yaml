@@ -1,0 +1,56 @@
+version: 1
+type: metrics_view
+display_name: Locked money
+description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Row kinds: lock (one per balance lock) and wallet (one per wallet that has a lock or a locked balance). Amounts are exact numeric(38,18) whole units. Times are UTC."
+model: locked_rows
+timeseries: op_date
+dimensions:
+  - {name: row_kind, display_name: Row kind, column: row_kind}
+  - {name: check_label, display_name: Checked, column: check_label, description: "What the row is: a Lock or a Wallet."}
+  - {name: currency, display_name: Currency, column: currency}
+  - {name: tenant_id, display_name: Tenant, column: tenant_id}
+  - {name: brand_id, display_name: Brand, expression: "coalesce(brand_id, '')"}
+  - {name: status, display_name: Status, column: status, description: "Lock status: active, consumed (finalised by a withdrawal), released (settled without consuming funds) or expired. Wallet rows show a dash."}
+  - {name: lock_type, display_name: Type, expression: "coalesce(lock_type, '')"}
+  - {name: wallet_id, display_name: Wallet id, expression: "coalesce(wallet_id, '')"}
+  - {name: user_id, display_name: User id, expression: "coalesce(user_id, '')"}
+  - {name: player_id, display_name: Player id, expression: "coalesce(player_id, '')"}
+  - {name: op_id, display_name: Lock / wallet id, column: op_id}
+  - {name: reference_id, display_name: Reference, expression: "coalesce(reference_id, '')"}
+  - {name: amount_exact, display_name: Amount, expression: "coalesce(amount_exact, '')"}
+  - {name: locked_exact, display_name: Wallet locked balance, expression: "coalesce(locked_exact, '')"}
+  - {name: active_sum_exact, display_name: Active locks add up to, expression: "coalesce(active_sum_exact, '')"}
+  - {name: real_exact, display_name: Wallet real balance, expression: "coalesce(real_exact, '')"}
+  - {name: locked_difference_exact, display_name: "Difference (wallet locked - active locks)", expression: "coalesce(locked_difference_exact, '')"}
+  - {name: expires_at, display_name: Expires, column: expires_at}
+  - {name: released_at, display_name: Released, column: released_at}
+  - {name: age_text, display_name: Age, expression: "coalesce(age_text, '')", description: "Active lock: time since it was created. Closed lock: how long it was held (released minus created)."}
+  - {name: age_bucket, display_name: Age bucket (active locks), column: age_bucket, description: "Active locks only: 0–1 h, 1–24 h or > 24 h since created."}
+  - {name: cur_active_sum_exact, display_name: Active locks amount (currency), column: cur_active_sum_exact, description: "Exact sum of the currency's active locks (all of them, not limited by the filters)."}
+  - {name: cur_active_locks, display_name: Active locks (currency), expression: "coalesce(cur_active_locks, 0)", description: "Number of active locks of the currency (not limited by the filters)."}
+  - {name: cur_consumed_locks, display_name: Consumed (currency), expression: "coalesce(cur_consumed_locks, 0)"}
+  - {name: cur_released_locks, display_name: Released (currency), expression: "coalesce(cur_released_locks, 0)"}
+  - {name: cur_expired_locks, display_name: Expired (currency), expression: "coalesce(cur_expired_locks, 0)"}
+  - {name: cur_wallets_with_active, display_name: Wallets with an active lock (currency), expression: "coalesce(cur_wallets_with_active, 0)"}
+  - {name: level, display_name: "Level (icon)", column: level, description: "🔴 Mismatch or ⚪ OK."}
+  - {name: level_name, display_name: Level, column: level_name}
+  - {name: level_reason, display_name: Reason, column: level_reason}
+  - {name: level_key, display_name: "Level · reason (click)", column: level_key}
+  - {name: reason_short, display_name: Reason (chart), expression: "level_reason"}
+  - {name: what_happened, display_name: What happened, expression: "coalesce(what_happened, '')", description: "One plain English sentence for every Mismatch row, built from the row's own values (empty for OK rows)."}
+  - {name: level_rank, display_name: "#", column: level_rank, description: "Level number: 1 Mismatch, 3 OK (for ordering)."}
+  - {name: op_date, display_name: Created, column: op_date}
+measures:
+  - {name: active_locks, display_name: Active locks, expression: "count(*) filter (where row_kind = 'lock' and status = 'active')"}
+  - {name: amt_whole, display_name: Active amount - whole units (part 1 of 3), expression: "coalesce(sum(amt_whole) filter (where row_kind = 'lock' and status = 'active'), 0)", description: "Exact whole number: the whole units of the active locks of the selected rows. Together with the next two parts it is the exact total (the chart joins them as text)."}
+  - {name: amt_hi, display_name: Active amount - first 9 decimals (part 2 of 3), expression: "coalesce(sum(amt_hi) filter (where row_kind = 'lock' and status = 'active'), 0)", description: "Exact whole number: the sum of the first nine decimals (in units of 10^-9) of the active locks of the selected rows; carries into the whole units when read as text."}
+  - {name: amt_lo, display_name: Active amount - last 9 decimals (part 3 of 3), expression: "coalesce(sum(amt_lo) filter (where row_kind = 'lock' and status = 'active'), 0)", description: "Exact whole number: the sum of the last nine decimals (in units of 10^-18) of the active locks of the selected rows; carries into the first nine decimals when read as text."}
+  - {name: consumed_locks, display_name: Consumed locks, expression: "count(*) filter (where row_kind = 'lock' and status = 'consumed')"}
+  - {name: released_locks, display_name: Released locks, expression: "count(*) filter (where row_kind = 'lock' and status = 'released')"}
+  - {name: expired_locks, display_name: Expired locks, expression: "count(*) filter (where row_kind = 'lock' and status = 'expired')"}
+  - {name: wallets_with_active_lock, display_name: Wallets with an active lock, expression: "count(distinct wallet_id) filter (where row_kind = 'lock' and status = 'active')"}
+  - {name: mismatch_rows, display_name: "🔴 Mismatch (count)", expression: "count(*) filter (where level_rank = 1)"}
+  - {name: ok_rows, display_name: "⚪ OK (count)", expression: "count(*) filter (where level_rank = 3)"}
+  - {name: mismatch_locks, display_name: "🔴 Locks", expression: "count(*) filter (where row_kind = 'lock' and level_rank = 1)"}
+  - {name: mismatch_wallets, display_name: "🔴 Wallets", expression: "count(*) filter (where row_kind = 'wallet' and level_rank = 1)"}
+  - {name: checked_rows, display_name: Checked rows, expression: "count(*)"}

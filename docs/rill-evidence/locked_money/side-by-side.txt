@@ -1,0 +1,62 @@
+number                                                                                                          SQL on the demo DB    Rill metrics (dashboard)  result
+T1 USDT active locks                                                                                                            29                          29  equal
+T1 USDT active amount                                                                                                      1182.25                     1182.25  equal
+T1 USDT consumed                                                                                                                61                          61  equal
+T1 USDT released                                                                                                                45                          45  equal
+T1 USDT expired                                                                                                                  0                           0  equal
+T1 USDT wallets with an active lock                                                                                             22                          22  equal
+T1 USDT active locks under pinned level OK                                                                                      29                          29  equal
+T1 USDT active amount under pinned level OK                                                                                1182.25                     1182.25  equal
+T1 USDT consumed under pinned level OK                                                                                          61                          61  equal
+T1 USDT released under pinned level OK                                                                                          45                          45  equal
+T1 USDT expired under pinned level OK                                                                                            0                           0  equal
+T1 USDT wallets with an active lock under pinned level OK                                                                       22                          22  equal
+T1 USDT no row under pinned level Mismatch (0 mismatches)                                                                   absent                      absent  equal
+T1 USDT active locks under table 2 click OK · Lock                                                                              29                          29  equal
+T1 USDT active amount under table 2 click OK · Lock                                                                        1182.25                     1182.25  equal
+T1 USDT consumed under table 2 click OK · Lock                                                                                  61                          61  equal
+T1 USDT released under table 2 click OK · Lock                                                                                  45                          45  equal
+T1 USDT expired under table 2 click OK · Lock                                                                                    0                           0  equal
+T1 USDT wallets with an active lock under table 2 click OK · Lock                                                               22                          22  equal
+T1 USDT active locks under pinned status active                                                                                 29                          29  equal
+T1 USDT active amount under pinned status active                                                                           1182.25                     1182.25  equal
+T1 USDT consumed under pinned status active                                                                                     61                          61  equal
+T1 USDT released under pinned status active                                                                                     45                          45  equal
+T1 USDT expired under pinned status active                                                                                       0                           0  equal
+T1 USDT wallets with an active lock under pinned status active                                                                  22                          22  equal
+T1 USDT mismatches (locks 0 + wallets 0)                                                                                         0                           0  equal
+T1 USDT OK                                                                                                                     191                         191  equal
+T1 currencies listed                                                                                                             1                           1  equal
+T2 ⚪ OK · Lock                                                                                                                 135                         135  equal
+T2 ⚪ OK · Wallet                                                                                                                56                          56  equal
+T2 rows listed                                                                                                                   2                           2  equal
+Tile mismatches (locks + wallets)                                                                                                0                           0  equal
+Age [all rows] chart bars listed                                                                                                 1                           1  equal
+Age [all rows] locks listed                                                                                                     29                          29  equal
+Age [all rows] lock rows whose displayed amount text / bucket differ from SQL                                                    0                           0  equal
+Age [all rows] USDT > 24 h chart count                                                                                          29                          29  equal
+Age [all rows] USDT > 24 h chart exact total text (the chart's own expressions)                                            1182.25                     1182.25  equal
+Age [pinned level OK] chart bars listed                                                                                          1                           1  equal
+Age [pinned level OK] locks listed                                                                                              29                          29  equal
+Age [pinned level OK] lock rows whose displayed amount text / bucket differ from SQL                                             0                           0  equal
+Age [pinned level OK] USDT > 24 h chart count                                                                                   29                          29  equal
+Age [pinned level OK] USDT > 24 h chart exact total text (the chart's own expressions)                                     1182.25                     1182.25  equal
+Age [pinned level Mismatch] chart bars listed                                                                                    0                           0  equal
+Age [pinned level Mismatch] locks listed                                                                                         0                           0  equal
+Age [pinned level Mismatch] lock rows whose displayed amount text / bucket differ from SQL                                       0                           0  equal
+Age [filter user demo_user_2003] chart bars listed                                                                               1                           1  equal
+Age [filter user demo_user_2003] locks listed                                                                                    3                           3  equal
+Age [filter user demo_user_2003] lock rows whose displayed amount text / bucket differ from SQL                                  0                           0  equal
+Age [filter user demo_user_2003] USDT > 24 h chart count                                                                         3                           3  equal
+Age [filter user demo_user_2003] USDT > 24 h chart exact total text (the chart's own expressions)                            50.75                       50.75  equal
+Age [filter wallet of demo_user_2003] chart bars listed                                                                          1                           1  equal
+Age [filter wallet of demo_user_2003] locks listed                                                                               3                           3  equal
+Age [filter wallet of demo_user_2003] lock rows whose displayed amount text / bucket differ from SQL                             0                           0  equal
+Age [filter wallet of demo_user_2003] USDT > 24 h chart count                                                                    3                           3  equal
+Age [filter wallet of demo_user_2003] USDT > 24 h chart exact total text (the chart's own expressions)                       50.75                       50.75  equal
+Age [filter lock type withdrawal] chart bars listed                                                                              1                           1  equal
+Age [filter lock type withdrawal] locks listed                                                                                  29                          29  equal
+Age [filter lock type withdrawal] lock rows whose displayed amount text / bucket differ from SQL                                 0                           0  equal
+Age [filter lock type withdrawal] USDT > 24 h chart count                                                                       29                          29  equal
+Age [filter lock type withdrawal] USDT > 24 h chart exact total text (the chart's own expressions)                         1182.25                     1182.25  equal
+60 numbers compared, 0 different

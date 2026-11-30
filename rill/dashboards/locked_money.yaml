@@ -1,0 +1,177 @@
+type: canvas
+display_name: "Locked money"
+# S6/T2: how much money is locked, for how long, and does it agree with the wallet? Demo stand only (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand; see docs/DEMO.md). Click a currency row (table 1),
+# then a level row (table 2): the click filters the whole canvas, table 3 lists the locks and wallets. Default range: all time (by created date).
+filters:
+  enable: true
+  pinned:
+    - tenant_id
+    - brand_id
+    - level_name
+    - status
+time_ranges:
+  - inf
+  - P7D
+  - P1D
+  - PT6H
+defaults:
+  time_range: inf
+rows:
+  - height: 280px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            **Legend**
+            - This page shows the money reserved ("locked") on wallets for withdrawals and other holds, how long it has been locked, and whether the wallet agrees. Healthy: no lock is past its expiry, each wallet's locked balance equals the sum of its active locks, and no wallet has more locked than it holds.
+            - **Status**: active (money is reserved now), consumed (finalised by an approved withdrawal), released (given back), expired (an active lock past its expiry, closed by the wallet's cleanup job).
+            - 🔴 **Mismatch**: something does not add up. The reason says what: "Lock expired but still active", "Locked balance differs from active locks" or "More locked than the wallet has".
+            - ⚪ **OK**: the lock or the wallet adds up.
+            - **Amounts** are exact text, never rounded. The age chart shows, per age bucket and currency, the number of active locks and their exact total amount (it follows every filter); table 4 lists every active lock with its exact amount.
+            - **Age**: for an active lock the time since it was created; for a closed lock how long it was held. All times are UTC.
+            - Data refreshes every 2 minutes.
+  - height: 300px
+    items:
+      - width: 3
+        kpi_grid:
+          metrics_view: locked_metrics
+          measures:
+            - mismatch_rows
+            - mismatch_locks
+            - mismatch_wallets
+          comparison: []
+      - width: 9
+        custom_chart:
+          metrics_sql:
+            - |
+              SELECT age_bucket, currency, active_locks, amt_whole, amt_hi, amt_lo FROM locked_metrics WHERE row_kind IN ('lock') AND status IN ('active') ORDER BY age_bucket ASC LIMIT 30
+          vega_spec: |
+            {
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "width": "container",
+              "height": "container",
+              "autosize": {"type": "fit"},
+              "title": "Active locks by age (count and exact amount; each lock's exact amount in table 4)",
+              "data": {"name": "query1"},
+              "transform": [
+                {"calculate": "datum.amt_lo % 1000000000", "as": "lo_rem"},
+                {"calculate": "datum.amt_hi + floor(datum.amt_lo / 1000000000)", "as": "hi_t"},
+                {"calculate": "datum.hi_t % 1000000000", "as": "hi_rem"},
+                {"calculate": "datum.amt_whole + floor(datum.hi_t / 1000000000)", "as": "w_t"},
+                {"calculate": "replace(slice('000000000' + datum.hi_rem, -9) + slice('000000000' + datum.lo_rem, -9), /0+$/, '')", "as": "frac_txt"},
+                {"calculate": "datum.w_t + (datum.frac_txt ? '.' + datum.frac_txt : '')", "as": "total_text"},
+                {"calculate": "datum.active_locks + ' locks · ' + datum.total_text + ' ' + datum.currency", "as": "label"}
+              ],
+              "layer": [
+                {
+                  "mark": {"type": "bar", "height": {"band": 0.7}},
+                  "encoding": {
+                    "color": {"field": "currency", "type": "nominal", "title": "Currency", "legend": {"orient": "top"}},
+                    "tooltip": [
+                      {"field": "age_bucket", "type": "nominal", "title": "Age"},
+                      {"field": "currency", "type": "nominal", "title": "Currency"},
+                      {"field": "active_locks", "type": "quantitative", "title": "Active locks"},
+                      {"field": "total_text", "type": "nominal", "title": "Exact amount"}
+                    ],
+                    "y": {"field": "age_bucket", "type": "nominal", "title": null, "sort": null, "axis": {"labelFontSize": 12}},
+                    "x": {"field": "active_locks", "type": "quantitative", "title": "Active locks", "axis": {"format": "d", "tickMinStep": 1}}
+                  }
+                },
+                {
+                  "mark": {"type": "text", "align": "left", "baseline": "middle", "dx": 4, "fontSize": 12},
+                  "encoding": {
+                    "text": {"field": "label", "type": "nominal"},
+                    "y": {"field": "age_bucket", "type": "nominal", "title": null, "sort": null},
+                    "x": {"field": "active_locks", "type": "quantitative", "title": "Active locks"}
+                  }
+                }
+              ]
+            }
+  - height: 280px
+    items:
+      - width: 12
+        table:
+          metrics_view: locked_metrics
+          title: "1. Currency (all locks of the currency)"
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: currency, width: 100, label: Currency}
+            - {name: cur_active_locks, width: 110, label: "Active locks"}
+            - {name: cur_active_sum_exact, width: 200, label: "Active amount"}
+            - {name: cur_consumed_locks, width: 110, label: "Consumed"}
+            - {name: cur_released_locks, width: 110, label: "Released"}
+            - {name: cur_expired_locks, width: 110, label: "Expired"}
+            - {name: cur_wallets_with_active, width: 130, label: "Wallets with an active lock"}
+            - {name: mismatch_rows, width: 120, label: "🔴 Mismatch"}
+            - {name: ok_rows, width: 110, label: "⚪ OK"}
+  - height: 260px
+    items:
+      - width: 12
+        table:
+          metrics_view: locked_metrics
+          title: "2. Level · reason (locks and wallets; click the first column)"
+          sort_by: level_rank
+          sort_dir: asc
+          fit_to_width: true
+          wrap_headers: true
+          columns:
+            - {name: level_key, width: 420, label: "Level · reason (click)"}
+            - {name: level_rank, width: 100, label: "#"}
+            - {name: level, width: 140, label: "Level (icon)"}
+            - {name: level_reason, width: 320, label: "Reason"}
+            - {name: checked_rows, width: 110, label: "Rows"}
+  - height: 620px
+    items:
+      - width: 12
+        table:
+          metrics_view: locked_metrics
+          title: "3. Locks and wallets (newest first)"
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: op_date
+          sort_dir: desc
+          columns:
+            - {name: op_date, label: Created}
+            - {name: level, label: Level}
+            - {name: what_happened, width: 440, wrap: true, label: What happened}
+            - {name: level_reason, label: Reason}
+            - {name: check_label, label: Checked}
+            - status
+            - lock_type
+            - currency
+            - amount_exact
+            - age_text
+            - expires_at
+            - released_at
+            - locked_exact
+            - active_sum_exact
+            - real_exact
+            - locked_difference_exact
+            - user_id
+            - player_id
+            - wallet_id
+            - op_id
+            - reference_id
+            - tenant_id
+            - brand_id
+  - height: 300px
+    items:
+      - width: 12
+        table:
+          metrics_view: locked_metrics
+          title: "4. Active locks by age (every lock with its exact amount; follows every filter)"
+          dimension_filters: row_kind IN ('lock') AND status IN ('active')
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: age_bucket
+          sort_dir: asc
+          columns:
+            - {name: age_bucket, width: 120, label: "Age bucket"}
+            - {name: age_text, width: 120, label: "Age"}
+            - {name: amount_exact, width: 240, label: "Amount (exact)"}
+            - {name: currency, width: 100, label: Currency}
+            - {name: lock_type, width: 120, label: Type}
+            - {name: user_id, width: 160, label: "User id"}
+            - {name: wallet_id, width: 300, label: "Wallet id"}
+            - {name: op_id, width: 300, label: "Lock id"}

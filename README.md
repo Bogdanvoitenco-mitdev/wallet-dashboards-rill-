@@ -81,6 +81,10 @@ Details, ports, ids, manifest and the wipe rules (`down --wipe` only on an expli
 
 An 8th Rill dashboard, **Ledger balance** (`rill/dashboards/ledger.yaml`), checks that the wallet's double-entry ledger adds up on the demo stand (read-only, refreshed every 2 minutes): per currency total debit, total credit and the difference (must be exactly 0), journals and postings; every journal (🔴 "Journal does not balance" / "Journal has no postings"); every wallet's ledger balance against its wallet balance (🔴 "Ledger balance differs from wallet balance"); and where the money sits on the casino side. Open http://localhost:9009 -> Ledger balance. Details and evidence: [docs/DEMO.md](docs/DEMO.md) and `docs/rill-evidence/ledger/`.
 
+## Locked money dashboard (demo, S6/T2)
+
+A 9th Rill dashboard, **Locked money** (`rill/dashboards/locked_money.yaml`), shows the money reserved on the demo wallets: per currency the active locks (count, exact amount), consumed and released locks and wallets with an active lock; the active locks by age (0–1 h, 1–24 h, > 24 h); and the checks 🔴 "Lock expired but still active", "Locked balance differs from active locks" and "More locked than the wallet has". Open http://localhost:9009 -> Locked money. Details and evidence: [docs/DEMO.md](docs/DEMO.md) and `docs/rill-evidence/locked_money/`.
+
 ## Start the lab
 
     stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys, the read-only role rill_reader

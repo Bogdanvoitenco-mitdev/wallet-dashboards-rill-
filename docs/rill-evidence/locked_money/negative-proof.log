@@ -1,0 +1,57 @@
+locked-money negative proof 20261130T063043Z (scratch database wallet_e2e_locked_scratch_97665_8ab665f259d0 in wallet-e2e-demo-postgres-1)
+== demo database, model result (read-only):
+lock | OK | OK | 135
+wallet | OK | OK | 56
+== creating the scratch copy wallet_e2e_locked_scratch_97665_8ab665f259d0
+scratch database wallet_e2e_locked_scratch_97665_8ab665f259d0 created
+copy holds the same lock count as the demo database
+== scratch copy BEFORE injection:
+lock | OK | OK | 135
+wallet | OK | OK | 56
+== injecting into the COPY only: (1) an active investigation lock of 10 USDT created 1 day 23 h 30 min ago that expired 1 h 59 min ago (fractional ages: they must be shown truncated, not rounded up) (its wallet locked_balance = 10, so only the expiry is wrong), (2) a wallet whose locked_balance is 1 with no active lock, (3) a wallet whose locked_balance is real + 1 and whose active lock matches it, so only the over-lock is wrong (the wallet's own CHECK constraint is dropped in the COPY so the state can exist)
+== scratch copy AFTER injection (same model SELECT):
+lock | Mismatch | Lock expired but still active | 1
+lock | OK | OK | 138
+wallet | Mismatch | Locked balance differs from active locks | 1
+wallet | Mismatch | More locked than the wallet has | 1
+wallet | OK | OK | 59
+It has 4859.8 USDT locked but only 4858.8 USDT in total.
+The investigation lock of 10 USDT (user demo_user_0094) was created 1 d 23 h ago and expired at 2026-11-30 04:31:45 UTC (1 h 59 min ago), but it is still active.
+The wallet says 1 USDT is locked, but its active locks add up to 0 USDT (a difference of 1, wallet minus locks).
+ok   the expired active lock turns RED: Lock expired but still active (1)
+ok   the wallet with locked 1 and no active lock turns RED: Locked balance differs from active locks (1)
+ok   the wallet with more locked than real turns RED: More locked than the wallet has (1)
+ok   the 135 original locks and the new in-time lock and the two precision locks stay OK (138)
+ok   expired-lock sentence names the amount, the age (1 d 23 h, truncated) and the time since expiry (1 h 59 min, truncated)
+ok   differs sentence names both values and the difference
+ok   more-locked sentence names locked and real
+1 h 59 min
+ok   an active lock created 1 h 59 min 30 s ago shows the age 1 h 59 min (truncated)
+== active locks by age over the Mismatch rows only (the rows the dashboard's age chart counts and table 4 lists under the level filter; the exact sum here is for the log only, the dashboard shows each lock's exact amount)
+0–1 h | 2 | 200.100000000000000001
+1–24 h | 1 | 4859.8
+> 24 h | 30 | 1192.25
+> 24 h | 1 | 10
+ok   under Mismatch the age view is 1 lock / 10 USDT (not the unfiltered bucket sum)
+== exact amount text (the text the dashboard shows): model amount_exact vs independent SQL on the lock rows, for 100.1 and 100.000000000000000001
+bbbbbbbb-0000-4000-8000-000000000004 | 100.1 | 100.1
+bbbbbbbb-0000-4000-8000-000000000005 | 100.000000000000000001 | 100.000000000000000001
+ok   displayed amount text equals SQL exactly: 100.1 and 100.000000000000000001 (no float: 100.099999999999994316 / 100)
+== the chart's exact per-bucket total TEXT: the model's three integer parts summed per bucket (as the dashboard's measures do), joined by the dashboard's own chart expressions (chart_total.py), vs independent SQL on balance_locks. all active locks, then the Mismatch rows only
+chart (all active locks):
+> 24 h | 30 | 1192.25
+0–1 h | 2 | 200.100000000000000001
+1–24 h | 1 | 4859.8
+SQL (all active locks):
+> 24 h | 30 | 1192.25
+0–1 h | 2 | 200.100000000000000001
+1–24 h | 1 | 4859.8
+chart (Mismatch rows only):
+> 24 h | 1 | 10
+ok   the chart's exact total text per bucket equals SQL (the 0–1 h bucket holds 100.1 + 100.000000000000000001 = 200.100000000000000001; no float)
+ok   the precision bucket reads 2 locks | 200.100000000000000001 exactly
+ok   under Mismatch the chart total is 1 lock | 10 (follows the level filter)
+== the demo database is unchanged by this proof:
+ok   demo model result identical before and after
+negative proof OK
+scratch database wallet_e2e_locked_scratch_97665_8ab665f259d0 removed (verified gone)
