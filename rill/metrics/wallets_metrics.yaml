@@ -60,3 +60,5 @@ measures:
   - {name: mismatch_ops, display_name: "🔴 Mismatch (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 1)"}
   - {name: ok_ops, display_name: "⚪ OK (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 3)"}
   - {name: refused_ops, display_name: "ℹ️ Refused (count)", expression: "count(*) filter (where row_kind = 'operation' and is_primary and level_rank = 4)"}
+  - {name: first_op_epoch, display_name: "First operation (Unix seconds, 0 = none)", expression: "coalesce(cast(min(epoch(op_date)) filter (where row_kind = 'operation') as bigint), 0)", description: "Time of the first operation in the selected period as Unix seconds (UTC), 0 when the period has no operation. Always one row; used by the dashboard's period line."}
+  - {name: last_op_epoch, display_name: "Last operation (Unix seconds, 0 = none)", expression: "coalesce(cast(max(epoch(op_date)) filter (where row_kind = 'operation') as bigint), 0)", description: "Time of the last operation in the selected period as Unix seconds (UTC), 0 when the period has no operation."}

@@ -150,6 +150,13 @@ rows:
                 }
               ]
             }
+  # Period line (S6/T7): the data bounds of the selected period (Rill cannot print the picker range itself, see QUESTION-5); resolved by the runtime with the canvas time range, 0 = no operation in the period
+  - height: 50px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            {{ $f := (metrics_sql "select first_op_epoch from wallets_metrics" | float64 | int64) }}**Data in this period (UTC):** {{ if eq $f 0 }}no operations in this period{{ else }}{{ $f | date "2006-01-02 15:04" }} – {{ metrics_sql "select last_op_epoch from wallets_metrics" | float64 | int64 | date "2006-01-02 15:04" }}{{ end }}
   - height: 330px
     items:
       - width: 12
@@ -160,7 +167,7 @@ rows:
           wrap_headers: true
           columns:
             - {name: currency, width: 100, label: Currency}
-            - {name: active_wallets_period, width: 100, label: Active wallets}
+            - {name: active_wallets_period, width: 130, label: "Active wallets (in period)"}
             - {name: frozen_wallets_period, width: 90, label: Frozen}
             - {name: wallets_balance_gt_0_period, width: 110, label: "Balance > 0"}
             - {name: balance_sum_text, width: 200, label: "Balance sum (current)"}
