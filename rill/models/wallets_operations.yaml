@@ -1,4 +1,5 @@
 type: model
+# S6/T6: this model is now only the SOURCE SNAPSHOT of the Wallets pipeline: it is replaced as a whole every 2 minutes (so it can be missing for a moment) and only wallets_state reads it. row_key = row_kind:op_id:source:category is unique per row (checked: 11,291 rows, 11,291 keys).
 # S5/T3: one row per operation of the DEMO tenant (de0de0de-0000-4000-8000-000000000001, brand demo-brand) from the demo database through the read-only role (connector postgres_demo).
 # The tenant and brand filter is in every SELECT below: the wallet's own 8 dev-seed wallets (tenant 115ae229-...) never appear.
 # Operation = a money event (transaction_events), an R2 withdrawal command (wallet_operation_results, USDT) or a refused callback (security_events signature_rejected).
@@ -288,7 +289,7 @@ sql: |
     where ow.wallet_id is not null group by ow.wallet_id),
   sums as (select currency, sum(real_balance) as total from wal group by 1)
   -- one result: operation rows and wallet rows (columns of the other side NULL), plus balance_sum_text = the exact balance sum of the currency (trimmed decimal text) on every row of that currency
-  select r.*, case when sm.total is null then null else trim_scale(sm.total)::text end as balance_sum_text
+  select r.row_kind || ':' || r.op_id || ':' || r.source || ':' || coalesce(r.category, '') as row_key, r.*, case when sm.total is null then null else trim_scale(sm.total)::text end as balance_sum_text
   from (
     select o.*, null::text as wallet_status, null::numeric(38,18) as real_balance, null::numeric(38,18) as locked_balance,
            x.level_rank, x.level_reason, x.level, x.level_key, case when o.is_primary then 'Y' else '' end as op_primary, x.cancelled, x.limit_exact, x.wallet_now_status, x.wallet_now_real, x.level_name, x.what_happened

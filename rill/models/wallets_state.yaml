@@ -1,0 +1,18 @@
+type: model
+# S6/T6: the table behind the Wallets dashboard (read through wallets_rows). A MERGE of the 2-minute snapshot wallets_operations on row_key: the table is never dropped, so the dashboard never sees a missing table.
+# Keys that LEAVE the snapshot (an operation that stops being in a category, for example a reverse that gets its ledger journal and is no longer "suspicious", or a row deleted at the source) are kept as TOMBSTONES (gone = true):
+# each run adds a tombstone for every live key of this table that is no longer in the snapshot (a key that comes back is merged in again with gone = false); wallets_rows hides the tombstones.
+# No schedule of its own: it is rebuilt when wallets_operations is refreshed (same pattern as the former wallets_rows copy).
+connector: duckdb
+refs:
+  - wallets_operations
+sql: |
+  select s.*, false as gone from wallets_operations s
+  {{ if incremental }}
+  union all select * replace (true as gone) from wallets_state where not gone and row_key not in (select row_key from wallets_operations)
+  {{ end }}
+incremental: true
+output:
+  connector: duckdb
+  incremental_strategy: merge
+  unique_key: [row_key]

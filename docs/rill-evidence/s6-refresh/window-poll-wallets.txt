@@ -1,0 +1,3 @@
+wallets_operations     polls= 4602 errors=   0 windows=0 
+wallets_state          polls= 4602 errors=   0 windows=0 
+wallets_rows           polls= 4602 errors=   0 windows=0 

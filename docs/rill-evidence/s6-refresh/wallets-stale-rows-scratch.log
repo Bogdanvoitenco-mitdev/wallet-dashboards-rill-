@@ -1,0 +1,12 @@
+wallets stale rows scratch proof 20261130T120055Z, scratch database wallet_e2e_wallets_scratch_56428_bcbd09e120ef
+scratch database created
+baseline rows in wallets_rows: 11291 (the demo shows 11,291)
+== case A: reverse event 005bbbe1-78f1-4fc1-bd2e-f132576faee3 has no ledger journal -> rows: all=2 suspicious=1
+journal added to the COPY; waiting for the refresh
+ok   case A: the suspicious row LEFT the snapshot and is gone from wallets_rows (rows of the event now: 1)
+ok   case A: it is kept as a tombstone (gone = true) in wallets_state, hidden by the view
+== case B: fixture deposit event appeared on the dashboard; deleting it by hand in the COPY
+ok   case B: the row deleted at the source is gone from wallets_rows after the refresh
+rows in wallets_rows at the end: 11290 (baseline 11291, minus the suspicious row of case A)
+wallets scratch proof OK
+scratch database wallet_e2e_wallets_scratch_56428_bcbd09e120ef removed (verified gone)

@@ -1,0 +1,8 @@
+wallets_operations     polls= 7342 errors=   0 windows=0 
+wallets_state          polls= 7342 errors=   0 windows=0 
+wallets_rows           polls= 7342 errors=   0 windows=0 
+ledger_data            polls= 7342 errors=   0 windows=0 
+locked_data            polls= 7342 errors=   0 windows=0 
+security_data          polls= 7342 errors=   0 windows=0 
+activity_data          polls= 7342 errors=   0 windows=0 
+activity_state_data    polls= 7342 errors=   0 windows=0 
