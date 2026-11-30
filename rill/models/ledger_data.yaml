@@ -39,7 +39,7 @@ sql: |
     from ledger_account_balances b join ledger_accounts a on a.id = b.account_id
     where b.tenant_id = (select tenant_id from scope) and b.brand_id = (select brand_id from scope)
     group by b.owner_type, b.family, b.pocket, b.currency)
-  select u.row_kind, u.op_id, u.check_label, u.currency, u.tenant_id, u.brand_id, u.wallet_id, u.user_id, u.player_id, u.op_date, u.journal_type, u.owner_type, u.family, u.pocket,
+  select u.row_kind || ':' || u.op_id as row_key, u.row_kind, u.op_id, u.check_label, u.currency, u.tenant_id, u.brand_id, u.wallet_id, u.user_id, u.player_id, u.op_date, u.journal_type, u.owner_type, u.family, u.pocket,
          (u.d * 0.000000000000000001)::numeric(38,18) as debit_amt, (u.c * 0.000000000000000001)::numeric(38,18) as credit_amt,
          (u.led * 0.000000000000000001)::numeric(38,18) as ledger_amt, (u.wal * 0.000000000000000001)::numeric(38,18) as wallet_amt,
          trim_scale((u.d * 0.000000000000000001)::numeric(38,18))::text as debit_exact, trim_scale((u.c * 0.000000000000000001)::numeric(38,18))::text as credit_exact,
@@ -77,7 +77,10 @@ sql: |
     from acc) u
   left join cur cx on cx.currency = u.currency
 refresh:
-  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  cron: "*/6 * * * *"  # S6/T5: every 6 minutes, offset 0 minutes from the other S6 models, so two S6 refreshes never start together (they used to start together every 2 minutes: concurrent DuckDB writes conflicted, the failed refreshes dropped the rows tables and the dashboards showed "table does not exist"; docs/rill-evidence/s6-refresh/)
   run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+incremental: true  # S6/T5: refreshed by MERGE on row_key, so the table is never dropped and the dashboard never sees a missing table (docs/rill-evidence/s6-refresh/)
 output:
   connector: duckdb
+  incremental_strategy: merge
+  unique_key: [row_key]

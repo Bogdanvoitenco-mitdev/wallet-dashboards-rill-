@@ -1,6 +1,0 @@
-type: model
-# S6/T2: the rows of the Locked money dashboard: a copy of locked_data (one PostgreSQL snapshot, refreshed every 2 minutes there); this model has no schedule and is rebuilt after each refresh of its source,
-# followed by the metrics view. MATERIALIZED like wallets_rows and ledger_rows: as a physical table the dashboard keeps reading the previous complete table while the source table is replaced.
-connector: duckdb
-materialize: true
-sql: select * from locked_data

@@ -1,0 +1,9 @@
+ledger_data            polls= 2751 errors=   0 windows=0 
+locked_data            polls= 2751 errors=   0 windows=0 
+security_data          polls= 2751 errors=   0 windows=0 
+activity_data          polls= 2751 errors=   0 windows=0 
+activity_state_data    polls= 2751 errors=   0 windows=0 
+wallets_operations     polls= 2751 errors= 457 windows=4 [09:07:01+0.7s] [09:09:10+11.9s] [09:11:31+16.0s] [09:13:54+7.3s]
+   e.g. {"code":3, "message":"Catalog Error: Table with name wallets_operations does not exist!\nDid you mean \"wallet
+wallets_rows           polls= 2751 errors=  69 windows=1 [09:09:30+5.4s]
+   e.g. {"code":3, "message":"Catalog Error: Table with name wallets_rows does not exist!\nDid you mean \"wallets_wall

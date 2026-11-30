@@ -20,7 +20,7 @@ sql: |
            rank() over (partition by w.currency order by coalesce(t.t, 0) desc, w.id) as rank_t, rank() over (partition by w.currency order by w.real_balance desc, w.id) as rank_b
     from wallets w left join turn t on t.wallet_id = w.id
     where w.tenant_id = (select tenant_id from scope) and w.brand_id = (select brand_id from scope))
-  select wb.currency, wb.tenant_id, wb.brand_id, wb.id::text as wallet_id, wb.user_id, wb.player_id, wb.status as wallet_status,
+  select 'wallet:' || wb.id::text as row_key, wb.currency, wb.tenant_id, wb.brand_id, wb.id::text as wallet_id, wb.user_id, wb.player_id, wb.status as wallet_status,
          case wb.bucket when 0 then '0 · empty' when 1 then '1 · small' when 2 then '2 · medium' else '3 · large' end as balance_bucket,
          case wb.bucket when 0 then 'exactly 0' else
            case when wb.currency in ('USDT', 'USDC') then case wb.bucket when 1 then 'above 0 to below 500' when 2 then '500 to below 2000' else '2000 and above' end
@@ -32,7 +32,10 @@ sql: |
          wb.rank_t::int as rank_turnover, wb.rank_b::int as rank_balance, wb.currency || ' ' || lpad(wb.rank_t::text, 3, '0') as turnover_key, wb.currency || ' ' || lpad(wb.rank_b::text, 3, '0') as balance_key
   from wb
 refresh:
-  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  cron: "3-59/6 * * * *"  # S6/T5: every 6 minutes, offset 3 minutes from the other S6 models, so two S6 refreshes never start together (they used to start together every 2 minutes: concurrent DuckDB writes conflicted, the failed refreshes dropped the rows tables and the dashboards showed "table does not exist"; docs/rill-evidence/s6-refresh/)
   run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+incremental: true  # S6/T5: refreshed by MERGE on row_key, so the table is never dropped and the dashboard never sees a missing table (docs/rill-evidence/s6-refresh/)
 output:
   connector: duckdb
+  incremental_strategy: merge
+  unique_key: [row_key]

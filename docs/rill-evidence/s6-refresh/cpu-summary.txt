@@ -1,0 +1,4 @@
+run2: 15 samples, mean CPU 225%, max 425%
+run1 (S6 staggered, still two-layer): 15 samples, mean CPU 211%, max 413%
+before the task (all pipelines every 2 minutes, same minute): docker stats 224.24% cpu 812.4MiB at the start of the session, 328.45% / 908.6MiB later; first probe pass: 12 of 26 queries failing
+run4 (after the A02 fix, clean window, 77 passes): 15 samples, mean CPU 25%, max 78% (the lab and Wallets models were quiet in this window; run1/run2 above ran in busy minutes: CPU is dominated by models outside this task)

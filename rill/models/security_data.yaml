@@ -37,7 +37,7 @@ sql: |
   pr as (select rp, rip, min(inserted_at) as f, max(inserted_at) as l from ev group by rp, rip),
   pt as (select rp, count(*) as n, min(inserted_at) as f, max(inserted_at) as l from ev group by rp),
   ip as (select rip, count(*) as n, min(inserted_at) as f, max(inserted_at) as l from ev group by rip)
-  select ev.id::text as op_id, ev.tenant_id, ev.provider_id, ev.event_type, ev.source_ip, ev.inserted_at as op_date,
+  select 'event:' || ev.id::text as row_key, ev.id::text as op_id, ev.tenant_id, ev.provider_id, ev.event_type, ev.source_ip, ev.inserted_at as op_date,
          to_char(date_trunc('hour', ev.inserted_at), 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as hour_bucket,
          coalesce(ev.reason_txt, '') as detail_reason, coalesce(ev.method_txt, '') as detail_method, coalesce(ev.path_txt, '') as detail_path,
          to_char(ty.f, 'YYYY-MM-DD HH24:MI:SS') as type_first_seen, to_char(ty.l, 'YYYY-MM-DD HH24:MI:SS') as type_last_seen,
@@ -57,7 +57,10 @@ sql: |
               else 'The wallet recorded a security event of type "' || left(regexp_replace(ev.event_type, '[^A-Za-z0-9_.:-]', '?', 'g'), 40) || '", which the wallet does not define (provider ' || ev.provider_id || ', from ' || ev.source_ip || ').' end as what_happened
   from ev join ty on ty.event_type = ev.event_type join pr on pr.rp = ev.rp and pr.rip = ev.rip join pt on pt.rp = ev.rp join ip on ip.rip = ev.rip
 refresh:
-  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  cron: "2-59/6 * * * *"  # S6/T5: every 6 minutes, offset 2 minutes from the other S6 models, so two S6 refreshes never start together (they used to start together every 2 minutes: concurrent DuckDB writes conflicted, the failed refreshes dropped the rows tables and the dashboards showed "table does not exist"; docs/rill-evidence/s6-refresh/)
   run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+incremental: true  # S6/T5: refreshed by MERGE on row_key, so the table is never dropped and the dashboard never sees a missing table (docs/rill-evidence/s6-refresh/)
 output:
   connector: duckdb
+  incremental_strategy: merge
+  unique_key: [row_key]

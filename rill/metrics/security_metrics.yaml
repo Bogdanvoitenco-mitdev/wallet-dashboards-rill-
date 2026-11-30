@@ -2,7 +2,7 @@ version: 1
 type: metrics_view
 display_name: Security
 description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001). One row per wallet security event. Only safe fields are shown: event type, provider, source IP, time and three derived detail fields; the raw details are never exposed."
-model: security_rows
+model: security_data
 timeseries: op_date
 dimensions:
   - {name: tenant_id, display_name: Tenant, column: tenant_id}

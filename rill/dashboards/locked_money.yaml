@@ -29,7 +29,7 @@ rows:
             - ⚪ **OK**: the lock or the wallet adds up.
             - **Amounts** are exact text, never rounded. The age chart shows, per age bucket and currency, the number of active locks and their exact total amount (it follows every filter); table 4 lists every active lock with its exact amount.
             - **Age**: for an active lock the time since it was created; for a closed lock how long it was held. All times are UTC.
-            - Data refreshes every 2 minutes.
+            - Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself never deletes these rows).
   - height: 300px
     items:
       - width: 3

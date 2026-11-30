@@ -93,6 +93,8 @@ A 10th Rill dashboard, **Security** (`rill/dashboards/security.yaml`), shows the
 
 An 11th Rill dashboard, **Wallet activity** (`rill/dashboards/activity.yaml`), is the business view of the demo wallets: per currency the wallets, new, active, dormant and frozen wallets and the exact balance sum; the money moved in the period (deposits, withdrawals, bets, wins, exact) with the wallets' own lifetime totals beside it; the top 10 wallets by turnover and by balance; the balance buckets; and a day chart of new and active wallets. Open http://localhost:9009 -> Wallet activity. Details and evidence: [docs/DEMO.md](docs/DEMO.md) and `docs/rill-evidence/activity/`.
 
+The four S6 dashboards (Ledger balance, Locked money, Security, Wallet activity) refresh every 6 minutes, staggered, with merge models that never drop their table; Wallets refreshes every 2 minutes and still shows a missing-table window of a few seconds (open observation). Probe: `python3 docs/rill-evidence/s6-refresh/probe.py --once` (read-only, needs the Docker Rill running).
+
 ## Start the lab
 
     stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys, the read-only role rill_reader

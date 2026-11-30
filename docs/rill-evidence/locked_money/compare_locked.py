@@ -33,7 +33,7 @@ sql1 = f"""select currency, count(*) filter (where status='active'), coalesce(su
 now = "(now() at time zone 'utc')"
 red_locks = {r[0]: int(r[1]) for r in pg(f"select currency, count(*) from balance_locks where {L} and status='active' and expires_at is not null and expires_at < {now} group by 1")}
 wal = f"""select w.currency, w.id, w.locked_balance, w.real_balance, coalesce((select sum(l.amount) from balance_locks l where l.wallet_id=w.id and l.status='active'),0) from wallets w
- where w.tenant_id='{T}' and w.brand_id='demo-brand' and (w.locked_balance<>0 or exists (select 1 from balance_locks l where l.wallet_id=w.id))"""
+ where w.tenant_id='{T}' and w.brand_id='demo-brand'"""
 wrows = pg(wal)
 w_red, w_tot, w_reason = {}, {}, {}
 for cur, wid, lb, rb, s in wrows:
@@ -48,12 +48,18 @@ paths = {"all": "", "pinned level OK": " where level_name IN ('OK')", "pinned le
 cols = "currency, cur_active_locks, cur_active_sum_exact, cur_consumed_locks, cur_released_locks, cur_expired_locks, cur_wallets_with_active, mismatch_rows, ok_rows"
 res = {k: {r["currency"]: r for r in rill(f"select {cols} from locked_metrics{w}")} for k, w in paths.items()}
 sqlcur = pg(sql1)
+# every demo wallet produces a row now, so currencies with wallets but no lock also appear (zeros)
+for (cw,) in pg(f"select distinct currency from wallets where tenant_id='{T}' and brand_id='demo-brand' order by 1"):
+    if cw not in {r[0] for r in sqlcur}: sqlcur.append([cw, '0', '0', '0', '0', '0', '0'])
+sqlcur.sort()
 for cur, a, asum, con, rel, exp, wa in sqlcur:
     mism = red_locks.get(cur, 0) + w_red.get(cur, 0); ok = tot_locks.get(cur, 0) - red_locks.get(cur, 0) + w_tot.get(cur, 0) - w_red.get(cur, 0)
     for k, d in res.items():
         r = d.get(cur)
         if k == "pinned level Mismatch" and mism == 0:  # nothing red: no row can match the filter, so the table is empty by design (healthy)
             cmp(f"T1 {cur} no row under {k} (0 mismatches)", "absent", "present" if r else "absent"); continue
+        if k in ("table 2 click OK · Lock", "pinned status active") and tot_locks.get(cur, 0) == 0:  # a currency with wallets but no lock has no lock row: the lock-only filters leave nothing
+            cmp(f"T1 {cur} no row under {k} (no locks in this currency)", "absent", "present" if r else "absent"); continue
         if r is None: cmp(f"T1 {cur} row present ({k})", "present", "MISSING"); continue
         sfx = "" if k == "all" else f" under {k}"
         cmp(f"T1 {cur} active locks{sfx}", a, r["cur_active_locks"]); cmp(f"T1 {cur} active amount{sfx}", fmt(asum), r["cur_active_sum_exact"])

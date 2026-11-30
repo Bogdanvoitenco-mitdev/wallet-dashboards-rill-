@@ -1,4 +1,55 @@
 number                                                                                                          SQL on the demo DB    Rill metrics (dashboard)  result
+T1 ETH active locks                                                                                                              0                           0  equal
+T1 ETH active amount                                                                                                             0                           0  equal
+T1 ETH consumed                                                                                                                  0                           0  equal
+T1 ETH released                                                                                                                  0                           0  equal
+T1 ETH expired                                                                                                                   0                           0  equal
+T1 ETH wallets with an active lock                                                                                               0                           0  equal
+T1 ETH active locks under pinned level OK                                                                                        0                           0  equal
+T1 ETH active amount under pinned level OK                                                                                       0                           0  equal
+T1 ETH consumed under pinned level OK                                                                                            0                           0  equal
+T1 ETH released under pinned level OK                                                                                            0                           0  equal
+T1 ETH expired under pinned level OK                                                                                             0                           0  equal
+T1 ETH wallets with an active lock under pinned level OK                                                                         0                           0  equal
+T1 ETH no row under pinned level Mismatch (0 mismatches)                                                                    absent                      absent  equal
+T1 ETH no row under table 2 click OK · Lock (no locks in this currency)                                                     absent                      absent  equal
+T1 ETH no row under pinned status active (no locks in this currency)                                                        absent                      absent  equal
+T1 ETH mismatches (locks 0 + wallets 0)                                                                                          0                           0  equal
+T1 ETH OK                                                                                                                       65                          65  equal
+T1 MBTC active locks                                                                                                             0                           0  equal
+T1 MBTC active amount                                                                                                            0                           0  equal
+T1 MBTC consumed                                                                                                                 0                           0  equal
+T1 MBTC released                                                                                                                 0                           0  equal
+T1 MBTC expired                                                                                                                  0                           0  equal
+T1 MBTC wallets with an active lock                                                                                              0                           0  equal
+T1 MBTC active locks under pinned level OK                                                                                       0                           0  equal
+T1 MBTC active amount under pinned level OK                                                                                      0                           0  equal
+T1 MBTC consumed under pinned level OK                                                                                           0                           0  equal
+T1 MBTC released under pinned level OK                                                                                           0                           0  equal
+T1 MBTC expired under pinned level OK                                                                                            0                           0  equal
+T1 MBTC wallets with an active lock under pinned level OK                                                                        0                           0  equal
+T1 MBTC no row under pinned level Mismatch (0 mismatches)                                                                   absent                      absent  equal
+T1 MBTC no row under table 2 click OK · Lock (no locks in this currency)                                                    absent                      absent  equal
+T1 MBTC no row under pinned status active (no locks in this currency)                                                       absent                      absent  equal
+T1 MBTC mismatches (locks 0 + wallets 0)                                                                                         0                           0  equal
+T1 MBTC OK                                                                                                                      35                          35  equal
+T1 USDC active locks                                                                                                             0                           0  equal
+T1 USDC active amount                                                                                                            0                           0  equal
+T1 USDC consumed                                                                                                                 0                           0  equal
+T1 USDC released                                                                                                                 0                           0  equal
+T1 USDC expired                                                                                                                  0                           0  equal
+T1 USDC wallets with an active lock                                                                                              0                           0  equal
+T1 USDC active locks under pinned level OK                                                                                       0                           0  equal
+T1 USDC active amount under pinned level OK                                                                                      0                           0  equal
+T1 USDC consumed under pinned level OK                                                                                           0                           0  equal
+T1 USDC released under pinned level OK                                                                                           0                           0  equal
+T1 USDC expired under pinned level OK                                                                                            0                           0  equal
+T1 USDC wallets with an active lock under pinned level OK                                                                        0                           0  equal
+T1 USDC no row under pinned level Mismatch (0 mismatches)                                                                   absent                      absent  equal
+T1 USDC no row under table 2 click OK · Lock (no locks in this currency)                                                    absent                      absent  equal
+T1 USDC no row under pinned status active (no locks in this currency)                                                       absent                      absent  equal
+T1 USDC mismatches (locks 0 + wallets 0)                                                                                         0                           0  equal
+T1 USDC OK                                                                                                                     100                         100  equal
 T1 USDT active locks                                                                                                            29                          29  equal
 T1 USDT active amount                                                                                                      1182.25                     1182.25  equal
 T1 USDT consumed                                                                                                                61                          61  equal
@@ -25,10 +76,10 @@ T1 USDT released under pinned status active                                     
 T1 USDT expired under pinned status active                                                                                       0                           0  equal
 T1 USDT wallets with an active lock under pinned status active                                                                  22                          22  equal
 T1 USDT mismatches (locks 0 + wallets 0)                                                                                         0                           0  equal
-T1 USDT OK                                                                                                                     191                         191  equal
-T1 currencies listed                                                                                                             1                           1  equal
+T1 USDT OK                                                                                                                     335                         335  equal
+T1 currencies listed                                                                                                             4                           4  equal
 T2 ⚪ OK · Lock                                                                                                                 135                         135  equal
-T2 ⚪ OK · Wallet                                                                                                                56                          56  equal
+T2 ⚪ OK · Wallet                                                                                                               400                         400  equal
 T2 rows listed                                                                                                                   2                           2  equal
 Tile mismatches (locks + wallets)                                                                                                0                           0  equal
 Age [all rows] chart bars listed                                                                                                 1                           1  equal
@@ -59,4 +110,4 @@ Age [filter lock type withdrawal] locks listed                                  
 Age [filter lock type withdrawal] lock rows whose displayed amount text / bucket differ from SQL                                 0                           0  equal
 Age [filter lock type withdrawal] USDT > 24 h chart count                                                                       29                          29  equal
 Age [filter lock type withdrawal] USDT > 24 h chart exact total text (the chart's own expressions)                         1182.25                     1182.25  equal
-60 numbers compared, 0 different
+111 numbers compared, 0 different

@@ -27,7 +27,7 @@ rows:
             - ⚪ **OK**: a provider key was registered, rotated or deactivated.
             - 🔴 **Mismatch**: an event type the wallet does not define ("Unknown security event type"). Healthy: none.
             - Only safe fields are shown (type, provider, source IP, time, the refusal reason from a fixed list, the request method and path). Signatures, keys, tokens and the raw event details are never shown. Times are UTC.
-            - Data refreshes every 2 minutes.
+            - Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself never deletes these rows).
   - height: 340px
     items:
       - width: 12

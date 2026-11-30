@@ -1,0 +1,31 @@
+S6/T5 stale-row proof: what does a merge-style refresh do to rows that change or disappear in the source?
+Method: a throwaway Rill project under the session scratchpad (NOT the demo Rill, no Docker, fake CSV data, port 19009, stopped afterwards), three models over the same CSV, refreshed every minute, the CSV edited between refreshes.
+  m_merge  = incremental merge on row_key (the S6/T5 fix)      m_full = the old kind of model (full replace each refresh)      m_part = incremental partition_overwrite with one partition
+  m_tomb   = merge + tombstones (merge, plus a `gone` flag set for keys that vanished, using {{ if incremental }} and a reference to the model's own table)
+
+Source v1: a=red/1, b=ok/2, c=ok/3  ->  Source v2 (after one refresh): a=ok/10 (red row no longer red), b=ok/2, d=red/4 (new), c removed.
+After the refresh of v2:
+  m_merge : a ok/10 (CHANGED row updated), b ok/2, c ok/3 (REMOVED row STILL THERE = stale), d red/4 (new row added)
+  m_full  : a ok/10, b ok/2, d red/4                (exact, c gone)
+  m_part  : a ok/10, b ok/2, d red/4                (exact, c gone)
+  m_tomb  : a ok/10, b ok/2, c ok/3 gone=true, d red/4   (c is flagged, not shown as live)
+Source v3: a=red/11, d=red/4, e=ok/5 (b removed again): m_merge a red/11 (changed again), b and c still present (stale), e added; m_full and m_part exact.
+Missing-table windows during the same refreshes (window_poll.py every 50 ms, 150 s): m_merge 0 errors; m_full 3 windows (5.2 s, 0.2 s, 0.1 s); m_part 3 windows (0.3 s, 5.2 s, 1.2 s). Only the merge model never drops its table.
+
+CONCLUSION (honest): a merge refresh updates changed rows (a red row that is no longer red changes) and adds new rows, with no missing-table window, but it does NOT remove a row that disappears at the source.
+Why this is acceptable for the four S6 pipelines (each key is stable and no S6 source row can disappear):
+  * Ledger: ledger_journals / ledger_postings carry append-only triggers that reject DELETE and UPDATE; accounts are never deleted (RESTRICT foreign keys); wallet rows are per wallet, never deleted (RESTRICT foreign keys);
+    the currency and account rows have fixed keys and are rewritten in place. Changing values (a journal becoming unbalanced, a wallet difference appearing or disappearing) change the row with the same key: merge updates it.
+  * Locked money: a lock changes status in place (active -> released/consumed); keys never change; locks are not deleted by the wallet (the wallet marks them expired/released). Age columns change at every refresh (see live-update-sample.txt).
+  * Security: security_events is append-only audit data (no update or delete path in the wallet source).
+  * Wallet activity: wallets, money events and R2 commands are append-only; the calendar rows are generated per minute and only grow; the state rows are one per wallet.
+Residual risk (open observation): a row deleted directly in the source database would stay in the dashboard until the model is rebuilt from scratch (a file change or a Rill restart). The m_tomb variant above shows the way to handle it if ever needed: stage the Postgres result in a first model and merge with tombstones in a second DuckDB model, with a view model that hides `gone` rows; not done in T5 (three models per pipeline instead of one).
+Live proof that a changed row is rewritten by the merge on the real stack: live-update-sample.txt (the age of the same active lock grows between two refreshes of locked_data).
+
+==== A02 addendum: the strategy actually deployed, on the real model SQL (stale_rows_scratch.sh, log: stale-rows-scratch.log) ====
+Problem found by review: locked_data.yaml produced a wallet row only for wallets with a lock or a non-zero locked balance, so a wallet whose wrong locked balance was corrected to 0 would LEAVE the result.
+Fix deployed: every demo wallet always produces a row (so such a wallet changes from Mismatch to OK). I also checked the other four models: ledger (every journal, every wallet, currency and account groups), security (every event of the tenant), activity (every wallet created row, every event and R2 command, calendar marks, and the state model's one row per wallet) derive their rows without a condition that can flip, so no key can leave the result unless the SOURCE row is deleted.
+Proof on a SCRATCH COPY of the demo database + a throwaway host Rill project running the real model SQL (m_new = deployed locked_data.yaml, m_old = the previous version from git HEAD, m_sec = security_data.yaml), refreshing every minute:
+  changed row   : wallet with locked_balance 1 and no lock -> m_new row Mismatch "Locked balance differs from active locks"; after the correction to 0 -> m_new row OK (changed in place, 400 wallet rows). 
+  row leaving   : with the OLD filter (m_old) the same wallet row existed only while it was red (57 -> 56 rows): in this run Rill dropped it after the correction (so the stale-row concern did not materialise in the scratch for that model; the fix removes the dependence on that behaviour).
+  deleted source: a security event deleted BY HAND in the copy stayed in m_sec after a refresh (1 row): rows deleted at the source can stay, as the CSV scratch showed for merge. The wallet has no code path that deletes security events, locks, ledger rows or events (checked in the wallet source); open observation.

@@ -6,7 +6,7 @@ type: model
 # Two row kinds:
 #   lock   : one row per balance lock. Mismatch "Lock expired but still active" when status is active and expires_at is in the past (age and time since expiry in the sentence). Else OK.
 #            age = time since created for an active lock, time held (released_at - created) for a closed one. age_bucket (active locks only): 0–1 h, 1–24 h, > 24 h.
-#   wallet : one row per wallet that has a lock or a locked_balance: Mismatch "Locked balance differs from active locks" (locked_balance <> sum of its active locks) and/or "More locked than the wallet has"
+#   wallet : one row per wallet (every demo wallet, also one without locks, so a corrected wallet changes its row instead of vanishing): Mismatch "Locked balance differs from active locks" (locked_balance <> sum of its active locks) and/or "More locked than the wallet has"
 #            (locked_balance > real_balance); both reasons are shown together when both apply. Else OK.
 # amt_whole / amt_hi / amt_lo split a lock's amount into whole units, the first 9 decimals and the last 9 decimals as whole numbers (each exact as a number), so the dashboard can add them up under any filter
 # and join the exact total as text (the metrics measures amt_whole, amt_hi, amt_lo and the chart expression); no float total anywhere.
@@ -28,7 +28,7 @@ sql: |
            (w.locked_balance <> coalesce(a.s, 0)) as differs, (w.locked_balance > w.real_balance) as over
     from wallets w left join act a on a.wallet_id = w.id
     where w.tenant_id = (select tenant_id from scope) and w.brand_id = (select brand_id from scope)
-      and (w.locked_balance <> 0 or exists (select 1 from lk where lk.wallet_id = w.id))),
+      ),  -- S6/T5/A02: EVERY demo wallet produces a row (not only wallets with a lock or a locked balance), so a wallet whose locked balance is corrected to 0 turns its row OK instead of leaving the result: a merge refresh would keep the old red row of a key that leaves the result
   cur as (
     select currency, count(*) filter (where status = 'active') as active_n, coalesce(sum(amount) filter (where status = 'active'), 0) as active_sum,
            count(*) filter (where status = 'consumed') as consumed_n, count(*) filter (where status = 'released') as released_n, count(*) filter (where status = 'expired') as expired_n,
@@ -50,7 +50,7 @@ sql: |
                     || trim_scale((wr.s * 0.000000000000000001)::numeric(38,18))::text || ' ' || wr.currency || ' (a difference of ' || trim_scale(((wr.lb - wr.s) * 0.000000000000000001)::numeric(38,18))::text || ', wallet minus locks).' end,
                   case when wr.over then 'It has ' || trim_scale((wr.lb * 0.000000000000000001)::numeric(38,18))::text || ' ' || wr.currency || ' locked but only ' || trim_scale((wr.rb * 0.000000000000000001)::numeric(38,18))::text || ' ' || wr.currency || ' in total.' end) end
     from wr)
-  select u.row_kind, u.op_id, u.check_label, u.currency, u.tenant_id, u.brand_id, u.wallet_id, u.user_id, u.player_id, u.status, coalesce(u.lock_type, '') as lock_type, u.op_date, u.expires_at, u.released_at, u.reference_id,
+  select u.row_kind || ':' || u.op_id as row_key, u.row_kind, u.op_id, u.check_label, u.currency, u.tenant_id, u.brand_id, u.wallet_id, u.user_id, u.player_id, u.status, coalesce(u.lock_type, '') as lock_type, u.op_date, u.expires_at, u.released_at, u.reference_id,
          trim_scale((u.amt * 0.000000000000000001)::numeric(38,18))::text as amount_exact, (u.amt * 0.000000000000000001)::numeric(38,18) as amount_amt,
          trim_scale((u.locked * 0.000000000000000001)::numeric(38,18))::text as locked_exact, trim_scale((u.active_sum * 0.000000000000000001)::numeric(38,18))::text as active_sum_exact,
          trim_scale((u.real * 0.000000000000000001)::numeric(38,18))::text as real_exact, trim_scale(((u.locked - u.active_sum) * 0.000000000000000001)::numeric(38,18))::text as locked_difference_exact,
@@ -59,14 +59,17 @@ sql: |
          case when u.age_s is null then null when u.age_s < 3600 then floor(u.age_s / 60)::bigint::text || ' min' when u.age_s < 86400 then floor(u.age_s / 3600)::bigint::text || ' h ' || (floor(u.age_s / 60)::bigint % 60)::text || ' min'
               else floor(u.age_s / 86400)::bigint::text || ' d ' || (floor(u.age_s / 3600)::bigint % 24)::text || ' h' end as age_text,
          coalesce(u.age_bucket, '') as age_bucket,
-         trim_scale((cur.active_sum * 0.000000000000000001)::numeric(38,18))::text as cur_active_sum_exact, cur.active_n::bigint as cur_active_locks, cur.consumed_n::bigint as cur_consumed_locks,
+         coalesce(trim_scale((cur.active_sum * 0.000000000000000001)::numeric(38,18))::text, '0') as cur_active_sum_exact, cur.active_n::bigint as cur_active_locks, cur.consumed_n::bigint as cur_consumed_locks,
          cur.released_n::bigint as cur_released_locks, cur.expired_n::bigint as cur_expired_locks, cur.wallets_n::bigint as cur_wallets_with_active,
          case u.lrank when 1 then '🔴 Mismatch' else '⚪ OK' end as level, case u.lrank when 1 then 'Mismatch' else 'OK' end as level_name, u.lrank as level_rank, u.reason as level_reason,
          case u.lrank when 1 then '🔴 Mismatch · ' || u.reason else '⚪ OK · ' || u.check_label end as level_key,
          u.what_happened
   from u left join cur on cur.currency = u.currency
 refresh:
-  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  cron: "1-59/6 * * * *"  # S6/T5: every 6 minutes, offset 1 minutes from the other S6 models, so two S6 refreshes never start together (they used to start together every 2 minutes: concurrent DuckDB writes conflicted, the failed refreshes dropped the rows tables and the dashboards showed "table does not exist"; docs/rill-evidence/s6-refresh/)
   run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+incremental: true  # S6/T5: refreshed by MERGE on row_key, so the table is never dropped and the dashboard never sees a missing table (docs/rill-evidence/s6-refresh/)
 output:
   connector: duckdb
+  incremental_strategy: merge
+  unique_key: [row_key]

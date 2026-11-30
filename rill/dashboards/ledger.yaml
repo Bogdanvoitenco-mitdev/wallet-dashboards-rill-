@@ -26,7 +26,7 @@ rows:
             - 🔴 **Mismatch**: something does not add up. The reason says what: "Journal does not balance", "Journal has no postings" or "Ledger balance differs from wallet balance".
             - ⚪ **OK**: the journal or the wallet adds up.
             - **Ledger balance**: all of the player's money in the ledger (cash account plus the withdrawal available and held pockets). **Wallet balance**: the real balance the wallet reports. The difference is ledger minus wallet.
-            - Data refreshes every 2 minutes.
+            - Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself never deletes these rows).
   - height: 300px
     items:
       - width: 3
@@ -42,7 +42,7 @@ rows:
         custom_chart:
           metrics_sql:
             - |
-              SELECT reason_short, level, checked_rows AS mismatches FROM ledger_metrics WHERE row_kind IN ('journal', 'wallet') AND level_rank = 1 ORDER BY mismatches DESC LIMIT 20
+              SELECT reason_short, level, checked_rows FROM ledger_metrics WHERE row_kind IN ('journal', 'wallet') AND level_rank = 1 ORDER BY checked_rows DESC LIMIT 20
           vega_spec: |
             {
               "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
@@ -96,7 +96,7 @@ rows:
                         "title": "Level"
                       },
                       {
-                        "field": "mismatches",
+                        "field": "checked_rows",
                         "type": "quantitative",
                         "title": "Mismatches"
                       }
@@ -112,7 +112,7 @@ rows:
                       }
                     },
                     "x": {
-                      "field": "mismatches",
+                      "field": "checked_rows",
                       "type": "quantitative",
                       "title": "Mismatches",
                       "axis": {
@@ -132,7 +132,7 @@ rows:
                   },
                   "encoding": {
                     "text": {
-                      "field": "mismatches",
+                      "field": "checked_rows",
                       "type": "quantitative",
                       "format": "d"
                     },
@@ -147,7 +147,7 @@ rows:
                       }
                     },
                     "x": {
-                      "field": "mismatches",
+                      "field": "checked_rows",
                       "type": "quantitative",
                       "title": "Mismatches",
                       "axis": {

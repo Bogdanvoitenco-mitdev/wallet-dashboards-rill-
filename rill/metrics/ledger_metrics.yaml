@@ -2,7 +2,7 @@ version: 1
 type: metrics_view
 display_name: Ledger balance
 description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Row kinds: journal (one per ledger journal), wallet (one per wallet: ledger balance vs wallet balance), currency (ledger totals per currency), account (where the money sits). Amounts are exact numeric(38,18) whole units."
-model: ledger_rows
+model: ledger_data
 timeseries: op_date
 dimensions:
   - {name: row_kind, display_name: Row kind, column: row_kind}

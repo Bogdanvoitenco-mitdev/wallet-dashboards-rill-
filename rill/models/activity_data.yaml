@@ -37,7 +37,7 @@ sql: |
   turn as (select currency, count(*) as wn, count(*) filter (where status = 'frozen') as fn, sum(real_balance) as bal, sum(total_deposited) as td, sum(total_withdrawn) as tw, sum(total_wagered) as tg, sum(total_won) as tn from wb group by currency),
   firstt as (select least(min(inserted_at), (select min(inserted_at) from wb)) as f from allev),
   marks as (select generate_series(date_trunc('hour', (select f from firstt)), date_trunc('minute', (select now_utc from scope)), interval '1 minute') as m)
-  select u.row_kind, u.op_id, wb.currency, wb.tenant_id, wb.brand_id, wb.id::text as wallet_id, wb.user_id, wb.player_id, wb.status as wallet_status, u.op_date,
+  select u.row_kind || ':' || u.op_id as row_key, u.row_kind, u.op_id, wb.currency, wb.tenant_id, wb.brand_id, wb.id::text as wallet_id, wb.user_id, wb.player_id, wb.status as wallet_status, u.op_date,
          to_char(u.op_date, 'YYYY-MM-DD') as day_bucket, u.kind as money_kind, u.label as event_label,
          case when u.kind <> 'other' and u.amt is not null then div(u.amt, 1000000000000000000)::bigint else 0 end as amount_whole,
          case when u.kind <> 'other' and u.amt is not null then div(mod(u.amt, 1000000000000000000), 1000000000)::bigint else 0 end as amount_hi,
@@ -49,12 +49,15 @@ sql: |
         union all select 'event', allev.op_id, allev.wallet_id, allev.inserted_at, allev.kind, allev.label, allev.amount from allev) u
        join wb on wb.id = u.wid join turn cur on cur.currency = wb.currency
   union all
-  select 'calendar', 'calendar:' || cur.currency || ':' || to_char(marks.m, 'YYYYMMDDHH24MI'), cur.currency, (select tenant_id from scope), (select brand_id from scope), '', '', '', '', marks.m, to_char(marks.m, 'YYYY-MM-DD'), '', '', 0, 0, 0,
+  select 'calendar:' || cur.currency || ':' || to_char(marks.m, 'YYYYMMDDHH24MI'), 'calendar', 'calendar:' || cur.currency || ':' || to_char(marks.m, 'YYYYMMDDHH24MI'), cur.currency, (select tenant_id from scope), (select brand_id from scope), '', '', '', '', marks.m, to_char(marks.m, 'YYYY-MM-DD'), '', '', 0, 0, 0,
          cur.wn::bigint, cur.fn::bigint, trim_scale((cur.bal * 0.000000000000000001)::numeric(38,18))::text, trim_scale((cur.td * 0.000000000000000001)::numeric(38,18))::text, trim_scale((cur.tw * 0.000000000000000001)::numeric(38,18))::text,
          trim_scale((cur.tg * 0.000000000000000001)::numeric(38,18))::text, trim_scale((cur.tn * 0.000000000000000001)::numeric(38,18))::text
   from turn cur cross join marks
 refresh:
-  cron: "*/2 * * * *"  # sprint 6 shared rule: the demo stand can get new data through the wallet API: the snapshot is re-read every 2 minutes
+  cron: "4-59/6 * * * *"  # S6/T5: every 6 minutes, offset 4 minutes from the other S6 models, so two S6 refreshes never start together (they used to start together every 2 minutes: concurrent DuckDB writes conflicted, the failed refreshes dropped the rows tables and the dashboards showed "table does not exist"; docs/rill-evidence/s6-refresh/)
   run_in_dev: true  # without it `rill start` never runs the schedule (S4/T1)
+incremental: true  # S6/T5: refreshed by MERGE on row_key, so the table is never dropped and the dashboard never sees a missing table (docs/rill-evidence/s6-refresh/)
 output:
   connector: duckdb
+  incremental_strategy: merge
+  unique_key: [row_key]

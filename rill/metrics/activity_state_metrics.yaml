@@ -2,7 +2,7 @@ version: 1
 type: metrics_view
 display_name: Wallet activity - current state
 description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). One row per wallet, current state, with NO time dimension: the canvas period does not apply to it. Used by the Top 10 and balance bucket tables of the Wallet activity dashboard. Amounts are exact text."
-model: activity_state_rows
+model: activity_state_data
 dimensions:
   - {name: currency, display_name: Currency, column: currency}
   - {name: tenant_id, display_name: Tenant, column: tenant_id}

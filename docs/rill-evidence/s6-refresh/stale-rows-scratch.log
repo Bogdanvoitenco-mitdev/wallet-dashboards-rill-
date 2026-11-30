@@ -1,0 +1,22 @@
+stale rows scratch proof 20261130T113443Z, scratch database wallet_e2e_locked_scratch_52243_4a9b19de3789
+scratch database created
+/private/tmp/claude-501/s6t5-stale-52243/rill/models/m_new.yaml:1
+/private/tmp/claude-501/s6t5-stale-52243/rill/models/m_old.yaml:1
+== baseline (the copy as the demo): wallet rows in m_new / m_old, red rows
+m_new: {'red': 0, 'wallets': 400}
+m_old: {'red': 0, 'wallets': 56}
+== injecting into the COPY: wallet 01519d71-c958-49ed-b1b1-6c9695e90ca5 gets locked_balance 1 and no lock (a wrong locked balance)
+after the refresh: m_new -> {'level_name': 'Mismatch', 'level_reason': 'Locked balance differs from active locks'}
+                     m_old -> {'level_name': 'Mismatch', 'level_reason': 'Locked balance differs from active locks'}
+== correcting the COPY: locked_balance back to 0
+after the next refresh: m_new -> {'level_name': 'OK', 'level_reason': 'OK'}
+                          m_old -> NO ROW
+m_new wallet rows now: 400
+m_old wallet rows now: 56
+ok   deployed model: the corrected wallet changed from Mismatch to OK (nothing stale)
+NOTE control (old filter) did not keep the stale row: NO ROW
+== disappearing source rows: rows deleted BY HAND in the COPY (the wallet itself never deletes them): one lock (not referenced by a dispatch fence) and one security event
+delete lock: ERROR:  invalid input syntax for type uuid: ""   delete security event: deleted
+after one refresh: lock row in m_new = 0 (0 = gone), in m_old = 0; security event row in m_sec = 1 (0 = gone)
+scratch proof done
+scratch database wallet_e2e_locked_scratch_52243_4a9b19de3789 removed (verified gone)

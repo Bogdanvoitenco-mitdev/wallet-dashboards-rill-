@@ -2,7 +2,7 @@ version: 1
 type: metrics_view
 display_name: Wallet activity
 description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Row kinds: created (one per wallet at its creation time), event (one per operation: money events and R2 withdrawal commands) and calendar (one per currency and 15-minute mark, so every currency stays in the tables for any period). Current state (Top 10, buckets) is in activity_state_metrics, which has no time dimension. A wallet is active in a period when it has at least one operation in it. Amounts are exact."
-model: activity_rows
+model: activity_data
 timeseries: op_date
 dimensions:
   - {name: row_kind, display_name: "Row kind", column: row_kind}

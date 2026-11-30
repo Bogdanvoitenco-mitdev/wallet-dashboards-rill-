@@ -28,7 +28,7 @@ rows:
             - **Money moved**: deposits, withdrawals, bets and wins are summed from the wallet's money events in the period (exact). A committed R2 settle counts as a withdrawal (its gross amount). The wallets' own lifetime totals (the `total_*` columns) are shown under each number as they are; they are not compared here.
             - **Balance buckets** (edges per currency): empty = exactly 0; USDT and USDC: small below 500, medium 500 to below 2000, large 2000 and above; ETH: small below 0.1, medium 0.1 to below 1, large 1 and above; MBTC: small below 5, medium 5 to below 20, large 20 and above.
             - **Top 10** lists and the balance buckets show the current state of every wallet whatever period is selected (they have no time dimension). The Top 10 lists are all time (turnover = the sum of the wallet's bets), per currency. All amounts are exact text.
-            - Data refreshes every 2 minutes.
+            - Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself never deletes these rows).
   - height: 320px
     items:
       - width: 12

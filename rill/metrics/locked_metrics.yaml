@@ -1,8 +1,8 @@
 version: 1
 type: metrics_view
 display_name: Locked money
-description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Row kinds: lock (one per balance lock) and wallet (one per wallet that has a lock or a locked balance). Amounts are exact numeric(38,18) whole units. Times are UTC."
-model: locked_rows
+description: "Demo stand (tenant de0de0de-0000-4000-8000-000000000001, brand demo-brand). Row kinds: lock (one per balance lock) and wallet (one per demo wallet, also a wallet without locks). Amounts are exact numeric(38,18) whole units. Times are UTC."
+model: locked_data
 timeseries: op_date
 dimensions:
   - {name: row_kind, display_name: Row kind, column: row_kind}
