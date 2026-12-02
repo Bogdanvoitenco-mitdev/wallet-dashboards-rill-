@@ -1,0 +1,48 @@
+Root cause (Docker Rill log, read only, 2026-12-02 UTC): recon_check_data reads wallets_state, so Rill treats wallets_state as its parent and re-runs it whenever the parent is refreshed. wallets_operations refreshes every 2 minutes, so the chain wallets_operations -> wallets_state -> wallets_rows -> recon_check_data -> MetricsView recon_check_metrics -> components -> canvas reconciles every 2 minutes. When a reconcile of recon_check_metrics is started while another is still running, Rill cancels it ("cancelled": true); the metrics view is then in error and the components and the canvas report "dependency error: resource MetricsView/recon_check_metrics has an error" until the next reconcile (09:42:58 -> 09:43:33, about 35 s). The data probe passes in that window because the metrics view still answers queries; the resource status shows the error.
+Excerpt of the log 09:42-09:43:
+
+2026-12-02T09:40:57.503	[34mINFO[0m	Reconciled resource	{"name": "wallets_operations", "type": "Model", "elapsed": "15.458s", "retrigger_on": "2026-12-02T09:42:57Z"}
+2026-12-02T09:42:09.462	[34mINFO[0m	Reconciling resource	{"name": "recon_check_data", "type": "Model"}
+2026-12-02T09:42:16.961	[34mINFO[0m	Reconciled resource	{"name": "recon_check_data", "type": "Model", "elapsed": "7.499s"}
+2026-12-02T09:42:16.961	[34mINFO[0m	Reconciling resource	{"name": "recon_check_metrics", "type": "MetricsView"}
+2026-12-02T09:42:17.011	[34mINFO[0m	Reconciled resource	{"name": "recon_check_metrics", "type": "MetricsView", "elapsed": "50ms"}
+2026-12-02T09:42:17.013	[34mINFO[0m	Reconciling resource	{"name": "reconciliation--component-7-0", "type": "Component"}
+2026-12-02T09:42:17.013	[34mINFO[0m	Reconciling resource	{"name": "reconciliation--component-8-0", "type": "Component"}
+2026-12-02T09:42:17.064	[34mINFO[0m	Reconciled resource	{"name": "reconciliation--component-7-0", "type": "Component", "elapsed": "51ms"}
+2026-12-02T09:42:17.065	[34mINFO[0m	Reconciled resource	{"name": "reconciliation--component-8-0", "type": "Component", "elapsed": "52ms"}
+2026-12-02T09:42:17.065	[34mINFO[0m	Reconciling resource	{"name": "reconciliation", "type": "Canvas"}
+2026-12-02T09:42:17.066	[34mINFO[0m	Reconciled resource	{"name": "reconciliation", "type": "Canvas", "elapsed": "1ms"}
+2026-12-02T09:42:57.011	[34mINFO[0m	Reconciling resource	{"name": "wallets_operations", "type": "Model"}
+2026-12-02T09:42:57.181	[34mINFO[0m	Reconciled resource	{"name": "wallets_operations", "type": "Model", "elapsed": "169ms", "retrigger_on": "2026-12-02T09:42:57Z"}
+2026-12-02T09:42:57.192	[34mINFO[0m	Reconciling resource	{"name": "wallets_state", "type": "Model"}
+2026-12-02T09:42:57.256	[34mINFO[0m	Reconciled resource	{"name": "wallets_state", "type": "Model", "elapsed": "64ms"}
+2026-12-02T09:42:57.256	[34mINFO[0m	Reconciling resource	{"name": "wallets_rows", "type": "Model"}
+2026-12-02T09:42:57.256	[34mINFO[0m	Reconciling resource	{"name": "recon_check_data", "type": "Model"}
+2026-12-02T09:42:57.311	[34mINFO[0m	Reconciled resource	{"name": "wallets_rows", "type": "Model", "elapsed": "55ms"}
+2026-12-02T09:42:57.327	[34mINFO[0m	Reconciled resource	{"name": "recon_check_data", "type": "Model", "elapsed": "70ms"}
+2026-12-02T09:42:57.327	[34mINFO[0m	Reconciling resource	{"name": "recon_check_metrics", "type": "MetricsView"}
+2026-12-02T09:42:58.195	[34mINFO[0m	Reconciled resource	{"name": "recon_check_metrics", "type": "MetricsView", "elapsed": "868ms", "cancelled": true}
+2026-12-02T09:42:58.195	[34mINFO[0m	Reconciling resource	{"name": "reconciliation--component-8-0", "type": "Component"}
+2026-12-02T09:42:58.195	[34mINFO[0m	Reconciling resource	{"name": "reconciliation--component-7-0", "type": "Component"}
+2026-12-02T09:42:58.198	[34mINFO[0m	Reconciled resource	{"name": "reconciliation--component-7-0", "type": "Component", "elapsed": "2ms", "error": "dependency error: resource MetricsView/recon_check_metrics has an error", "depend
+2026-12-02T09:42:58.200	[34mINFO[0m	Reconciled resource	{"name": "reconciliation--component-8-0", "type": "Component", "elapsed": "4ms", "error": "dependency error: resource MetricsView/recon_check_metrics has an error", "depend
+2026-12-02T09:42:58.200	[34mINFO[0m	Reconciling resource	{"name": "reconciliation", "type": "Canvas"}
+2026-12-02T09:42:58.201	[34mINFO[0m	Reconciled resource	{"name": "reconciliation", "type": "Canvas", "elapsed": "1ms", "error": "dependency error: component reconciliation--component-7-0 has an error: dependency error: resource 
+2026-12-02T09:42:58.293	[34mINFO[0m	Reconciling resource	{"name": "wallets_operations", "type": "Model"}
+2026-12-02T09:43:18.268	[34mINFO[0m	Reconciled resource	{"name": "wallets_operations", "type": "Model", "elapsed": "19.975s", "retrigger_on": "2026-12-02T09:45:18Z"}
+2026-12-02T09:43:18.277	[34mINFO[0m	Reconciling resource	{"name": "wallets_state", "type": "Model"}
+
+ref_update: false did NOT help (Docker Rill log 09:59:55-09:59:57: wallets_state reconciled, then recon_check_data re-ran for 2.2 s and recon_check_metrics was cancelled at 10:00:01, resource error seen by the probe at 10:00:06). Fix: the model reads its parents with query_table('name') (no dependency edge) and has its own cron. After the fix (10:04-10:11 UTC) wallets_state reconciles at 10:04:42, 10:06:50, 10:09:20, 10:11:39 and recon_check_data does not run after any of them; it runs only on its schedule (10:09:16, next 10:15).
+2026-12-02T10:02:10.648	[34mINFO[0m	Reconciled resource	{"name": "wallets_state", "type": "Model", "elapsed": "8.017s"}
+2026-12-02T10:02:10.655	[34mINFO[0m	Reconciled resource	{"name": "recon_check_data", "type": "Model", "elapsed": "6ms", "retrigger_on": "2026-12-02T10:03:00Z"}
+2026-12-02T10:02:10.662	[34mINFO[0m	Reconciled resource	{"name": "recon_check_metrics", "type": "MetricsView", "elapsed": "7ms"}
+2026-12-02T10:03:09.039	[34mINFO[0m	Reconciled resource	{"name": "recon_check_data", "type": "Model", "elapsed": "8.019s", "retrigger_on": "2026-12-02T10:09:00Z"}
+2026-12-02T10:03:09.048	[34mINFO[0m	Reconciled resource	{"name": "recon_check_metrics", "type": "MetricsView", "elapsed": "9ms"}
+2026-12-02T10:04:07.053	[34mINFO[0m	Reconciled resource	{"name": "recon_check_data", "type": "Model", "elapsed": "14.742s", "retrigger_on": "2026-12-02T10:09:00Z"}
+2026-12-02T10:04:07.072	[34mINFO[0m	Reconciled resource	{"name": "recon_check_metrics", "type": "MetricsView", "elapsed": "19ms"}
+2026-12-02T10:04:42.057	[34mINFO[0m	Reconciled resource	{"name": "wallets_state", "type": "Model", "elapsed": "18.205s"}
+2026-12-02T10:06:50.827	[34mINFO[0m	Reconciled resource	{"name": "wallets_state", "type": "Model", "elapsed": "6.061s"}
+2026-12-02T10:09:16.527	[34mINFO[0m	Reconciled resource	{"name": "recon_check_data", "type": "Model", "elapsed": "15.524s", "retrigger_on": "2026-12-02T10:15:00Z"}
+2026-12-02T10:09:16.541	[34mINFO[0m	Reconciled resource	{"name": "recon_check_metrics", "type": "MetricsView", "elapsed": "15ms"}
+2026-12-02T10:09:20.807	[34mINFO[0m	Reconciled resource	{"name": "wallets_state", "type": "Model", "elapsed": "18.58s"}
+2026-12-02T10:11:39.465	[34mINFO[0m	Reconciled resource	{"name": "wallets_state", "type": "Model", "elapsed": "9.658s"}

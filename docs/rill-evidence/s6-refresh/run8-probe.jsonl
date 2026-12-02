@@ -1,0 +1,1440 @@
+{"t": "10:13:45", "pass": 1, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 3549}
+{"t": "10:13:45", "pass": 1, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 27}
+{"t": "10:13:45", "pass": 1, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 12}
+{"t": "10:13:45", "pass": 1, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 12}
+{"t": "10:13:45", "pass": 1, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 13}
+{"t": "10:13:45", "pass": 1, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 7}
+{"t": "10:13:45", "pass": 1, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 14}
+{"t": "10:13:45", "pass": 1, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 20}
+{"t": "10:13:45", "pass": 1, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 13}
+{"t": "10:13:45", "pass": 1, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 23}
+{"t": "10:13:45", "pass": 1, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 84}
+{"t": "10:13:45", "pass": 1, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:13:45", "pass": 1, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:13:45", "pass": 1, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:13:45", "pass": 1, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:13:45", "pass": 1, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:13:45", "pass": 1, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 47}
+{"t": "10:13:45", "pass": 1, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 17}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 9}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 6}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 7}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 7}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 19}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 10}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:13:45", "pass": 1, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 9}
+{"t": "10:13:45", "pass": 1, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:13:45", "pass": 1, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:13:45", "pass": 1, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:13:45", "pass": 1, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 18}
+{"t": "10:13:45", "pass": 1, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:13:45", "pass": 1, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:13:45", "pass": 1, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 6}
+{"t": "10:13:45", "pass": 1, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 104}
+{"t": "10:14:10", "pass": 2, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 3272}
+{"t": "10:14:10", "pass": 2, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 1822}
+{"t": "10:14:10", "pass": 2, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 2276}
+{"t": "10:14:10", "pass": 2, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 12}
+{"t": "10:14:10", "pass": 2, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 30}
+{"t": "10:14:10", "pass": 2, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:14:10", "pass": 2, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:14:10", "pass": 2, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 13}
+{"t": "10:14:10", "pass": 2, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 24}
+{"t": "10:14:10", "pass": 2, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 13}
+{"t": "10:14:10", "pass": 2, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 80}
+{"t": "10:14:10", "pass": 2, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 9}
+{"t": "10:14:10", "pass": 2, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:14:10", "pass": 2, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:14:10", "pass": 2, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:14:10", "pass": 2, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:14:10", "pass": 2, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 28}
+{"t": "10:14:10", "pass": 2, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 8}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:14:10", "pass": 2, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 9}
+{"t": "10:14:10", "pass": 2, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:14:10", "pass": 2, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:14:10", "pass": 2, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:14:10", "pass": 2, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 14}
+{"t": "10:14:10", "pass": 2, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 14}
+{"t": "10:14:10", "pass": 2, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:14:10", "pass": 2, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:14:10", "pass": 2, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:14:38", "pass": 3, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 1229}
+{"t": "10:14:38", "pass": 3, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 10}
+{"t": "10:14:38", "pass": 3, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:14:38", "pass": 3, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:14:38", "pass": 3, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 2}
+{"t": "10:14:38", "pass": 3, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:14:38", "pass": 3, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 33}
+{"t": "10:14:38", "pass": 3, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:14:38", "pass": 3, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:14:38", "pass": 3, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 30}
+{"t": "10:14:38", "pass": 3, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:14:38", "pass": 3, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:14:38", "pass": 3, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:14:38", "pass": 3, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:14:38", "pass": 3, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:14:38", "pass": 3, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:14:38", "pass": 3, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:14:38", "pass": 3, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:14:38", "pass": 3, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:14:38", "pass": 3, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 39}
+{"t": "10:14:59", "pass": 4, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 7}
+{"t": "10:14:59", "pass": 4, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 15}
+{"t": "10:14:59", "pass": 4, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:14:59", "pass": 4, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:14:59", "pass": 4, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:14:59", "pass": 4, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 2}
+{"t": "10:14:59", "pass": 4, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:14:59", "pass": 4, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:14:59", "pass": 4, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:14:59", "pass": 4, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:14:59", "pass": 4, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 53}
+{"t": "10:14:59", "pass": 4, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 14}
+{"t": "10:14:59", "pass": 4, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 8}
+{"t": "10:14:59", "pass": 4, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 12}
+{"t": "10:14:59", "pass": 4, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 9}
+{"t": "10:14:59", "pass": 4, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 12}
+{"t": "10:14:59", "pass": 4, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 63}
+{"t": "10:14:59", "pass": 4, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 8}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 8}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 8}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 5}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 6}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 8}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:14:59", "pass": 4, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 8}
+{"t": "10:14:59", "pass": 4, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:14:59", "pass": 4, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:14:59", "pass": 4, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:14:59", "pass": 4, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 12}
+{"t": "10:14:59", "pass": 4, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:14:59", "pass": 4, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:14:59", "pass": 4, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:14:59", "pass": 4, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 46}
+{"t": "10:15:20", "pass": 5, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 9}
+{"t": "10:15:20", "pass": 5, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 12}
+{"t": "10:15:20", "pass": 5, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:15:20", "pass": 5, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 6}
+{"t": "10:15:20", "pass": 5, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:15:20", "pass": 5, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:15:20", "pass": 5, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 38}
+{"t": "10:15:20", "pass": 5, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:15:20", "pass": 5, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:15:20", "pass": 5, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:15:20", "pass": 5, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 42}
+{"t": "10:15:20", "pass": 5, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 8}
+{"t": "10:15:20", "pass": 5, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:20", "pass": 5, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 9}
+{"t": "10:15:20", "pass": 5, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:15:20", "pass": 5, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:15:20", "pass": 5, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:15:20", "pass": 5, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:15:41", "pass": 6, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 16}
+{"t": "10:15:41", "pass": 6, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 15}
+{"t": "10:15:41", "pass": 6, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 7}
+{"t": "10:15:41", "pass": 6, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:15:41", "pass": 6, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:15:41", "pass": 6, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:15:41", "pass": 6, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 42}
+{"t": "10:15:41", "pass": 6, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:15:41", "pass": 6, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:15:41", "pass": 6, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 32}
+{"t": "10:15:41", "pass": 6, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 10}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:15:41", "pass": 6, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:15:41", "pass": 6, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:15:41", "pass": 6, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:15:41", "pass": 6, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:15:41", "pass": 6, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:15:41", "pass": 6, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:15:41", "pass": 6, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:16:01", "pass": 7, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 761}
+{"t": "10:16:01", "pass": 7, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 15}
+{"t": "10:16:01", "pass": 7, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 9}
+{"t": "10:16:01", "pass": 7, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:16:01", "pass": 7, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:16:01", "pass": 7, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:16:01", "pass": 7, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 32}
+{"t": "10:16:01", "pass": 7, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:16:01", "pass": 7, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:16:01", "pass": 7, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 29}
+{"t": "10:16:01", "pass": 7, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:16:01", "pass": 7, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 8}
+{"t": "10:16:01", "pass": 7, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:16:01", "pass": 7, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:16:01", "pass": 7, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:16:01", "pass": 7, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:16:01", "pass": 7, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:16:01", "pass": 7, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:16:01", "pass": 7, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:16:01", "pass": 7, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:16:22", "pass": 8, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 21}
+{"t": "10:16:22", "pass": 8, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 15}
+{"t": "10:16:22", "pass": 8, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:16:22", "pass": 8, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:16:22", "pass": 8, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:16:22", "pass": 8, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:16:22", "pass": 8, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:16:22", "pass": 8, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:22", "pass": 8, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:16:22", "pass": 8, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:16:22", "pass": 8, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 35}
+{"t": "10:16:22", "pass": 8, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:16:22", "pass": 8, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:22", "pass": 8, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:16:22", "pass": 8, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:16:22", "pass": 8, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:16:22", "pass": 8, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 30}
+{"t": "10:16:22", "pass": 8, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 7}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 5}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 10}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:16:22", "pass": 8, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:16:22", "pass": 8, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 7}
+{"t": "10:16:22", "pass": 8, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:16:22", "pass": 8, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:22", "pass": 8, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:16:22", "pass": 8, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": false, "err": "{\"code\":3, \"message\":\"Catalog Error: Table with name \\\"wallets_state__1796039352155__db.wallets_state\\\" does not exist because schema \\\"wallets_state__1796039352155__db\\\" does not exist.\\n\\nLINE 1: SELECT (level_reason) AS \\\"reason_short\\\", (\\\"level\\\") AS \\\"level\\\", (count(*) filter (where row_kind ", "ms": 8}
+{"t": "10:16:22", "pass": 8, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": false, "err": "{\"code\":3, \"message\":\"Catalog Error: Table with name \\\"wallets_state__1796039352155__db.wallets_state\\\" does not exist because schema \\\"wallets_state__1796039352155__db\\\" does not exist.\\n\\nLINE 1: SELECT (\\\"currency\\\") AS \\\"currency\\\", (coalesce(balance_sum_text, '')) AS \\\"balance_sum_text\\\", (coun", "ms": 3}
+{"t": "10:16:22", "pass": 8, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": false, "err": "{\"code\":3, \"message\":\"Catalog Error: Table with name \\\"wallets_state__1796039352155__db.wallets_state\\\" does not exist because schema \\\"wallets_state__1796039352155__db\\\" does not exist.\\n\\nLINE 1: SELECT (\\\"level_key\\\") AS \\\"level_key\\\", (\\\"level_rank\\\") AS \\\"level_rank\\\", (\\\"level\\\") AS \\\"level\\\",", "ms": 4}
+{"t": "10:16:22", "pass": 8, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": false, "err": "{\"code\":3, \"message\":\"Catalog Error: Table with name \\\"wallets_state__1796039352155__db.wallets_state\\\" does not exist because schema \\\"wallets_state__1796039352155__db\\\" does not exist.\\n\\nLINE 1: SELECT (\\\"op_date\\\") AS \\\"op_date\\\", (\\\"level\\\") AS \\\"level\\\", (coalesce(what_happened, '')) AS \\\"what", "ms": 3}
+{"t": "10:16:43", "pass": 9, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 870}
+{"t": "10:16:43", "pass": 9, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 14}
+{"t": "10:16:43", "pass": 9, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:16:43", "pass": 9, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:16:43", "pass": 9, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:16:43", "pass": 9, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 2}
+{"t": "10:16:43", "pass": 9, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 16}
+{"t": "10:16:43", "pass": 9, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 11}
+{"t": "10:16:43", "pass": 9, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:16:43", "pass": 9, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 7}
+{"t": "10:16:43", "pass": 9, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 50}
+{"t": "10:16:43", "pass": 9, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 9}
+{"t": "10:16:43", "pass": 9, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:43", "pass": 9, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:16:43", "pass": 9, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:16:43", "pass": 9, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:16:43", "pass": 9, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 32}
+{"t": "10:16:43", "pass": 9, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:43", "pass": 9, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 13}
+{"t": "10:16:43", "pass": 9, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:16:43", "pass": 9, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:16:43", "pass": 9, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:16:43", "pass": 9, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 12}
+{"t": "10:16:43", "pass": 9, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 10}
+{"t": "10:16:43", "pass": 9, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:16:43", "pass": 9, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:16:43", "pass": 9, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 48}
+{"t": "10:17:04", "pass": 10, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 1400}
+{"t": "10:17:04", "pass": 10, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 16}
+{"t": "10:17:04", "pass": 10, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:17:04", "pass": 10, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 10}
+{"t": "10:17:04", "pass": 10, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 11}
+{"t": "10:17:04", "pass": 10, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:17:04", "pass": 10, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:17:04", "pass": 10, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 51}
+{"t": "10:17:04", "pass": 10, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:17:04", "pass": 10, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:17:04", "pass": 10, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:17:04", "pass": 10, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:17:04", "pass": 10, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 29}
+{"t": "10:17:04", "pass": 10, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:17:04", "pass": 10, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:17:04", "pass": 10, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:17:04", "pass": 10, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:17:04", "pass": 10, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:17:04", "pass": 10, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:17:04", "pass": 10, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:17:04", "pass": 10, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:17:04", "pass": 10, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:17:26", "pass": 11, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 1980}
+{"t": "10:17:26", "pass": 11, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 3875}
+{"t": "10:17:26", "pass": 11, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 1733}
+{"t": "10:17:26", "pass": 11, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 9}
+{"t": "10:17:26", "pass": 11, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 7}
+{"t": "10:17:26", "pass": 11, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 2240}
+{"t": "10:17:26", "pass": 11, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 1873}
+{"t": "10:17:26", "pass": 11, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:17:26", "pass": 11, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 38}
+{"t": "10:17:26", "pass": 11, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:17:26", "pass": 11, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:17:26", "pass": 11, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 30}
+{"t": "10:17:26", "pass": 11, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:17:26", "pass": 11, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:17:26", "pass": 11, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:17:26", "pass": 11, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:17:26", "pass": 11, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:17:26", "pass": 11, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:17:26", "pass": 11, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:17:26", "pass": 11, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:17:26", "pass": 11, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 33}
+{"t": "10:17:58", "pass": 12, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 16}
+{"t": "10:17:58", "pass": 12, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 14}
+{"t": "10:17:58", "pass": 12, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 10}
+{"t": "10:17:58", "pass": 12, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:17:58", "pass": 12, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:17:58", "pass": 12, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:17:58", "pass": 12, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:17:58", "pass": 12, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:17:58", "pass": 12, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:17:58", "pass": 12, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:17:58", "pass": 12, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 42}
+{"t": "10:17:58", "pass": 12, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:17:58", "pass": 12, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:17:58", "pass": 12, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:17:58", "pass": 12, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:17:58", "pass": 12, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:17:58", "pass": 12, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 35}
+{"t": "10:17:58", "pass": 12, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 6}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:17:58", "pass": 12, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 8}
+{"t": "10:17:58", "pass": 12, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:17:58", "pass": 12, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:17:58", "pass": 12, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:17:58", "pass": 12, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 12}
+{"t": "10:17:58", "pass": 12, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:17:58", "pass": 12, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:17:58", "pass": 12, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:17:58", "pass": 12, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 46}
+{"t": "10:18:19", "pass": 13, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 1839}
+{"t": "10:18:19", "pass": 13, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 13}
+{"t": "10:18:19", "pass": 13, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:18:19", "pass": 13, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:18:19", "pass": 13, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:18:19", "pass": 13, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:18:19", "pass": 13, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 35}
+{"t": "10:18:19", "pass": 13, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:18:19", "pass": 13, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:18:19", "pass": 13, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 31}
+{"t": "10:18:19", "pass": 13, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 6}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 9}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:18:19", "pass": 13, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:18:19", "pass": 13, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:18:19", "pass": 13, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:18:19", "pass": 13, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:18:19", "pass": 13, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:18:19", "pass": 13, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 14}
+{"t": "10:18:19", "pass": 13, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 21}
+{"t": "10:18:19", "pass": 13, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 6}
+{"t": "10:18:19", "pass": 13, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:18:41", "pass": 14, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 10}
+{"t": "10:18:41", "pass": 14, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 12}
+{"t": "10:18:41", "pass": 14, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 7}
+{"t": "10:18:41", "pass": 14, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 6}
+{"t": "10:18:41", "pass": 14, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:18:41", "pass": 14, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:18:41", "pass": 14, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 55}
+{"t": "10:18:41", "pass": 14, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 7}
+{"t": "10:18:41", "pass": 14, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:18:41", "pass": 14, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:18:41", "pass": 14, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 31}
+{"t": "10:18:41", "pass": 14, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 6}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:18:41", "pass": 14, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:18:41", "pass": 14, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:18:41", "pass": 14, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": false, "err": "{\"code\":3, \"message\":\"Catalog Error: Table with name \\\"wallets_state__1796039352155__db.wallets_state\\\" does not exist because schema \\\"wallets_state__1796039352155__db\\\" does not exist.\\n\\nLINE 1: SELECT (level_reason) AS \\\"reason_short\\\", (\\\"level\\\") AS \\\"level\\\", (count(*) filter (where row_kind ", "ms": 5}
+{"t": "10:18:41", "pass": 14, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": false, "err": "{\"code\":3, \"message\":\"Catalog Error: Table with name \\\"wallets_state__1796039352155__db.wallets_state\\\" does not exist because schema \\\"wallets_state__1796039352155__db\\\" does not exist.\\n\\nLINE 1: SELECT (\\\"currency\\\") AS \\\"currency\\\", (coalesce(balance_sum_text, '')) AS \\\"balance_sum_text\\\", (coun", "ms": 2}
+{"t": "10:18:41", "pass": 14, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": false, "err": "{\"code\":3, \"message\":\"Catalog Error: Table with name \\\"wallets_state__1796039352155__db.wallets_state\\\" does not exist because schema \\\"wallets_state__1796039352155__db\\\" does not exist.\\n\\nLINE 1: SELECT (\\\"level_key\\\") AS \\\"level_key\\\", (\\\"level_rank\\\") AS \\\"level_rank\\\", (\\\"level\\\") AS \\\"level\\\",", "ms": 3}
+{"t": "10:18:41", "pass": 14, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": false, "err": "{\"code\":3, \"message\":\"Catalog Error: Table with name \\\"wallets_state__1796039352155__db.wallets_state\\\" does not exist because schema \\\"wallets_state__1796039352155__db\\\" does not exist.\\n\\nLINE 1: SELECT (\\\"op_date\\\") AS \\\"op_date\\\", (\\\"level\\\") AS \\\"level\\\", (coalesce(what_happened, '')) AS \\\"what", "ms": 2}
+{"t": "10:19:02", "pass": 15, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 10}
+{"t": "10:19:02", "pass": 15, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 12}
+{"t": "10:19:02", "pass": 15, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:19:02", "pass": 15, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:19:02", "pass": 15, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:19:02", "pass": 15, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:19:02", "pass": 15, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 7}
+{"t": "10:19:02", "pass": 15, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:19:02", "pass": 15, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:19:02", "pass": 15, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:19:02", "pass": 15, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 40}
+{"t": "10:19:02", "pass": 15, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:19:02", "pass": 15, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:02", "pass": 15, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:19:02", "pass": 15, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:19:02", "pass": 15, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:19:02", "pass": 15, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:19:02", "pass": 15, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 7}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:02", "pass": 15, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:19:02", "pass": 15, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:19:02", "pass": 15, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:19:02", "pass": 15, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:02", "pass": 15, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 13}
+{"t": "10:19:02", "pass": 15, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 12}
+{"t": "10:19:02", "pass": 15, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:19:02", "pass": 15, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:19:02", "pass": 15, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 47}
+{"t": "10:19:22", "pass": 16, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 1371}
+{"t": "10:19:22", "pass": 16, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 14}
+{"t": "10:19:22", "pass": 16, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:19:22", "pass": 16, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:19:22", "pass": 16, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 6}
+{"t": "10:19:22", "pass": 16, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:19:22", "pass": 16, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:22", "pass": 16, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:19:22", "pass": 16, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 34}
+{"t": "10:19:22", "pass": 16, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:22", "pass": 16, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:19:22", "pass": 16, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:19:22", "pass": 16, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 31}
+{"t": "10:19:22", "pass": 16, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 12}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 11}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:19:22", "pass": 16, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 8}
+{"t": "10:19:22", "pass": 16, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:19:22", "pass": 16, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 9}
+{"t": "10:19:22", "pass": 16, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:19:22", "pass": 16, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:19:22", "pass": 16, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:19:22", "pass": 16, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:19:44", "pass": 17, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 404}
+{"t": "10:19:44", "pass": 17, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 10}
+{"t": "10:19:44", "pass": 17, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:19:44", "pass": 17, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 6}
+{"t": "10:19:44", "pass": 17, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:19:44", "pass": 17, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:19:44", "pass": 17, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:19:44", "pass": 17, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:19:44", "pass": 17, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 41}
+{"t": "10:19:44", "pass": 17, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 8}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 7}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 5}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 8}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:19:44", "pass": 17, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:19:44", "pass": 17, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:19:44", "pass": 17, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:19:44", "pass": 17, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:19:44", "pass": 17, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:19:44", "pass": 17, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:19:44", "pass": 17, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:19:44", "pass": 17, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:19:44", "pass": 17, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 34}
+{"t": "10:20:05", "pass": 18, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 2093}
+{"t": "10:20:05", "pass": 18, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 14}
+{"t": "10:20:05", "pass": 18, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 7}
+{"t": "10:20:05", "pass": 18, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 10}
+{"t": "10:20:05", "pass": 18, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 14}
+{"t": "10:20:05", "pass": 18, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 19}
+{"t": "10:20:05", "pass": 18, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 17}
+{"t": "10:20:05", "pass": 18, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 17}
+{"t": "10:20:05", "pass": 18, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 12}
+{"t": "10:20:05", "pass": 18, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 16}
+{"t": "10:20:05", "pass": 18, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 34}
+{"t": "10:20:05", "pass": 18, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:20:05", "pass": 18, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:20:05", "pass": 18, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:20:05", "pass": 18, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:20:05", "pass": 18, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:20:05", "pass": 18, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 27}
+{"t": "10:20:05", "pass": 18, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:20:05", "pass": 18, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:20:05", "pass": 18, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:20:05", "pass": 18, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 5}
+{"t": "10:20:05", "pass": 18, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:20:05", "pass": 18, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:20:05", "pass": 18, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 16}
+{"t": "10:20:05", "pass": 18, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:20:05", "pass": 18, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:20:05", "pass": 18, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 34}
+{"t": "10:20:28", "pass": 19, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 2363}
+{"t": "10:20:28", "pass": 19, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 1796}
+{"t": "10:20:28", "pass": 19, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 3042}
+{"t": "10:20:28", "pass": 19, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 6}
+{"t": "10:20:28", "pass": 19, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:20:28", "pass": 19, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:20:28", "pass": 19, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:20:28", "pass": 19, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:20:28", "pass": 19, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:20:28", "pass": 19, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 35}
+{"t": "10:20:28", "pass": 19, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:20:28", "pass": 19, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:20:28", "pass": 19, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:20:28", "pass": 19, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 34}
+{"t": "10:20:28", "pass": 19, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 2}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:20:28", "pass": 19, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:20:28", "pass": 19, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:20:28", "pass": 19, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 9}
+{"t": "10:20:28", "pass": 19, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:20:28", "pass": 19, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:20:28", "pass": 19, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:20:28", "pass": 19, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:20:55", "pass": 20, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 2920}
+{"t": "10:20:55", "pass": 20, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 23}
+{"t": "10:20:55", "pass": 20, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 2621}
+{"t": "10:20:55", "pass": 20, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 2109}
+{"t": "10:20:55", "pass": 20, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 2334}
+{"t": "10:20:55", "pass": 20, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 2672}
+{"t": "10:20:55", "pass": 20, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 2252}
+{"t": "10:20:55", "pass": 20, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 2190}
+{"t": "10:20:55", "pass": 20, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 9}
+{"t": "10:20:55", "pass": 20, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 19}
+{"t": "10:20:55", "pass": 20, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 76}
+{"t": "10:20:55", "pass": 20, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 9}
+{"t": "10:20:55", "pass": 20, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 18}
+{"t": "10:20:55", "pass": 20, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 9}
+{"t": "10:20:55", "pass": 20, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 9}
+{"t": "10:20:55", "pass": 20, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 7}
+{"t": "10:20:55", "pass": 20, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 46}
+{"t": "10:20:55", "pass": 20, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 11}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 7}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 6}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 9}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 12}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:20:55", "pass": 20, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 10}
+{"t": "10:20:55", "pass": 20, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:20:55", "pass": 20, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:20:55", "pass": 20, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:20:55", "pass": 20, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:20:55", "pass": 20, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 13}
+{"t": "10:20:55", "pass": 20, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 10}
+{"t": "10:20:55", "pass": 20, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 6}
+{"t": "10:20:55", "pass": 20, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 39}
+{"t": "10:21:33", "pass": 21, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 11}
+{"t": "10:21:33", "pass": 21, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 13}
+{"t": "10:21:33", "pass": 21, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:21:33", "pass": 21, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:21:33", "pass": 21, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:21:33", "pass": 21, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:21:33", "pass": 21, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:21:33", "pass": 21, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 7}
+{"t": "10:21:33", "pass": 21, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:21:33", "pass": 21, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:21:33", "pass": 21, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:21:33", "pass": 21, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:21:33", "pass": 21, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:21:33", "pass": 21, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:21:33", "pass": 21, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:21:33", "pass": 21, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:21:33", "pass": 21, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 40}
+{"t": "10:21:33", "pass": 21, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 7}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 10}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 9}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:21:33", "pass": 21, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:21:33", "pass": 21, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:21:33", "pass": 21, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:21:33", "pass": 21, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:21:33", "pass": 21, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 12}
+{"t": "10:21:33", "pass": 21, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 11}
+{"t": "10:21:33", "pass": 21, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:21:33", "pass": 21, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:21:33", "pass": 21, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:21:54", "pass": 22, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 845}
+{"t": "10:21:54", "pass": 22, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 1909}
+{"t": "10:21:54", "pass": 22, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 1713}
+{"t": "10:21:54", "pass": 22, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 7}
+{"t": "10:21:54", "pass": 22, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 8}
+{"t": "10:21:54", "pass": 22, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:21:54", "pass": 22, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 11}
+{"t": "10:21:54", "pass": 22, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 11}
+{"t": "10:21:54", "pass": 22, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:21:54", "pass": 22, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 5}
+{"t": "10:21:54", "pass": 22, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 42}
+{"t": "10:21:54", "pass": 22, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:21:54", "pass": 22, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:21:54", "pass": 22, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:21:54", "pass": 22, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:21:54", "pass": 22, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:21:54", "pass": 22, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 47}
+{"t": "10:21:54", "pass": 22, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 5}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 11}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 10}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:21:54", "pass": 22, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:21:54", "pass": 22, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:21:54", "pass": 22, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:21:54", "pass": 22, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:21:54", "pass": 22, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 12}
+{"t": "10:21:54", "pass": 22, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:21:54", "pass": 22, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 2217}
+{"t": "10:21:54", "pass": 22, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 3848}
+{"t": "10:21:54", "pass": 22, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 2153}
+{"t": "10:22:27", "pass": 23, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 217}
+{"t": "10:22:27", "pass": 23, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 1006}
+{"t": "10:22:27", "pass": 23, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 263}
+{"t": "10:22:27", "pass": 23, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:22:27", "pass": 23, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:22:27", "pass": 23, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 2}
+{"t": "10:22:27", "pass": 23, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:27", "pass": 23, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:22:27", "pass": 23, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:22:27", "pass": 23, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:22:27", "pass": 23, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:22:27", "pass": 23, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:22:27", "pass": 23, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:22:27", "pass": 23, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:27", "pass": 23, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:22:27", "pass": 23, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:22:27", "pass": 23, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 44}
+{"t": "10:22:27", "pass": 23, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 6}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 9}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:22:27", "pass": 23, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:22:27", "pass": 23, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:22:27", "pass": 23, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:22:27", "pass": 23, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:27", "pass": 23, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:22:27", "pass": 23, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:22:27", "pass": 23, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:22:27", "pass": 23, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 10}
+{"t": "10:22:27", "pass": 23, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 47}
+{"t": "10:22:49", "pass": 24, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 1952}
+{"t": "10:22:49", "pass": 24, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 13}
+{"t": "10:22:49", "pass": 24, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:22:49", "pass": 24, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:22:49", "pass": 24, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:22:49", "pass": 24, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:22:49", "pass": 24, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:22:49", "pass": 24, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 40}
+{"t": "10:22:49", "pass": 24, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:22:49", "pass": 24, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 47}
+{"t": "10:22:49", "pass": 24, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 8}
+{"t": "10:22:49", "pass": 24, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:22:49", "pass": 24, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:22:49", "pass": 24, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:22:49", "pass": 24, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:22:49", "pass": 24, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:22:49", "pass": 24, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:22:49", "pass": 24, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 35}
+{"t": "10:23:11", "pass": 25, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 12}
+{"t": "10:23:11", "pass": 25, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 12}
+{"t": "10:23:11", "pass": 25, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 7}
+{"t": "10:23:11", "pass": 25, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 6}
+{"t": "10:23:11", "pass": 25, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:23:11", "pass": 25, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:23:11", "pass": 25, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:23:11", "pass": 25, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:23:11", "pass": 25, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:23:11", "pass": 25, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 5}
+{"t": "10:23:11", "pass": 25, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 34}
+{"t": "10:23:11", "pass": 25, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:23:11", "pass": 25, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:23:11", "pass": 25, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:23:11", "pass": 25, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:23:11", "pass": 25, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:23:11", "pass": 25, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 32}
+{"t": "10:23:11", "pass": 25, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:23:11", "pass": 25, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:23:11", "pass": 25, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:23:11", "pass": 25, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:23:11", "pass": 25, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:23:11", "pass": 25, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:23:11", "pass": 25, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:23:11", "pass": 25, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:23:11", "pass": 25, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:23:11", "pass": 25, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:23:32", "pass": 26, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 200}
+{"t": "10:23:32", "pass": 26, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 11}
+{"t": "10:23:32", "pass": 26, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 7}
+{"t": "10:23:32", "pass": 26, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 9}
+{"t": "10:23:32", "pass": 26, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 8}
+{"t": "10:23:32", "pass": 26, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:23:32", "pass": 26, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:23:32", "pass": 26, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:23:32", "pass": 26, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:23:32", "pass": 26, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:23:32", "pass": 26, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 45}
+{"t": "10:23:32", "pass": 26, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:23:32", "pass": 26, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:23:32", "pass": 26, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:23:32", "pass": 26, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:23:32", "pass": 26, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:23:32", "pass": 26, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 29}
+{"t": "10:23:32", "pass": 26, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 7}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:23:32", "pass": 26, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:23:32", "pass": 26, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:23:32", "pass": 26, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:23:32", "pass": 26, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:23:32", "pass": 26, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:23:32", "pass": 26, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:23:32", "pass": 26, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:23:32", "pass": 26, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:23:32", "pass": 26, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:23:52", "pass": 27, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 18}
+{"t": "10:23:52", "pass": 27, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 13}
+{"t": "10:23:52", "pass": 27, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 9}
+{"t": "10:23:52", "pass": 27, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 7}
+{"t": "10:23:52", "pass": 27, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:23:52", "pass": 27, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:23:52", "pass": 27, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:23:52", "pass": 27, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:23:52", "pass": 27, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:23:52", "pass": 27, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:23:52", "pass": 27, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 40}
+{"t": "10:23:52", "pass": 27, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:23:52", "pass": 27, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:23:52", "pass": 27, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:23:52", "pass": 27, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:23:52", "pass": 27, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:23:52", "pass": 27, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:23:52", "pass": 27, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 9}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:23:52", "pass": 27, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 14}
+{"t": "10:23:52", "pass": 27, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:23:52", "pass": 27, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:23:52", "pass": 27, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:23:52", "pass": 27, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:23:52", "pass": 27, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:23:52", "pass": 27, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 17}
+{"t": "10:23:52", "pass": 27, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:23:52", "pass": 27, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 38}
+{"t": "10:24:13", "pass": 28, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 3705}
+{"t": "10:24:13", "pass": 28, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 1681}
+{"t": "10:24:13", "pass": 28, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 11}
+{"t": "10:24:13", "pass": 28, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 2258}
+{"t": "10:24:13", "pass": 28, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 1876}
+{"t": "10:24:13", "pass": 28, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:24:13", "pass": 28, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:24:13", "pass": 28, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:24:13", "pass": 28, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:24:13", "pass": 28, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:24:13", "pass": 28, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 40}
+{"t": "10:24:13", "pass": 28, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 7}
+{"t": "10:24:13", "pass": 28, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:24:13", "pass": 28, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:24:13", "pass": 28, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:24:13", "pass": 28, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:24:13", "pass": 28, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 58}
+{"t": "10:24:13", "pass": 28, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 7}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 5}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 10}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 9}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:24:13", "pass": 28, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 9}
+{"t": "10:24:13", "pass": 28, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:24:13", "pass": 28, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 5}
+{"t": "10:24:13", "pass": 28, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:24:13", "pass": 28, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:24:13", "pass": 28, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:24:13", "pass": 28, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:24:13", "pass": 28, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 14}
+{"t": "10:24:13", "pass": 28, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 39}
+{"t": "10:24:43", "pass": 29, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 11}
+{"t": "10:24:43", "pass": 29, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 19}
+{"t": "10:24:43", "pass": 29, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 7}
+{"t": "10:24:43", "pass": 29, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 7}
+{"t": "10:24:43", "pass": 29, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:24:43", "pass": 29, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 6}
+{"t": "10:24:43", "pass": 29, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:24:43", "pass": 29, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:24:43", "pass": 29, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:24:43", "pass": 29, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:24:43", "pass": 29, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 40}
+{"t": "10:24:43", "pass": 29, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 7}
+{"t": "10:24:43", "pass": 29, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:24:43", "pass": 29, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:24:43", "pass": 29, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:24:43", "pass": 29, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:24:43", "pass": 29, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 33}
+{"t": "10:24:43", "pass": 29, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 427}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 2451}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 2042}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 5}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 7}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 27}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 1995}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:24:43", "pass": 29, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:24:43", "pass": 29, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:24:43", "pass": 29, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:24:43", "pass": 29, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:24:43", "pass": 29, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 15}
+{"t": "10:24:43", "pass": 29, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:24:43", "pass": 29, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:24:43", "pass": 29, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 11}
+{"t": "10:24:43", "pass": 29, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 42}
+{"t": "10:25:10", "pass": 30, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 13}
+{"t": "10:25:10", "pass": 30, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 15}
+{"t": "10:25:10", "pass": 30, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:25:10", "pass": 30, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 7}
+{"t": "10:25:10", "pass": 30, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 6}
+{"t": "10:25:10", "pass": 30, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 8}
+{"t": "10:25:10", "pass": 30, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 7}
+{"t": "10:25:10", "pass": 30, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:25:10", "pass": 30, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:25:10", "pass": 30, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:25:10", "pass": 30, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:25:10", "pass": 30, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:25:10", "pass": 30, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:25:10", "pass": 30, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:10", "pass": 30, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:25:10", "pass": 30, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:25:10", "pass": 30, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 29}
+{"t": "10:25:10", "pass": 30, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:25:10", "pass": 30, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:25:10", "pass": 30, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:25:10", "pass": 30, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:25:10", "pass": 30, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:10", "pass": 30, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:25:10", "pass": 30, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:25:10", "pass": 30, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:25:10", "pass": 30, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:25:10", "pass": 30, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 50}
+{"t": "10:25:31", "pass": 31, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 9}
+{"t": "10:25:31", "pass": 31, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 13}
+{"t": "10:25:31", "pass": 31, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:25:31", "pass": 31, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:25:31", "pass": 31, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:25:31", "pass": 31, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:25:31", "pass": 31, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:31", "pass": 31, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:31", "pass": 31, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:25:31", "pass": 31, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 7}
+{"t": "10:25:31", "pass": 31, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 55}
+{"t": "10:25:31", "pass": 31, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 10}
+{"t": "10:25:31", "pass": 31, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:25:31", "pass": 31, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:31", "pass": 31, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:25:31", "pass": 31, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:25:31", "pass": 31, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 29}
+{"t": "10:25:31", "pass": 31, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:25:31", "pass": 31, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:25:31", "pass": 31, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:25:31", "pass": 31, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:25:31", "pass": 31, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:25:31", "pass": 31, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 13}
+{"t": "10:25:31", "pass": 31, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:25:31", "pass": 31, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:25:31", "pass": 31, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:25:31", "pass": 31, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 35}
+{"t": "10:25:51", "pass": 32, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 8}
+{"t": "10:25:51", "pass": 32, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 10}
+{"t": "10:25:51", "pass": 32, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:25:51", "pass": 32, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:25:51", "pass": 32, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 2}
+{"t": "10:25:51", "pass": 32, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:25:51", "pass": 32, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 41}
+{"t": "10:25:51", "pass": 32, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:25:51", "pass": 32, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:25:51", "pass": 32, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:25:51", "pass": 32, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 41}
+{"t": "10:25:51", "pass": 32, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:25:51", "pass": 32, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:25:51", "pass": 32, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:25:51", "pass": 32, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 37}
+{"t": "10:25:51", "pass": 32, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 15}
+{"t": "10:25:51", "pass": 32, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:25:51", "pass": 32, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:25:51", "pass": 32, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:26:12", "pass": 33, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 680}
+{"t": "10:26:12", "pass": 33, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 32}
+{"t": "10:26:12", "pass": 33, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:26:12", "pass": 33, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 9}
+{"t": "10:26:12", "pass": 33, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:26:12", "pass": 33, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:26:12", "pass": 33, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:26:12", "pass": 33, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:26:12", "pass": 33, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 30}
+{"t": "10:26:12", "pass": 33, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:26:12", "pass": 33, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:26:12", "pass": 33, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:12", "pass": 33, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:26:12", "pass": 33, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:26:12", "pass": 33, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:26:12", "pass": 33, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 42}
+{"t": "10:26:33", "pass": 34, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 1667}
+{"t": "10:26:33", "pass": 34, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 1646}
+{"t": "10:26:33", "pass": 34, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:26:33", "pass": 34, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:26:33", "pass": 34, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:26:33", "pass": 34, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:26:33", "pass": 34, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:33", "pass": 34, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:33", "pass": 34, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:26:33", "pass": 34, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:26:33", "pass": 34, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 34}
+{"t": "10:26:33", "pass": 34, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:26:33", "pass": 34, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:26:33", "pass": 34, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:26:33", "pass": 34, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:26:33", "pass": 34, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:26:33", "pass": 34, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 39}
+{"t": "10:26:33", "pass": 34, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 5}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:26:33", "pass": 34, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 8}
+{"t": "10:26:33", "pass": 34, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:26:33", "pass": 34, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:26:33", "pass": 34, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:26:33", "pass": 34, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:26:33", "pass": 34, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 6}
+{"t": "10:26:33", "pass": 34, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:26:33", "pass": 34, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:26:33", "pass": 34, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 43}
+{"t": "10:26:57", "pass": 35, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 8}
+{"t": "10:26:57", "pass": 35, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 11}
+{"t": "10:26:57", "pass": 35, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:26:57", "pass": 35, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:26:57", "pass": 35, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:26:57", "pass": 35, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:26:57", "pass": 35, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:26:57", "pass": 35, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:26:57", "pass": 35, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:26:57", "pass": 35, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:26:57", "pass": 35, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 28}
+{"t": "10:26:57", "pass": 35, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:26:57", "pass": 35, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:26:57", "pass": 35, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:26:57", "pass": 35, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:26:57", "pass": 35, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:26:57", "pass": 35, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 11}
+{"t": "10:26:57", "pass": 35, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:26:57", "pass": 35, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:26:57", "pass": 35, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:26:57", "pass": 35, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 43}
+{"t": "10:27:18", "pass": 36, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 3990}
+{"t": "10:27:18", "pass": 36, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 49}
+{"t": "10:27:18", "pass": 36, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 64}
+{"t": "10:27:18", "pass": 36, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 37}
+{"t": "10:27:18", "pass": 36, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 32}
+{"t": "10:27:18", "pass": 36, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 37}
+{"t": "10:27:18", "pass": 36, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 98}
+{"t": "10:27:18", "pass": 36, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 95}
+{"t": "10:27:18", "pass": 36, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 48}
+{"t": "10:27:18", "pass": 36, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 41}
+{"t": "10:27:18", "pass": 36, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 149}
+{"t": "10:27:18", "pass": 36, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 15}
+{"t": "10:27:18", "pass": 36, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 7}
+{"t": "10:27:18", "pass": 36, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 14}
+{"t": "10:27:18", "pass": 36, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 13}
+{"t": "10:27:18", "pass": 36, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 8}
+{"t": "10:27:18", "pass": 36, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 70}
+{"t": "10:27:18", "pass": 36, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 11}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 8}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 9}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 13}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 14}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 24}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 10}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 16}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 7}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:27:18", "pass": 36, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 10}
+{"t": "10:27:18", "pass": 36, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:27:18", "pass": 36, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:27:18", "pass": 36, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:27:18", "pass": 36, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 19}
+{"t": "10:27:18", "pass": 36, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 12}
+{"t": "10:27:18", "pass": 36, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:27:18", "pass": 36, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 7}
+{"t": "10:27:18", "pass": 36, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 60}
+{"t": "10:27:43", "pass": 37, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 8}
+{"t": "10:27:43", "pass": 37, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 11}
+{"t": "10:27:43", "pass": 37, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:27:43", "pass": 37, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:27:43", "pass": 37, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:27:43", "pass": 37, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:27:43", "pass": 37, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:27:43", "pass": 37, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:27:43", "pass": 37, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:27:43", "pass": 37, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:27:43", "pass": 37, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 32}
+{"t": "10:27:43", "pass": 37, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 5}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 5}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 6}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 6}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 8}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 6}
+{"t": "10:27:43", "pass": 37, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:27:43", "pass": 37, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:27:43", "pass": 37, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:27:43", "pass": 37, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:27:43", "pass": 37, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:27:43", "pass": 37, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 52}
+{"t": "10:28:04", "pass": 38, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 17}
+{"t": "10:28:04", "pass": 38, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 17}
+{"t": "10:28:04", "pass": 38, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 9}
+{"t": "10:28:04", "pass": 38, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 6}
+{"t": "10:28:04", "pass": 38, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:28:04", "pass": 38, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 3}
+{"t": "10:28:04", "pass": 38, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:28:04", "pass": 38, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:28:04", "pass": 38, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 4}
+{"t": "10:28:04", "pass": 38, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:28:04", "pass": 38, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 53}
+{"t": "10:28:04", "pass": 38, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 4}
+{"t": "10:28:04", "pass": 38, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:28:04", "pass": 38, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 5}
+{"t": "10:28:04", "pass": 38, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:28:04", "pass": 38, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:28:04", "pass": 38, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 27}
+{"t": "10:28:04", "pass": 38, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 9}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 7}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:28:04", "pass": 38, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:28:04", "pass": 38, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:28:04", "pass": 38, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:28:04", "pass": 38, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:28:04", "pass": 38, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:28:04", "pass": 38, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 9}
+{"t": "10:28:04", "pass": 38, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:28:04", "pass": 38, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:28:04", "pass": 38, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 37}
+{"t": "10:28:24", "pass": 39, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 24}
+{"t": "10:28:24", "pass": 39, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 34}
+{"t": "10:28:24", "pass": 39, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 14}
+{"t": "10:28:24", "pass": 39, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:28:24", "pass": 39, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 7}
+{"t": "10:28:24", "pass": 39, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:28:24", "pass": 39, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:28:24", "pass": 39, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:28:24", "pass": 39, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 5}
+{"t": "10:28:24", "pass": 39, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 4}
+{"t": "10:28:24", "pass": 39, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 38}
+{"t": "10:28:24", "pass": 39, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:28:24", "pass": 39, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:28:24", "pass": 39, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 29}
+{"t": "10:28:24", "pass": 39, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 6}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:28:24", "pass": 39, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:28:24", "pass": 39, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:28:24", "pass": 39, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 10}
+{"t": "10:28:24", "pass": 39, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:28:24", "pass": 39, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 8}
+{"t": "10:28:24", "pass": 39, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 5}
+{"t": "10:28:24", "pass": 39, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 35}
+{"t": "10:28:45", "pass": 40, "dash": "activity", "q": "activity:custom_chart1.0", "ok": true, "rows": 2, "ms": 1810}
+{"t": "10:28:45", "pass": 40, "dash": "activity", "q": "activity:custom_chart2.0", "ok": true, "rows": 4, "ms": 11}
+{"t": "10:28:45", "pass": 40, "dash": "activity", "q": "activity:table1 1. Currency (click to filter)", "ok": true, "rows": 4, "ms": 8}
+{"t": "10:28:45", "pass": 40, "dash": "activity", "q": "activity:table2 2a. Top 10 wallets by turnover (bets, al", "ok": true, "rows": 40, "ms": 5}
+{"t": "10:28:45", "pass": 40, "dash": "activity", "q": "activity:table3 2b. Top 10 wallets by balance, per curre", "ok": true, "rows": 40, "ms": 3}
+{"t": "10:28:45", "pass": 40, "dash": "activity", "q": "activity:table4 3. Balance buckets (wallets per bucket a", "ok": true, "rows": 14, "ms": 6}
+{"t": "10:28:45", "pass": 40, "dash": "ledger", "q": "ledger:kpi_grid1", "ok": true, "rows": 1, "ms": 4}
+{"t": "10:28:45", "pass": 40, "dash": "ledger", "q": "ledger:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:28:45", "pass": 40, "dash": "ledger", "q": "ledger:table1 1. Currency (the whole ledger; differenc", "ok": true, "rows": 4, "ms": 6}
+{"t": "10:28:45", "pass": 40, "dash": "ledger", "q": "ledger:table2 2. Level · reason (journals and wallets;", "ok": true, "rows": 3, "ms": 3}
+{"t": "10:28:45", "pass": 40, "dash": "ledger", "q": "ledger:table3 3. Journals and wallets (problems first)", "ok": true, "rows": 500, "ms": 36}
+{"t": "10:28:45", "pass": 40, "dash": "ledger", "q": "ledger:table4 4. Casino side: where the money sits (by", "ok": true, "rows": 11, "ms": 5}
+{"t": "10:28:45", "pass": 40, "dash": "locked_money", "q": "locked_money:kpi_grid1", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:28:45", "pass": 40, "dash": "locked_money", "q": "locked_money:custom_chart1.0", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:28:45", "pass": 40, "dash": "locked_money", "q": "locked_money:table1 1. Currency (all locks of the currency)", "ok": true, "rows": 4, "ms": 3}
+{"t": "10:28:45", "pass": 40, "dash": "locked_money", "q": "locked_money:table2 2. Level · reason (locks and wallets; cl", "ok": true, "rows": 2, "ms": 2}
+{"t": "10:28:45", "pass": 40, "dash": "locked_money", "q": "locked_money:table3 3. Locks and wallets (newest first)", "ok": true, "rows": 500, "ms": 40}
+{"t": "10:28:45", "pass": 40, "dash": "locked_money", "q": "locked_money:table4 4. Active locks by age (every lock with ", "ok": true, "rows": 29, "ms": 4}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:kpi_grid1", "ok": true, "rows": 1, "ms": 6}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:table1 1. Reconciliation health per operator", "ok": true, "rows": 2, "ms": 4}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:custom_chart1.0", "ok": true, "rows": 10, "ms": 4}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:table2 2. Run history (newest first, follows th", "ok": true, "rows": 10, "ms": 3}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:custom_chart2.0", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:custom_chart3.0", "ok": true, "rows": 6, "ms": 6}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:custom_chart4.0", "ok": true, "rows": 5, "ms": 6}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:table3 3d. Discrepancies (oldest first)", "ok": true, "rows": 8, "ms": 5}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:kpi_grid2", "ok": true, "rows": 1, "ms": 2}
+{"t": "10:28:45", "pass": 40, "dash": "reconciliation", "q": "reconciliation:table4 4a. Wallets we mark 🔴 (or the wallet che", "ok": true, "rows": 132, "ms": 7}
+{"t": "10:28:45", "pass": 40, "dash": "security", "q": "security:custom_chart1.0", "ok": true, "rows": 8, "ms": 2}
+{"t": "10:28:45", "pass": 40, "dash": "security", "q": "security:table1 1. Event type (click to filter)", "ok": true, "rows": 3, "ms": 2}
+{"t": "10:28:45", "pass": 40, "dash": "security", "q": "security:table2 2. Provider · source IP (click to filter", "ok": true, "rows": 1, "ms": 3}
+{"t": "10:28:45", "pass": 40, "dash": "security", "q": "security:table3 3. Events (newest first)", "ok": true, "rows": 286, "ms": 9}
+{"t": "10:28:45", "pass": 40, "dash": "wallets", "q": "wallets:custom_chart1.0", "ok": true, "rows": 8, "ms": 4}
+{"t": "10:28:45", "pass": 40, "dash": "wallets", "q": "wallets:table1 1. Currency", "ok": true, "rows": 5, "ms": 7}
+{"t": "10:28:45", "pass": 40, "dash": "wallets", "q": "wallets:table2 2. Level · reason (one row per operation", "ok": true, "rows": 14, "ms": 4}
+{"t": "10:28:45", "pass": 40, "dash": "wallets", "q": "wallets:table3 3. Operations (newest first)", "ok": true, "rows": 500, "ms": 31}

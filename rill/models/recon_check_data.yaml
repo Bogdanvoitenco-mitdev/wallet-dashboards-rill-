@@ -5,17 +5,15 @@ type: model
 #   wallets_state (Wallets dashboard): the wallet row's worst level (Mismatch = 🔴) and the count of its operations marked Mismatch (primary rows, so one operation counts once).
 #   recon_data    (the wallet's own reconciliation): the wallet's open discrepancies (open or investigating) and the operator's last completed run.
 # Verdict per wallet: seen by us (ledger or Wallets 🔴) x seen by the wallet check (an open discrepancy for this wallet_id).
-# Refreshed by MERGE on row_key (never dropped); it re-runs whenever one of the three models it reads is refreshed.
-refs:
-  - ledger_data
-  - wallets_state
-  - recon_data
+# Refreshed by MERGE on row_key (never dropped), on its OWN 6-minute schedule. The three models it reads are named with query_table('name'), which Rill does not count as a dependency, so a refresh of the 2-minute Wallets chain no longer re-runs this model.
+# Before, wallets_operations -> wallets_state re-ran it every 2 minutes (a parent refresh always re-runs a child: `ref_update: false` did not stop it, see docs/rill-evidence/reconciliation/check-refresh-root-cause.txt); each run re-reconciled the metrics view recon_check_metrics, and a reconcile that overlapped another was cancelled, so the canvas showed "dependency error: resource MetricsView/recon_check_metrics has an error" for about 35 s.
+# Cost: no automatic ordering. The first run after a cold start can find a parent table missing; `retry` repeats it, and the next scheduled run fixes it anyway. The data is up to 6 minutes older than its parents.
 sql: |
-  with lw as (select wallet_id, tenant_id, user_id, player_id, currency, level_rank, wallet_difference_exact from ledger_data where row_kind = 'wallet'),
-  ww as (select wallet_id, level_name from wallets_state where row_kind = 'wallet' and not gone),
-  wo as (select wallet_id, count(*) as n from wallets_state where row_kind = 'operation' and op_primary = 'Y' and level_name = 'Mismatch' and not gone group by wallet_id),
-  dd as (select wallet_id, count(*) as n, min(severity_rank) as sr from recon_data where row_kind = 'discrepancy' and open_flag = 1 and wallet_id is not null group by wallet_id),
-  op as (select tenant_id, last_done_when, last_checked, last_divergent from recon_data where row_kind = 'operator'),
+  with lw as (select wallet_id, tenant_id, user_id, player_id, currency, level_rank, wallet_difference_exact from query_table('ledger_data') where row_kind = 'wallet'),
+  ww as (select wallet_id, level_name from query_table('wallets_state') where row_kind = 'wallet' and not gone),
+  wo as (select wallet_id, count(*) as n from query_table('wallets_state') where row_kind = 'operation' and op_primary = 'Y' and level_name = 'Mismatch' and not gone group by wallet_id),
+  dd as (select wallet_id, count(*) as n, min(severity_rank) as sr from query_table('recon_data') where row_kind = 'discrepancy' and open_flag = 1 and wallet_id is not null group by wallet_id),
+  op as (select tenant_id, last_done_when, last_checked, last_divergent from query_table('recon_data') where row_kind = 'operator'),
   x as (
     select lw.wallet_id as row_key, lw.wallet_id, lw.tenant_id, lw.user_id, lw.player_id, lw.currency,
            (lw.level_rank = 1)::int as ledger_red, coalesce(lw.wallet_difference_exact, '0') as ledger_difference_exact,
@@ -38,6 +36,14 @@ sql: |
               when x.wallet_open = 1 then 'The wallet check has ' || x.wallet_open_count::varchar || ' open discrepancy(ies) for this wallet; our dashboards do not flag it.'
               else '' end as why
   from x
+refresh:
+  cron: "3-59/6 * * * *"  # its own schedule, after ledger_data (minute 0) and before the next recon_data (minute 5)
+  run_in_dev: true  # without it `rill start` never runs the schedule
+retry:
+  attempts: 6
+  delay: 20s
+  if_error_matches:
+    - ".*does not exist.*"
 incremental: true
 output:
   connector: duckdb
