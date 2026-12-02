@@ -16,17 +16,16 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 200px
+  - height: 150px
     items:
       - width: 12
         markdown:
           content: |
-            **Legend**
-            - 🔴 **Mismatch**: the data or the money does not add up. The reason says what exactly.
-            - ⚪ **OK**: the operation adds up.
-            - ℹ️ **Refused**: the wallet refused the operation (for example not enough money or an invalid callback signature).
-            - **Real balance**: all money on the wallet. **Locked**: the part reserved for a withdrawal.
-            - Data refreshes every 2 minutes.
+            **What this page shows:** every money operation on the demo wallets, with a plain sentence for anything that looks wrong.
+            - Healthy: no 🔴 rows.
+            - 🔴 **Mismatch**: the money does not add up. ⚪ **OK**: it adds up. ℹ️ **Refused**: the wallet said no (for example not enough money).
+            - **Real balance** is all the money on a wallet; **locked** is the part reserved for a withdrawal.
+            - Updates every 2 minutes.
   - height: 440px
     items:
       - width: 12

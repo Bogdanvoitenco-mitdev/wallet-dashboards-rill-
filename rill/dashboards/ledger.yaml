@@ -16,17 +16,16 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 230px
+  - height: 170px
     items:
       - width: 12
         markdown:
           content: |
-            **Legend**
-            - This page checks that the wallet's accounting ledger adds up. Healthy: every journal has equal debits and credits, each currency's total debit equals its total credit (difference exactly 0), and every wallet's ledger balance equals its wallet balance.
-            - 🔴 **Mismatch**: something does not add up. The reason says what: "Journal does not balance", "Journal has no postings" or "Ledger balance differs from wallet balance".
-            - ⚪ **OK**: the journal or the wallet adds up.
-            - **Ledger balance**: all of the player's money in the ledger (cash account plus the withdrawal available and held pockets). **Wallet balance**: the real balance the wallet reports. The difference is ledger minus wallet.
-            - Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself never deletes these rows).
+            **What this page shows:** whether the wallet's accounting records (the ledger) add up to the money the wallets show.
+            - Healthy: no 🔴 rows, and in every currency the two sides of the books match (total debit = total credit, difference 0).
+            - 🔴 **Mismatch**: something does not add up, the reason says what. ⚪ **OK**: it adds up.
+            - **Ledger balance** is the player's money in the ledger, **wallet balance** is what the wallet reports; the difference is ledger minus wallet.
+            - Updates every 6 minutes. Rows deleted by hand in the source stay until a rebuild.
   - height: 300px
     items:
       - width: 3

@@ -141,3 +141,13 @@ copies the demo database into it with `pg_dump`, inserts ONE credit event whose 
 - **Evidence** (`docs/rill-evidence/reconciliation/`): `compare_reconciliation.py` -> `side-by-side.txt` (every number and every displayed text equals independent read-only SQL; the Wallets side is compared with what the Wallets dashboard shows); `recon_scratch.sh` -> `recon-scratch.log`, `side-by-side-scratch.txt` (a scratch COPY changed so every branch shows: 🔴 health, never-run operator, both / wallet-only verdicts, resolved discrepancy, note never shown, open to accepted).
 - **Refresh**: same as T5/T6, never drops a table. Known limit: a row deleted by hand in the source stays until the model is rebuilt. `probe.py` covers the canvas automatically.
 
+## Notes that used to sit in the dashboard legends
+
+The legends on the canvases are short on purpose. The details they used to carry live here:
+- **Rows deleted by hand**: Ledger balance, Locked money, Security, Wallet activity and Reconciliation refresh by merging rows, so a row deleted by hand in the source database stays on the page until the model is rebuilt from scratch (the wallet itself never deletes these rows). The canvas says it in one line. Wallets removes such rows by itself.
+- **Security**: only safe fields are shown (type, provider, source IP, time, the refusal reason from a fixed list, request method and path); signatures, keys, tokens and raw details never.
+- **Locked money**: amounts are exact text, never rounded; the age chart follows every filter; age of an active lock = time since it was created, of a closed lock = how long it was held.
+- **Wallet activity**: active also counts R2 withdrawal commands (reserve, release, settle) like Wallets; a committed settle counts as a withdrawal (gross amount); the lifetime totals of the wallets are shown as they are, not compared; the balance bucket edges and the Top 10 rule are in "The Wallet activity dashboard" above.
+- **Reconciliation**: open = status open or investigating, resolved = resolved or accepted; amounts are exact, difference = actual minus expected; "days open" counts whole days (cut, never rounded); free-text resolution notes are never shown; times are UTC.
+- **Ledger and Wallets**: ledger balance = cash account plus the withdrawal available and held pockets; real balance includes the locked part.
+

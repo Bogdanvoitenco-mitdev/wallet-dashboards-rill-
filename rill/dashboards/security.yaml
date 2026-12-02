@@ -16,18 +16,16 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 250px
+  - height: 170px
     items:
       - width: 12
         markdown:
           content: |
-            **Legend**
-            - This page shows what the wallet recorded about the security of its provider connections: refused requests (bad or missing signature, caller IP not allowed, unknown provider, bad credential) and key changes (registered, rotated, deactivated). A tall bar in the chart is a spike.
-            - ℹ️ **Refused**: the wallet correctly refused a request. A few are normal; a burst from one source IP is worth a look.
-            - ⚪ **OK**: a provider key was registered, rotated or deactivated.
-            - 🔴 **Mismatch**: an event type the wallet does not define ("Unknown security event type"). Healthy: none.
-            - Only safe fields are shown (type, provider, source IP, time, the refusal reason from a fixed list, the request method and path). Signatures, keys, tokens and the raw event details are never shown. Times are UTC.
-            - Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself never deletes these rows).
+            **What this page shows:** what the wallet recorded about the security of its provider connections: refused requests and key changes.
+            - Healthy: no 🔴 rows. A few ℹ️ Refused are normal; a burst from one source IP is worth a look.
+            - ℹ️ **Refused**: the wallet correctly refused a request. ⚪ **OK**: a provider key was registered, rotated or switched off. 🔴 **Mismatch**: an event type the wallet does not know.
+            - Secrets, keys and raw details are never shown. Times are UTC.
+            - Updates every 6 minutes. Rows deleted by hand in the source stay until a rebuild.
   - height: 340px
     items:
       - width: 12

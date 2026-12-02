@@ -16,19 +16,16 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 330px
+  - height: 190px
     items:
       - width: 12
         markdown:
           content: |
-            **Legend**
-            - This page shows how many wallets the demo stand has, how active they are, how much money moves and who the biggest wallets are. It only shows numbers; it does not judge them (the Wallets and Ledger balance dashboards do that).
-            - **Active wallet**: a wallet with at least one operation in the selected period: a money event (deposit, withdrawal, bet, win, refund, reversal ...) or an R2 withdrawal command (reserve, release, settle), the same rule as the Wallets dashboard. **Dormant**: no operation in the period. **New**: created in the period. The wallet count, **Frozen** and the **balance sum** are current, not limited by the period, and every currency stays in table 1 for any period of at least one minute (a quiet period shows zeros).
-            - **Honest note**: the demo stand stamps server time on everything, so all demo wallets and operations sit on a few days (26 and 27 November 2026, UTC). The day chart therefore has only a few points, and a short period such as 6 hours can show no activity at all.
-            - **Money moved**: deposits, withdrawals, bets and wins are summed from the wallet's money events in the period (exact). A committed R2 settle counts as a withdrawal (its gross amount). The wallets' own lifetime totals (the `total_*` columns) are shown under each number as they are; they are not compared here.
-            - **Balance buckets** (edges per currency): empty = exactly 0; USDT and USDC: small below 500, medium 500 to below 2000, large 2000 and above; ETH: small below 0.1, medium 0.1 to below 1, large 1 and above; MBTC: small below 5, medium 5 to below 20, large 20 and above.
-            - **Top 10** lists and the balance buckets show the current state of every wallet whatever period is selected (they have no time dimension). The Top 10 lists are all time (turnover = the sum of the wallet's bets), per currency. All amounts are exact text.
-            - Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself never deletes these rows).
+            **What this page shows:** how many wallets there are, how active they are, how much money moves and which wallets are the biggest. It only shows numbers; it does not judge them.
+            - **Active**: at least one operation in the selected period. **Dormant**: none. **New**: created in the period. The Wallets (all time) count, frozen wallets, balances and the Top 10 are always the current state.
+            - The demo data sits on 26 and 27 November 2026 (UTC), so a short period such as 6 hours can be empty.
+            - All amounts are exact.
+            - Updates every 6 minutes. Rows deleted by hand in the source stay until a rebuild.
   - height: 320px
     items:
       - width: 12

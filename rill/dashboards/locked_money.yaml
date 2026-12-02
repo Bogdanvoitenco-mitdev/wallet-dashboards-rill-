@@ -17,19 +17,16 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 280px
+  - height: 180px
     items:
       - width: 12
         markdown:
           content: |
-            **Legend**
-            - This page shows the money reserved ("locked") on wallets for withdrawals and other holds, how long it has been locked, and whether the wallet agrees. Healthy: no lock is past its expiry, each wallet's locked balance equals the sum of its active locks, and no wallet has more locked than it holds.
-            - **Status**: active (money is reserved now), consumed (finalised by an approved withdrawal), released (given back), expired (an active lock past its expiry, closed by the wallet's cleanup job).
-            - 🔴 **Mismatch**: something does not add up. The reason says what: "Lock expired but still active", "Locked balance differs from active locks" or "More locked than the wallet has".
-            - ⚪ **OK**: the lock or the wallet adds up.
-            - **Amounts** are exact text, never rounded. The age chart shows, per age bucket and currency, the number of active locks and their exact total amount (it follows every filter); table 4 lists every active lock with its exact amount.
-            - **Age**: for an active lock the time since it was created; for a closed lock how long it was held. All times are UTC.
-            - Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself never deletes these rows).
+            **What this page shows:** money reserved ("locked") on wallets for withdrawals, how long it has been locked, and whether the wallet agrees.
+            - Healthy: no 🔴 rows, and no lock is past its expiry.
+            - 🔴 **Mismatch**: something does not add up (a lock expired but is still active, locked money differs from the active locks, or more is locked than the wallet holds). ⚪ **OK**: it adds up.
+            - **Status**: active = reserved now, consumed = paid out, released = given back, expired = ran out. Times are UTC.
+            - Updates every 6 minutes. Rows deleted by hand in the source stay until a rebuild.
   - height: 300px
     items:
       - width: 3

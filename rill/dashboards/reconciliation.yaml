@@ -14,18 +14,16 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 330px
+  - height: 190px
     items:
       - width: 12
         markdown:
           content: |
-            **Legend**
-            - The wallet checks itself once a day (02:00 UTC, "reconciliation"): it compares each wallet's real balance with its own events and the locked balance with the active locks. It does **not** read the ledger. A run records every wallet it finds different as a **discrepancy**. This page shows those runs and discrepancies for every operator, and checks the checker against our own dashboards.
-            - Pick one operator in the filter at the top (use "Add filter" for severity, currency, root cause or status: the counts AND the exact totals in 3a-3c follow every filter); the default is all operators. The time range only changes the run history (table 2 and the chart); everything else is the current state.
-            - 🔴 **No reconciliation run in the last 24 hours**: the operator's newest completed run is older than 24 hours (or there is none). In production the check is nightly, so this should never show. ⚪ means a run completed in the last 24 hours. On a laptop that sleeps at 02:00 UTC the check does not run by itself; on the demo stand someone starts it.
-            - **Open** discrepancy = status open or investigating. **Resolved** = resolved or accepted. Amounts are exact; "difference" is actual minus expected as the wallet stored it. "Days open" counts whole days (cut, never rounded).
-            - **Check the checker** (section 4, demo operator only): every wallet that the Ledger balance or the Wallets dashboard marks 🔴, next to whether the wallet check has an open discrepancy for it. "Seen by us, not seen by the wallet check" counts the wallets we flag that the wallet's own check does not: the wallet check does not look at the ledger or at our operation checks, so a ledger-versus-wallet difference is outside what it can see.
-            - Free-text notes of a resolution are never shown. Times are UTC. Data refreshes every 6 minutes. Known limit: a row deleted by hand in the source database stays here until the model is rebuilt from scratch (the wallet itself does not delete runs or discrepancies).
+            **What this page shows:** the wallet's own daily balance check for every operator, what it found, and whether our dashboards agree with it.
+            - Healthy: ⚪ for every operator and no open discrepancies. In operator health 🔴 means no check completed in the last 24 hours (it should run nightly; on the demo stand someone starts it).
+            - **Open**: still being looked at. **Resolved**: closed. Pick an operator or add filters at the top; the time range only changes the run history.
+            - **Check the checker** (section 4): wallets our dashboards mark 🔴 (ledger or operation mismatch), next to the wallet check's answer. The wallet check does not read the ledger or our operation checks.
+            - Updates every 6 minutes. Rows deleted by hand in the source stay until a rebuild.
   - height: 260px
     items:
       - width: 4
