@@ -95,6 +95,10 @@ An 11th Rill dashboard, **Wallet activity** (`rill/dashboards/activity.yaml`), i
 
 The four S6 dashboards (Ledger balance, Locked money, Security, Wallet activity) refresh every 6 minutes, staggered, with merge models that never drop their table; Wallets refreshes every 2 minutes and still shows a missing-table window of a few seconds (open observation). Probe: `python3 docs/rill-evidence/s6-refresh/probe.py --once` (read-only, needs the Docker Rill running).
 
+## Reconciliation dashboard (demo, S6/T8)
+
+A 12th Rill dashboard, **Reconciliation** (`rill/dashboards/reconciliation.yaml`), shows the wallet's own daily balance check for every operator: health (🔴 when no run completed in the last 24 hours), run history, open and resolved discrepancies with exact amounts, and a "check the checker" table that puts every wallet our Ledger balance and Wallets dashboards mark 🔴 next to the wallet's own answer. It only reads; it never starts a reconciliation run. Details: `docs/DEMO.md`, evidence: `docs/rill-evidence/reconciliation/`.
+
 ## Start the lab
 
     stack/lab.sh up            # wallet + postgres + redis + rabbitmq on 127.0.0.1, three throwaway caller keys, the read-only role rill_reader

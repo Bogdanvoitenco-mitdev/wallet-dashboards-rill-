@@ -1,0 +1,46 @@
+version: 1
+type: metrics_view
+display_name: Reconciliation state
+description: "Operators (one row each: last run and its health) and the discrepancies the wallet check recorded. No time range: this is the current state, whatever period is selected. Open = status open or investigating; Resolved = resolved or accepted. Amounts are exact text."
+model: recon_data
+dimensions:
+  - {name: tenant_id, display_name: Operator, column: tenant_id}
+  - {name: row_kind, display_name: Row kind, column: row_kind}
+  - {name: health, display_name: Health, description: "🔴 when the operator's newest completed run is older than 24 hours or there is none (the wallet check is expected nightly), ⚪ otherwise. Computed when the dashboard is read.", expression: "case when last_done_epoch is null or epoch(now()) - last_done_epoch > 86400 then '🔴 No reconciliation run in the last 24 hours' else '⚪ A run completed in the last 24 hours' end"}
+  - {name: last_status, display_name: Last run status, expression: "coalesce(last_status, 'no run yet')"}
+  - {name: last_started_when, display_name: Last run started (UTC), expression: "coalesce(last_started_when, '')"}
+  - {name: last_done_when, display_name: Last completed run (UTC), expression: "coalesce(last_done_when, 'never')"}
+  - {name: last_result, display_name: Last completed run result, expression: "case when last_done_epoch is null then '' else last_checked::varchar || ' checked, ' || last_divergent::varchar || ' divergent, ' || last_skipped::varchar || ' skipped' end"}
+  - {name: runs_total, display_name: Runs, expression: "coalesce(runs_total, 0)"}
+  - {name: op_wallets, display_name: Wallets of the operator, expression: "coalesce(op_wallets, 0)"}
+  - {name: currency, display_name: Currency, expression: "coalesce(currency, '')"}
+  - {name: severity, display_name: Severity, expression: "coalesce(severity, '')"}
+  - {name: severity_rank, display_name: "#", expression: "coalesce(severity_rank, 0)"}
+  - {name: status_class, display_name: Open or resolved, expression: "coalesce(status_class, '')"}
+  - {name: disc_status, display_name: Status, expression: "coalesce(disc_status, '')"}
+  - {name: root_cause, display_name: Root cause, expression: "coalesce(root_cause, '')"}
+  - {name: opened_when, display_name: Opened (UTC), expression: "coalesce(opened_when, '')"}
+  - {name: resolved_when, display_name: Resolved at (UTC), expression: "coalesce(resolved_when, '')"}
+  - {name: resolved_by, display_name: Resolved by, expression: "coalesce(resolved_by, '')"}
+  - {name: resolution_type, display_name: Resolution, expression: "coalesce(resolution_type, '')"}
+  - {name: days_open, display_name: Days open, description: "Whole days since the discrepancy was opened (cut, never rounded); empty when it is resolved. Computed when the dashboard is read.", expression: "case when open_flag = 1 then cast(floor((epoch(now()) - opened_epoch) / 86400) as bigint)::varchar else '' end"}
+  - {name: user_id, display_name: User, expression: "coalesce(user_id, '')"}
+  - {name: wallet_id, display_name: Wallet id, expression: "coalesce(wallet_id, '')"}
+  - {name: expected_exact, display_name: Expected, expression: "coalesce(expected_exact, '')"}
+  - {name: actual_exact, display_name: Actual, expression: "coalesce(actual_exact, '')"}
+  - {name: difference_exact, display_name: Difference, expression: "coalesce(difference_exact, '')", description: "Actual minus expected, as the wallet stored it (exact)."}
+  - {name: what_happened, display_name: What happened, expression: "coalesce(what_happened, '')"}
+  - {name: disc_id, display_name: Discrepancy id, expression: "case when row_kind = 'discrepancy' then substr(row_key, 13) else '' end"}
+measures:
+  - {name: operators, display_name: Operators, expression: "count(*) filter (where row_kind = 'operator')"}
+  - {name: discrepancies, display_name: Discrepancies, expression: "count(*) filter (where row_kind = 'discrepancy')"}
+  - {name: open_discrepancies, display_name: Open, expression: "count(*) filter (where row_kind = 'discrepancy' and open_flag = 1)"}
+  - {name: resolved_discrepancies, display_name: Resolved, expression: "count(*) filter (where row_kind = 'discrepancy' and open_flag = 0)"}
+  - {name: oldest_open_days, display_name: Oldest open (days), description: "Whole days since the oldest open discrepancy was opened (cut, never rounded); 0 when none is open.", expression: "coalesce(cast(floor((epoch(now()) - min(opened_epoch) filter (where row_kind = 'discrepancy' and open_flag = 1)) / 86400) as bigint), 0)"}
+  - {name: overdue_operators, display_name: "🔴 Operators without a run in 24 h", expression: "count(*) filter (where row_kind = 'operator' and (last_done_epoch is null or epoch(now()) - last_done_epoch > 86400))"}
+  - {name: open_whole, display_name: "Open total (whole units)", description: "Exact amount in three whole-number parts (whole units, first 9 decimals, last 9 decimals; signed) so no float is involved; the canvas joins them as text. Follows every filter.", expression: "coalesce(sum((case when difference_exact like '-%' then -1 else 1 end) * cast(split_part(replace(difference_exact, '-', ''), '.', 1) as bigint)) filter (where row_kind = 'discrepancy' and open_flag = 1), 0)"}
+  - {name: open_hi, display_name: "Open total (first 9 decimals)", description: "Exact amount in three whole-number parts (whole units, first 9 decimals, last 9 decimals; signed) so no float is involved; the canvas joins them as text. Follows every filter.", expression: "coalesce(sum((case when difference_exact like '-%' then -1 else 1 end) * cast(substr(rpad(coalesce(nullif(split_part(replace(difference_exact, '-', ''), '.', 2), ''), '0'), 18, '0'), 1, 9) as bigint)) filter (where row_kind = 'discrepancy' and open_flag = 1), 0)"}
+  - {name: open_lo, display_name: "Open total (last 9 decimals)", description: "Exact amount in three whole-number parts (whole units, first 9 decimals, last 9 decimals; signed) so no float is involved; the canvas joins them as text. Follows every filter.", expression: "coalesce(sum((case when difference_exact like '-%' then -1 else 1 end) * cast(substr(rpad(coalesce(nullif(split_part(replace(difference_exact, '-', ''), '.', 2), ''), '0'), 18, '0'), 10, 9) as bigint)) filter (where row_kind = 'discrepancy' and open_flag = 1), 0)"}
+  - {name: res_whole, display_name: "Resolved total (whole units)", description: "Exact amount in three whole-number parts (whole units, first 9 decimals, last 9 decimals; signed) so no float is involved; the canvas joins them as text. Follows every filter.", expression: "coalesce(sum((case when difference_exact like '-%' then -1 else 1 end) * cast(split_part(replace(difference_exact, '-', ''), '.', 1) as bigint)) filter (where row_kind = 'discrepancy' and open_flag = 0), 0)"}
+  - {name: res_hi, display_name: "Resolved total (first 9 decimals)", description: "Exact amount in three whole-number parts (whole units, first 9 decimals, last 9 decimals; signed) so no float is involved; the canvas joins them as text. Follows every filter.", expression: "coalesce(sum((case when difference_exact like '-%' then -1 else 1 end) * cast(substr(rpad(coalesce(nullif(split_part(replace(difference_exact, '-', ''), '.', 2), ''), '0'), 18, '0'), 1, 9) as bigint)) filter (where row_kind = 'discrepancy' and open_flag = 0), 0)"}
+  - {name: res_lo, display_name: "Resolved total (last 9 decimals)", description: "Exact amount in three whole-number parts (whole units, first 9 decimals, last 9 decimals; signed) so no float is involved; the canvas joins them as text. Follows every filter.", expression: "coalesce(sum((case when difference_exact like '-%' then -1 else 1 end) * cast(substr(rpad(coalesce(nullif(split_part(replace(difference_exact, '-', ''), '.', 2), ''), '0'), 18, '0'), 10, 9) as bigint)) filter (where row_kind = 'discrepancy' and open_flag = 0), 0)"}

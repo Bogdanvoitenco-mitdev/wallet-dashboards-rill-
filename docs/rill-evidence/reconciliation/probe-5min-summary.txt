@@ -1,0 +1,3 @@
+per dashboard (errors + empties): {'activity': 0, 'ledger': 0, 'locked_money': 0, 'reconciliation': 0, 'security': 0, 'wallets': 0}
+passes=13 queries=36 errors=0 empty_after_baseline=0 expected_empty=0 []
+probe exit code 0

@@ -1,0 +1,18 @@
+reconciliation scratch proof 20261202T091749Z, scratch database wallet_e2e_recon_scratch_42454_90d348bd695c
+scratch database created
+baseline: recon_check_data 400 wallets, discrepancies 8
+chosen wallets: red=015994c6-5144-4f40-9cdd-0d46445d4ce7 clean=00b90da8-9089-4bee-b4ad-c38c75435cde clean2=fe86a463-b60f-4f02-bbee-131a79d95ea0
+scratch data changed (6 cases); waiting for the refresh
+  operator tenant-witho | 🔴 No reconciliation run in the last 24 hours | no run yet | never
+  operator 115ae229-486 | ⚪ A run completed in the last 24 hours | running | 2026-12-02 08:36:13
+  operator de0de0de-000 | 🔴 No reconciliation run in the last 24 hours | completed | 2026-11-29 08:36:13
+  check the checker: {'seen_by_both': 1, 'seen_by_us': 132, 'us_not_wallet': 131, 'wallet_only': 1}
+ok   health: the operator with 3-day-old runs and the operator without runs are 🔴, the operator with a fresh completed run is ⚪ (2 overdue)
+ok   no resolution note text appears in any discrepancy column
+ok   the root cause with odd characters is shown as (hidden)
+== independent compare on the COPY
+KPI ledger red / wallets red / wallet check / wallets                                                                       | 125/132/2/400 | 125/132/2/400 | equal
+
+548 numbers compared, 0 different
+reconciliation scratch proof OK
+scratch database wallet_e2e_recon_scratch_42454_90d348bd695c removed

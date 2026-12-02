@@ -1,0 +1,45 @@
+type: model
+# S6/T8: "Check the checker". One row per DEMO wallet (every demo wallet always produces a row, so a corrected wallet changes its row instead of leaving the result; the wallets are never deleted).
+# It reuses the committed models and does not copy their SQL:
+#   ledger_data   (Ledger balance dashboard): the wallet rows, level_rank 1 = 🔴 "Ledger balance differs from wallet balance" and the exact difference.
+#   wallets_state (Wallets dashboard): the wallet row's worst level (Mismatch = 🔴) and the count of its operations marked Mismatch (primary rows, so one operation counts once).
+#   recon_data    (the wallet's own reconciliation): the wallet's open discrepancies (open or investigating) and the operator's last completed run.
+# Verdict per wallet: seen by us (ledger or Wallets 🔴) x seen by the wallet check (an open discrepancy for this wallet_id).
+# Refreshed by MERGE on row_key (never dropped); it re-runs whenever one of the three models it reads is refreshed.
+refs:
+  - ledger_data
+  - wallets_state
+  - recon_data
+sql: |
+  with lw as (select wallet_id, tenant_id, user_id, player_id, currency, level_rank, wallet_difference_exact from ledger_data where row_kind = 'wallet'),
+  ww as (select wallet_id, level_name from wallets_state where row_kind = 'wallet' and not gone),
+  wo as (select wallet_id, count(*) as n from wallets_state where row_kind = 'operation' and op_primary = 'Y' and level_name = 'Mismatch' and not gone group by wallet_id),
+  dd as (select wallet_id, count(*) as n, min(severity_rank) as sr from recon_data where row_kind = 'discrepancy' and open_flag = 1 and wallet_id is not null group by wallet_id),
+  op as (select tenant_id, last_done_when, last_checked, last_divergent from recon_data where row_kind = 'operator'),
+  x as (
+    select lw.wallet_id as row_key, lw.wallet_id, lw.tenant_id, lw.user_id, lw.player_id, lw.currency,
+           (lw.level_rank = 1)::int as ledger_red, coalesce(lw.wallet_difference_exact, '0') as ledger_difference_exact,
+           (coalesce(ww.level_name, 'OK') = 'Mismatch')::int as wallets_red, coalesce(wo.n, 0)::bigint as wallets_mismatch_ops,
+           (coalesce(dd.n, 0) > 0)::int as wallet_open, coalesce(dd.n, 0)::bigint as wallet_open_count,
+           case dd.sr when 1 then 'emergency' when 2 then 'critical' when 3 then 'warning' when 4 then 'info' end as wallet_severity,
+           op.last_done_when, op.last_checked, op.last_divergent
+    from lw left join ww on ww.wallet_id = lw.wallet_id left join wo on wo.wallet_id = lw.wallet_id left join dd on dd.wallet_id = lw.wallet_id left join op on op.tenant_id = lw.tenant_id)
+  select x.*, (x.ledger_red = 1 or x.wallets_red = 1)::int as seen_by_us,
+         case when x.ledger_red = 1 or x.wallets_red = 1 then case when x.wallet_open = 1 then '🔴 Seen by us and by the wallet check' else '🔴 Seen by us, not seen by the wallet check' end
+              when x.wallet_open = 1 then '🔴 Seen by the wallet check only' else '⚪ Not flagged by either' end as verdict,
+         case when x.ledger_red = 1 and x.wallets_red = 1 then 'Ledger balance and Wallets' when x.ledger_red = 1 then 'Ledger balance' when x.wallets_red = 1 then 'Wallets' else '' end as seen_on,
+         case when x.ledger_red = 1 or x.wallets_red = 1 then
+                'Our dashboards flag this wallet (' ||
+                case when x.ledger_red = 1 then 'the ledger balance differs from the wallet balance, ledger minus wallet = ' || x.ledger_difference_exact || ' ' || x.currency || case when x.wallets_red = 1 then '; ' else '' end else '' end ||
+                case when x.wallets_red = 1 then x.wallets_mismatch_ops::varchar || ' operation(s) are marked Mismatch on the Wallets dashboard' else '' end || '). ' ||
+                case when x.wallet_open = 1 then 'The wallet check also has ' || x.wallet_open_count::varchar || ' open discrepancy(ies) for it.'
+                     when x.last_done_when is null then 'The wallet check has never completed a run for this operator.'
+                     else 'The wallet check has no open discrepancy for it (its last run, ' || x.last_done_when || ' UTC, checked ' || x.last_checked::varchar || ' wallets and found ' || x.last_divergent::varchar || ' divergent). It compares a wallet balance with the wallet''s own events and the locked balance with the active locks; it does not read the ledger, so it cannot see these differences.' end
+              when x.wallet_open = 1 then 'The wallet check has ' || x.wallet_open_count::varchar || ' open discrepancy(ies) for this wallet; our dashboards do not flag it.'
+              else '' end as why
+  from x
+incremental: true
+output:
+  connector: duckdb
+  incremental_strategy: merge
+  unique_key: [row_key]
