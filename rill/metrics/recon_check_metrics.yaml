@@ -4,7 +4,8 @@ display_name: Check the checker
 description: "The demo operator's wallets: what our dashboards (Ledger balance, Wallets) mark 🔴 next to what the wallet's own reconciliation says about the same wallet. One row per wallet; no time range."
 model: recon_check_data
 dimensions:
-  - {name: tenant_id, display_name: Operator, column: tenant_id}
+  - {name: tenant_id, display_name: Casino id, column: tenant_id}
+  - {name: casino, display_name: Casino, expression: "case tenant_id when 'de0de0de-0000-4000-8000-000000000001' then 'Demo casino' when '115ae229-4868-4726-8fbc-94c0b551750f' then 'Wallet test data' else 'Casino ' || left(tenant_id, 8) end"}
   - {name: verdict, display_name: Verdict, column: verdict}
   - {name: seen_on, display_name: Seen on, column: seen_on}
   - {name: currency, display_name: Currency, column: currency}
@@ -13,12 +14,13 @@ dimensions:
   - {name: wallet_severity, display_name: Wallet check severity, expression: "coalesce(wallet_severity, '')"}
   - {name: ledger_difference_exact, display_name: Ledger minus wallet, column: ledger_difference_exact, description: "Ledger player money minus wallet real balance (exact, same as the Ledger balance dashboard)."}
   - {name: why, display_name: Why, column: why}
+  - {name: why_plain, display_name: Why, expression: "case seen_on when 'Ledger balance' then 'The accounting ledger and the wallet balance differ by ' || ledger_difference_exact || ' ' || currency || ' (ledger minus wallet).' when 'Wallets' then 'An operation on this wallet does not add up (see the Wallets page).' when 'Ledger balance and Wallets' then 'The accounting ledger and the wallet balance differ by ' || ledger_difference_exact || ' ' || currency || ' (ledger minus wallet), and an operation on this wallet does not add up (see the Wallets page).' else '' end"}
 measures:
   - {name: wallets, display_name: Wallets, expression: "count(*)"}
   - {name: seen_by_us, display_name: "🔴 Seen by us", expression: "coalesce(sum(seen_by_us), 0)"}
   - {name: ledger_red, display_name: "🔴 Ledger balance", expression: "coalesce(sum(ledger_red), 0)"}
   - {name: wallets_red, display_name: "🔴 Wallets", expression: "coalesce(sum(wallets_red), 0)"}
   - {name: seen_by_wallet, display_name: Seen by the wallet check, expression: "coalesce(sum(wallet_open), 0)"}
-  - {name: us_not_wallet, display_name: "Seen by us, not seen by the wallet check", expression: "coalesce(sum(seen_by_us) filter (where wallet_open = 0), 0)"}
-  - {name: seen_by_both, display_name: "Seen by both", expression: "coalesce(sum(seen_by_us) filter (where wallet_open = 1), 0)"}
-  - {name: wallet_only, display_name: "Seen by the wallet check only", expression: "coalesce(sum(wallet_open) filter (where seen_by_us = 0), 0)"}
+  - {name: us_not_wallet, display_name: "Wallets the check missed", expression: "coalesce(sum(seen_by_us) filter (where wallet_open = 0), 0)"}
+  - {name: seen_by_both, display_name: "Problems we both see", expression: "coalesce(sum(seen_by_us) filter (where wallet_open = 1), 0)"}
+  - {name: wallet_only, display_name: "Problems only the check sees", expression: "coalesce(sum(wallet_open) filter (where seen_by_us = 0), 0)"}

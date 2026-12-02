@@ -86,10 +86,10 @@ for (i, ten, user, wid, cur, e, a, dv, sev, st, rc, rby, rwhen, rmin, rtype, ope
     cmp(f"disc {i[:8]} What happened", what, g.get("what_happened"))
     for k in (('c', ten, cur), ('s', ten, cur, sev), ('r', ten, cur, PLAIN(rc, r'[a-z0-9_]{1,40}') if rc else '')):
         t = tot.setdefault(k, [0, 0, 0, 0]); t[0 if isopen else 1] += int(dv); t[2 if isopen else 3] += 1
-# Tables 3a/3b/3c are charts: the displayed text is produced by the chart's OWN transform (parsed out of the canvas file, evaluated in node), on the rows the chart's own metrics_sql returns,
-# under every filter path (none, severity, currency, operator, root cause, status). Expected: independent Python grouping of the SQL rows (Decimal, exact).
+# The "Amount still open" tile is a chart: the displayed text is produced by the chart's OWN transform (parsed out of the canvas file, evaluated in node), on the rows the chart's own metrics_sql returns,
+# under every filter path (none, severity, currency, casino, root cause, status). Expected: independent Python grouping of the SQL rows (Decimal, exact), open problems only.
 ROOT = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
-Y = open(f"{ROOT}/rill/dashboards/reconciliation.yaml").read(); CH = Y.split("custom_chart:\n")[1:]  # [0] run history, [1..3] = 3a, 3b, 3c
+Y = open(f"{ROOT}/rill/dashboards/reconciliation.yaml").read(); CH = Y.split("custom_chart:\n")[1:]  # [0] = the verdict chart, [1] = the amount chart
 def chart_of(i):
     blk = CH[i]; sql = blk.split("- |\n")[1].split("\n")[0].strip(); sp = blk.split("vega_spec: |\n")[1]; ls = []
     for l in sp.split("\n"):
@@ -100,31 +100,44 @@ JS = """const [calcs, rows] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const floor = Math.floor, slice = (s, a, b) => String(s).slice(a, b), replace = (s, re, r) => String(s).replace(re, r);
 for (const d of rows) for (const [e, as] of calcs) d[as] = new Function('datum', 'floor', 'slice', 'replace', 'return (' + e + ')')(d, floor, slice, replace);
 console.log(JSON.stringify(rows));"""
-def shown(i, where):
-    sql, spec = chart_of(i); sql = sql.replace("WHERE row_kind IN ('discrepancy')", "WHERE row_kind IN ('discrepancy')" + where)
-    rows = rill(sql); calcs = [(t["calculate"], t["as"]) for t in spec["transform"] if "calculate" in t and t["as"] not in ("rk",)]
+def shown(where):
+    sql, spec = chart_of(1); sql = sql.replace("WHERE row_kind IN ('discrepancy')", "WHERE row_kind IN ('discrepancy')" + where)
+    rows = rill(sql); calcs = [(t["calculate"], t["as"]) for t in spec["transform"] if "calculate" in t]
     out = json.loads(subprocess.check_output(["node", "-e", JS], input=json.dumps([[[e, a] for e, a in calcs], rows]), text=True))
-    return {tuple(r[c] for c in ("tenant_id", "currency") + (("severity",) if i == 2 else ("root_cause",) if i == 3 else ())): (r["Open"], r["Open total"], r["Resolved"], r["Resolved total"]) for r in out}
+    return {r["currency"]: (r["Open problems"], r["Amount"]) for r in out}
 def rcx_of(x): return PLAIN(x[10], r"[a-z0-9_]{1,40}") if x[10] else "(none given)"
 FILTERS = [("no filter", "", lambda x: True), ("severity = emergency", " AND severity IN ('emergency')", lambda x: x[8] == "emergency"), ("severity = warning", " AND severity IN ('warning')", lambda x: x[8] == "warning"),
-           ("currency = USDT", " AND currency IN ('USDT')", lambda x: x[4] == "USDT"), ("operator 115ae229", f" AND tenant_id IN ('{OTHER}')", lambda x: x[1] == OTHER),
-           ("root cause = software_bug", " AND root_cause IN ('software_bug')", lambda x: rcx_of(x) == "software_bug"), ("status class = Open", " AND status_class IN ('Open')", lambda x: x[9] in OPEN),
-           ("status class = Resolved", " AND status_class IN ('Resolved')", lambda x: x[9] not in OPEN), ("status = investigating", " AND disc_status IN ('investigating')", lambda x: x[9] == "investigating"),
+           ("currency = USDT", " AND currency IN ('USDT')", lambda x: x[4] == "USDT"), ("casino = Wallet test data", " AND casino IN ('Wallet test data')", lambda x: x[1] == OTHER),
+           ("casino = Demo casino", " AND casino IN ('Demo casino')", lambda x: x[1] == T),
+           ("root cause = software_bug", " AND root_cause IN ('software_bug')", lambda x: rcx_of(x) == "software_bug"), ("status = investigating", " AND disc_status IN ('investigating')", lambda x: x[9] == "investigating"),
            ("severity = critical + currency = USDT", " AND severity IN ('critical') AND currency IN ('USDT')", lambda x: x[8] == "critical" and x[4] == "USDT")]
 for lab, where, pred in FILTERS:
-    for i, name, keyf in ((1, "3a", lambda x: (x[1], x[4])), (2, "3b", lambda x: (x[1], x[4], x[8])), (3, "3c", lambda x: (x[1], x[4], rcx_of(x)))):
-        exp = {}
-        for x in d:
-            if not pred(x): continue
-            v = exp.setdefault(keyf(x), [0, 0, 0, 0]); k = 0 if x[9] in OPEN else 2; v[k] += 1; v[k + 1] += int(x[7])
-        e = {k: (str(v[0]), ex(v[1]), str(v[2]), ex(v[3])) for k, v in exp.items()}; got = shown(i, where)
-        cmp(f"{name} [{lab}] groups listed", len(e), len(got))
-        for k, v in e.items(): cmp(f"{name} [{lab}] {k[1:]} displayed open / open total / resolved / resolved total", "/".join(v), "/".join(got.get(k, ("MISSING",) * 4)))
+    exp = {}
+    for x in d:
+        if not pred(x) or x[9] not in OPEN: continue
+        v = exp.setdefault(x[4], [0, 0]); v[0] += 1; v[1] += int(x[7])
+    e = {k: (str(v[0]), ex(v[1])) for k, v in exp.items()}; got = shown(where)
+    cmp(f"amount tile [{lab}] currencies listed", len(e), len(got))
+    for k, v in e.items(): cmp(f"amount tile [{lab}] {k} displayed open problems / amount", "/".join(v), "/".join(got.get(k, ("MISSING",) * 2)))
+# plain labels of the simplified page
+CAS = {T: "Demo casino", OTHER: "Wallet test data"}
+SERIOUS = {"emergency": "1 · 🔴 Urgent", "critical": "2 · 🟠 Important"}
+gp = {r["disc_id"]: r for r in rill("select disc_id, how_serious, what_plain, days_open from recon_state_metrics where row_kind IN ('discrepancy')")}
+for (i, ten, user, wid, cur, e, a, dv, sev, st, rc, rby, rwhen, rmin, rtype, opened, ep) in d:
+    g = gp.get(i, {}); isopen = st in OPEN
+    cmp(f"plain {i[:8]} how serious (emergency=Urgent, critical=Important, else Minor)", SERIOUS.get(sev, "3 · ⚪ Minor"), g.get("how_serious"))
+    cmp(f"plain {i[:8]} What happened", f"The check found that player {user} should have {ex(e)} {cur} but has {ex(a)} (difference {ex(dv)}). " + ("Not fixed yet." if isopen else f"Closed ({st})."), g.get("what_plain"))
+gc = {r["tenant_id"]: r for r in rill("select tenant_id, casino, check_status, last_check_result from recon_state_metrics where row_kind IN ('operator')")}
+for tid, nw, nr, st, started, done in ops:
+    when, ep, res = (done.split("|") + ["", ""])[:3] if done else ("never", None, "")
+    red = ep is None or NOW - int(ep) > 86400; g = gc.get(tid, {})
+    cmp(f"plain casino {tid[:8]}: label / daily check", f"{CAS.get(tid, 'Casino ' + tid[:8])}|" + ("🔴 No check in the last 24 hours" if red else f"⚪ Last check: {when} UTC"), f"{g.get('casino')}|{g.get('check_status')}")
+    if ep is not None: cmp(f"plain casino {tid[:8]}: result of the last check", res.replace(" checked, ", " wallets checked, ").replace(" divergent", " don't add up"), g.get("last_check_result"))
 g = rill("select open_discrepancies, resolved_discrepancies, oldest_open_days, discrepancies from recon_state_metrics")[0]
 op_e = [int(x[16]) for x in d if x[9] in OPEN]
 cmp("KPI open / resolved / total", f"{len(op_e)}/{len(d) - len(op_e)}/{len(d)}", f"{g['open_discrepancies']}/{g['resolved_discrepancies']}/{g['discrepancies']}")
 cmp("KPI oldest open (days, cut)", int((NOW - min(op_e)) // 86400) if op_e else 0, g["oldest_open_days"])
-gf = rill(f"select open_discrepancies from recon_state_metrics where tenant_id IN ('{OTHER}')")[0]
+gf = rill(f"select open_discrepancies from recon_state_metrics where casino IN ('Wallet test data')")[0]
 cmp("operator filter (115ae229): open", sum(x[1] == OTHER and x[9] in OPEN for x in d), gf["open_discrepancies"])
 
 # ---- check the checker
@@ -168,6 +181,34 @@ seen_all = ledred | wredw
 cmp("KPI seen by us / us not wallet / both / wallet only", f"{len(seen_all)}/{sum(1 for w in seen_all if not opened.get(w))}/{sum(1 for w in seen_all if opened.get(w))}/{sum(1 for w in opened if w in wal and w not in seen_all)}", f"{k['seen_by_us']}/{k['us_not_wallet']}/{k['seen_by_both']}/{k['wallet_only']}")
 cmp("KPI ledger red / wallets red / wallet check / wallets", f"{len(ledred)}/{len(wredw)}/{sum(1 for w in opened if w in wal)}/{len(wal)}", f"{k['ledger_red']}/{k['wallets_red']}/{k['seen_by_wallet']}/{k['wallets']}")
 
+# "What did the check miss?": the plain Why of every missed wallet, the verdict line and the extra line, rendered by the deployed canvas templates through the Rill API
+gw = {r["wallet_id"]: r for r in rill("select wallet_id, why_plain, casino from recon_check_metrics where verdict IN ('🔴 Seen by us, not seen by the wallet check')")}
+missed = {w for w in seen_all if not opened.get(w)}
+cmp("missed wallets listed in the table", len(missed), len(gw))
+for wid in missed:
+    i, user, cur, led, real = wal[wid]; lr, wr = wid in ledred, wid in wredw; diff = ex(Decimal(led) - Decimal(real))
+    L = f"The accounting ledger and the wallet balance differ by {diff} {cur} (ledger minus wallet)"; Wl = "an operation on this wallet does not add up (see the Wallets page)"
+    exp = (L + ", and " + Wl + "." if lr and wr else L + "." if lr else Wl[0].upper() + Wl[1:] + ".")
+    cmp(f"plain missed {user} {cur} {wid[:8]}: Why", exp, gw.get(wid, {}).get("why_plain"))
+# The verdict line is a chart (it must follow the Casino filter): it is rendered HEADLESS with vega-lite (render_vega.js; VEGA_DIR = a folder with node_modules vega@5.30.0 vega-lite@5.21.0) from the rows the chart's own two
+# metrics_sql queries return under each Casino selection, and compared with independent numbers.
+blk = Y.split("custom_chart:\n")[1]; vq = [x.split("\n")[0].strip() for x in blk.split("- |\n")[1:3]]; vs = blk.split("vega_spec: |\n")[1]; vl_ = []
+for l in vs.split("\n"):
+    if l and not l.startswith("            "): break
+    vl_.append(l[12:])
+vspec = json.loads("\n".join(vl_))
+dem = lambda w: wal[w][0] and True
+for lab, sel in (("all casinos", None), ("Demo casino", T), ("Wallet test data", OTHER)):
+    where = "" if sel is None else f" WHERE casino IN ('{CAS[sel]}')"
+    data = {f"query{i + 1}": rill(q.replace(" ORDER BY", where + " ORDER BY")) for i, q in enumerate(vq)}
+    texts = json.loads(subprocess.check_output(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "render_vega.js")], input=json.dumps({"spec": vspec, "data": data}), text=True))
+    inc = None if sel is None else [sel]; inA = lambda t: inc is None or t in inc  # every casino, also one the demo data does not have
+    nopen = sum(1 for x in d if x[9] in OPEN and inA(x[1])); nmiss = len(missed) if inA(T) else 0
+    nboth = nb2 = sum(1 for w in seen_all if opened.get(w)) if inA(T) else 0; nonly = sum(1 for w in opened if w in wal and w not in seen_all) if inA(T) else 0
+    over = sum(1 for tid, nw, nr, st, started, done in ops if inA(tid) and (not done or NOW - int(done.split("|")[1]) > 86400))
+    l1 = ("🔴 At least one casino has had no daily balance check in the last 24 hours." if over else "✅ The daily balance check is running.") + f" Open problems: {nopen}. Wallets the check missed: {nmiss}."
+    exp = [l1] + ([f"Also: problems both we and the check see: {nboth}. Problems only the check sees: {nonly}."] if nboth or nonly else [])
+    cmp(f"verdict lines [{lab}]", " / ".join(exp), " / ".join(texts))
 w = max(len(r[0]) for r in rows)
 out = ["%-*s | %s | %s | %s" % (w, "number", "independent SQL", "dashboard", "result")] + ["%-*s | %s | %s | %s" % (w, a, b[:90], c[:90], dd) for a, b, c, dd in rows]
 out.append(f"\n{len(rows)} numbers compared, {bad} different")

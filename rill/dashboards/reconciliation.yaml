@@ -1,11 +1,10 @@
 type: canvas
-display_name: "Reconciliation"
-# S6/T8: the wallet's OWN reconciliation (its daily balance check) for every operator, and a check of the checker against our Ledger balance and Wallets dashboards. Operator filter pinned (default: all operators).
-# Data: models recon_data (runs, discrepancies, operators; the wallet's reconciliation_runs and reconciliation_discrepancies) and recon_check_data (reuses ledger_data and wallets_state); see docs/DEMO.md.
+display_name: "Daily balance check"
+# The wallet's own daily balance check for every casino, and a comparison with our Ledger balance and Wallets dashboards. Casino filter pinned (default: all casinos). Details: docs/DEMO.md.
 filters:
   enable: true
   pinned:
-    - tenant_id
+    - casino
 time_ranges:
   - inf
   - P7D
@@ -14,83 +13,388 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 190px
+  - height: 150px
     items:
       - width: 12
         markdown:
           content: |
-            **What this page shows:** the wallet's own daily balance check for every operator, what it found, and whether our dashboards agree with it.
-            - Healthy: ⚪ for every operator and no open discrepancies. In operator health 🔴 means no check completed in the last 24 hours (it should run nightly; on the demo stand someone starts it).
-            - **Open**: still being looked at. **Resolved**: closed. Pick an operator or add filters at the top; the time range only changes the run history.
-            - **Check the checker** (section 4): wallets our dashboards mark 🔴 (ledger or operation mismatch), next to the wallet check's answer. The wallet check does not read the ledger or our operation checks.
+            **What this page shows:** whether the wallet's own daily balance check is running, what it found, and which wallets it missed.
+            - Healthy: ✅ at the top, no open problems, and no wallets the check missed.
+            - How serious: 🔴 Urgent = emergency, 🟠 Important = critical, ⚪ Minor = warning. 🔴 under "Is the daily check running?" means no check in the last 24 hours (it should run nightly; on the demo stand someone starts it).
+            - The daily check compares each wallet with its own events and locks; it does not read the accounting ledger or our operation checks. The time range only changes the run history.
             - Updates every 6 minutes. Rows deleted by hand in the source stay until a rebuild.
-  - height: 260px
+  - height: 100px
     items:
-      - width: 4
-        kpi_grid:
-          metrics_view: recon_state_metrics
-          measures:
-            - open_discrepancies
-            - resolved_discrepancies
-            - oldest_open_days
-            - overdue_operators
-          comparison: []
-      - width: 8
-        table:
-          metrics_view: recon_state_metrics
-          title: "1. Reconciliation health per operator"
-          dimension_filters: row_kind IN ('operator')
-          click_to_filter: false
-          hide_totals_row: true
-          wrap_headers: true
-          sort_by: tenant_id
-          sort_dir: asc
-          columns:
-            - {name: tenant_id, width: 290, label: "Operator"}
-            - {name: health, width: 300, label: "Health"}
-            - {name: last_status, width: 110, label: "Last run status"}
-            - {name: last_started_when, width: 170, label: "Last run started (UTC)"}
-            - {name: last_done_when, width: 170, label: "Last completed run (UTC)"}
-            - {name: last_result, width: 250, label: "Last completed run result"}
-            - {name: runs_total, width: 100, label: "Runs"}
-            - {name: op_wallets, width: 110, label: "Wallets of the operator"}
-  - height: 340px
-    items:
-      - width: 7
+      - width: 12
         custom_chart:
           metrics_sql:
             - |
-              SELECT run_when, tenant_id, wallets_checked, wallets_divergent, wallets_skipped FROM recon_runs_metrics WHERE row_kind = 'run' ORDER BY run_when ASC LIMIT 500
+              SELECT casino, open_discrepancies, overdue_operators FROM recon_state_metrics ORDER BY casino LIMIT 50
+            - |
+              SELECT casino, us_not_wallet, seen_by_both, wallet_only FROM recon_check_metrics ORDER BY casino LIMIT 50
           vega_spec: |
             {
               "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
               "width": "container",
-              "height": "container",
-              "autosize": {"type": "fit"},
-              "title": "Wallets checked / divergent / skipped per run (log-like scale: 0 stays visible)",
-              "data": {"name": "query1"},
+              "height": {
+                "step": 34
+              },
+              "autosize": {
+                "type": "pad"
+              },
+              "data": {
+                "name": "query1"
+              },
               "transform": [
-                {"fold": ["wallets_checked", "wallets_divergent", "wallets_skipped"], "as": ["metric", "wallets"]},
-                {"calculate": "slice(datum.tenant_id, 0, 8)", "as": "operator"}
+                {
+                  "lookup": "casino",
+                  "from": {
+                    "data": {
+                      "name": "query2"
+                    },
+                    "key": "casino",
+                    "fields": [
+                      "us_not_wallet",
+                      "seen_by_both",
+                      "wallet_only"
+                    ]
+                  }
+                },
+                {
+                  "calculate": "datum.us_not_wallet || 0",
+                  "as": "miss"
+                },
+                {
+                  "calculate": "datum.seen_by_both || 0",
+                  "as": "both"
+                },
+                {
+                  "calculate": "datum.wallet_only || 0",
+                  "as": "only"
+                },
+                {
+                  "joinaggregate": [
+                    {
+                      "op": "sum",
+                      "field": "open_discrepancies",
+                      "as": "open_t"
+                    },
+                    {
+                      "op": "sum",
+                      "field": "overdue_operators",
+                      "as": "over_t"
+                    },
+                    {
+                      "op": "sum",
+                      "field": "miss",
+                      "as": "miss_t"
+                    },
+                    {
+                      "op": "sum",
+                      "field": "both",
+                      "as": "both_t"
+                    },
+                    {
+                      "op": "sum",
+                      "field": "only",
+                      "as": "only_t"
+                    }
+                  ]
+                },
+                {
+                  "window": [
+                    {
+                      "op": "row_number",
+                      "as": "rn"
+                    }
+                  ]
+                },
+                {
+                  "filter": "datum.rn === 1"
+                },
+                {
+                  "calculate": "(datum.over_t > 0 ? '🔴 At least one casino has had no daily balance check in the last 24 hours.' : '✅ The daily balance check is running.') + ' Open problems: ' + datum.open_t + '. Wallets the check missed: ' + datum.miss_t + '.'",
+                  "as": "line1"
+                },
+                {
+                  "calculate": "(datum.both_t > 0 || datum.only_t > 0) ? 'Also: problems both we and the check see: ' + datum.both_t + '. Problems only the check sees: ' + datum.only_t + '.' : ''",
+                  "as": "line2"
+                },
+                {
+                  "fold": [
+                    "line1",
+                    "line2"
+                  ],
+                  "as": [
+                    "k",
+                    "val"
+                  ]
+                },
+                {
+                  "filter": "datum.val !== ''"
+                }
               ],
-              "mark": {"type": "line", "point": true},
+              "mark": {
+                "type": "text",
+                "align": "left",
+                "baseline": "middle",
+                "x": 0
+              },
               "encoding": {
-                "x": {"field": "run_when", "type": "ordinal", "sort": {"field": "run_when"}, "title": "Run started (UTC)", "axis": {"labelAngle": -35}},
-                "y": {"field": "wallets", "type": "quantitative", "scale": {"type": "symlog"}, "title": "Wallets", "axis": {"format": "d"}},
-                "color": {"field": "metric", "type": "nominal", "title": "Count", "legend": {"orient": "top"}},
-                "strokeDash": {"field": "operator", "type": "nominal", "title": "Operator (first 8)"},
-                "tooltip": [
-                  {"field": "run_when", "type": "nominal", "title": "Run started (UTC)"},
-                  {"field": "operator", "type": "nominal", "title": "Operator (first 8)"},
-                  {"field": "metric", "type": "nominal", "title": "Count"},
-                  {"field": "wallets", "type": "quantitative", "title": "Wallets"}
-                ]
+                "y": {
+                  "field": "k",
+                  "type": "ordinal",
+                  "axis": null,
+                  "sort": [
+                    "line1",
+                    "line2"
+                  ]
+                },
+                "text": {
+                  "field": "val",
+                  "type": "nominal"
+                },
+                "size": {
+                  "condition": {
+                    "test": "datum.k === 'line1'",
+                    "value": 22
+                  },
+                  "value": 15
+                }
               }
             }
-      - width: 5
+  - height: 40px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            ### Is the daily check running?
+  - height: 130px
+    items:
+      - width: 12
+        table:
+          metrics_view: recon_state_metrics
+          dimension_filters: row_kind IN ('operator')
+          click_to_filter: false
+          hide_totals_row: true
+          wrap_headers: true
+          sort_by: casino
+          sort_dir: asc
+          columns:
+            - {name: casino, width: 200, label: "Casino"}
+            - {name: check_status, width: 340, label: "Daily check"}
+            - {name: last_check_result, width: 380, label: "Result of the last check"}
+  - height: 40px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            ### What did the check find?
+  - height: 200px
+    items:
+      - width: 3
+        kpi_grid:
+          metrics_view: recon_state_metrics
+          measures:
+            - open_discrepancies
+          comparison: []
+      - width: 9
+        custom_chart:
+          metrics_sql:
+            - |
+              SELECT currency, open_discrepancies, open_whole, open_hi, open_lo FROM recon_state_metrics WHERE row_kind IN ('discrepancy') AND status_class IN ('Open') ORDER BY currency LIMIT 50
+          vega_spec: |
+            {
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "width": "container",
+              "height": {
+                "step": 24
+              },
+              "autosize": {
+                "type": "pad"
+              },
+              "title": "Amount still open, per currency (exact)",
+              "data": {
+                "name": "query1"
+              },
+              "transform": [
+                {
+                  "calculate": "floor(datum.open_lo / 1000000000)",
+                  "as": "open_loc"
+                },
+                {
+                  "calculate": "datum.open_lo - datum.open_loc * 1000000000",
+                  "as": "open_lor"
+                },
+                {
+                  "calculate": "datum.open_hi + datum.open_loc",
+                  "as": "open_hit"
+                },
+                {
+                  "calculate": "floor(datum.open_hit / 1000000000)",
+                  "as": "open_hic"
+                },
+                {
+                  "calculate": "datum.open_hit - datum.open_hic * 1000000000",
+                  "as": "open_hir"
+                },
+                {
+                  "calculate": "datum.open_whole + datum.open_hic",
+                  "as": "open_wt"
+                },
+                {
+                  "calculate": "datum.open_wt < 0 && (datum.open_hir > 0 || datum.open_lor > 0)",
+                  "as": "open_neg"
+                },
+                {
+                  "calculate": "datum.open_neg ? -datum.open_wt - 1 : datum.open_wt",
+                  "as": "open_mw"
+                },
+                {
+                  "calculate": "datum.open_neg ? 1000000000 - datum.open_hir - (datum.open_lor > 0 ? 1 : 0) : datum.open_hir",
+                  "as": "open_mh"
+                },
+                {
+                  "calculate": "datum.open_neg ? (datum.open_lor > 0 ? 1000000000 - datum.open_lor : 0) : datum.open_lor",
+                  "as": "open_ml"
+                },
+                {
+                  "calculate": "replace(slice('000000000' + datum.open_mh, -9) + slice('000000000' + datum.open_ml, -9), /0+$/, '')",
+                  "as": "open_frac"
+                },
+                {
+                  "calculate": "(datum.open_neg ? '-' : '') + datum.open_mw + (datum.open_frac ? '.' + datum.open_frac : '')",
+                  "as": "open_text"
+                },
+                {
+                  "calculate": "datum.currency",
+                  "as": "Currency"
+                },
+                {
+                  "calculate": "'' + datum.open_discrepancies",
+                  "as": "Open problems"
+                },
+                {
+                  "calculate": "datum.open_text",
+                  "as": "Amount"
+                },
+                {
+                  "fold": [
+                    "Currency",
+                    "Open problems",
+                    "Amount"
+                  ],
+                  "as": [
+                    "col",
+                    "val"
+                  ]
+                }
+              ],
+              "mark": {
+                "type": "text",
+                "align": "left",
+                "baseline": "middle",
+                "fontSize": 14
+              },
+              "encoding": {
+                "x": {
+                  "field": "col",
+                  "type": "ordinal",
+                  "sort": [
+                    "Currency",
+                    "Open problems",
+                    "Amount"
+                  ],
+                  "title": null,
+                  "axis": {
+                    "orient": "top",
+                    "labelAngle": 0,
+                    "labelFontWeight": "bold",
+                    "ticks": false,
+                    "domain": false
+                  },
+                  "scale": {
+                    "paddingOuter": 0
+                  }
+                },
+                "y": {
+                  "field": "currency",
+                  "type": "ordinal",
+                  "sort": {
+                    "field": "currency"
+                  },
+                  "title": null,
+                  "axis": null
+                },
+                "text": {
+                  "field": "val",
+                  "type": "nominal"
+                }
+              }
+            }
+  - height: 380px
+    items:
+      - width: 12
+        table:
+          metrics_view: recon_state_metrics
+          dimension_filters: row_kind IN ('discrepancy')
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: how_serious
+          sort_dir: asc
+          columns:
+            - {name: user_id, label: "Player"}
+            - {name: currency, label: "Currency"}
+            - {name: expected_exact, label: "Should be"}
+            - {name: actual_exact, label: "Is"}
+            - {name: difference_exact, label: "Difference"}
+            - {name: how_serious, label: "How serious"}
+            - {name: days_open, label: "Days open"}
+            - {name: what_plain, width: 560, wrap: true, label: "What happened"}
+  - height: 40px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            ### What did the check miss?
+  - height: 130px
+    items:
+      - width: 3
+        kpi_grid:
+          metrics_view: recon_check_metrics
+          measures:
+            - us_not_wallet
+          comparison: []
+      - width: 9
+        markdown:
+          content: |
+            The daily check does not look at the accounting ledger, so it cannot see reversals that never reached the ledger.
+  - height: 460px
+    items:
+      - width: 12
+        table:
+          metrics_view: recon_check_metrics
+          dimension_filters: verdict IN ('🔴 Seen by us, not seen by the wallet check')
+          click_to_filter: false
+          hide_totals_row: true
+          sort_by: ledger_difference_exact
+          sort_dir: desc
+          columns:
+            - {name: user_id, label: "Player"}
+            - {name: currency, label: "Currency"}
+            - {name: ledger_difference_exact, label: "Ledger minus wallet"}
+            - {name: why_plain, width: 600, wrap: true, label: "Why"}
+  - height: 40px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            ### Run history (follows the time range)
+  - height: 300px
+    items:
+      - width: 12
         table:
           metrics_view: recon_runs_metrics
-          title: "2. Run history (newest first, follows the time range)"
           dimension_filters: row_kind IN ('run')
           click_to_filter: false
           hide_totals_row: true
@@ -99,709 +403,8 @@ rows:
           sort_dir: desc
           columns:
             - {name: run_when, width: 170, label: "Started (UTC)"}
-            - {name: tenant_id, width: 280, label: "Operator"}
+            - {name: casino, width: 160, label: "Casino"}
             - {name: run_status, width: 100, label: "Status"}
-            - {name: wallets_checked, width: 100, label: "Checked"}
-            - {name: wallets_divergent, width: 100, label: "Divergent"}
-            - {name: wallets_skipped, width: 100, label: "Skipped"}
-            - {name: triggered_by, width: 100, label: "Triggered by"}
-            - {name: dimension, width: 100, label: "Check"}
-  - height: 260px
-    items:
-      - width: 12
-        custom_chart:
-          metrics_sql:
-            - |
-              SELECT tenant_id, currency, open_discrepancies, resolved_discrepancies, open_whole, open_hi, open_lo, res_whole, res_hi, res_lo FROM recon_state_metrics WHERE row_kind IN ('discrepancy') ORDER BY tenant_id, currency LIMIT 200
-          vega_spec: |
-            {
-              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-              "width": "container",
-              "height": {
-                "step": 24
-              },
-              "autosize": {
-                "type": "pad"
-              },
-              "title": "3a. Discrepancies by operator and currency (exact totals follow the filters)",
-              "data": {
-                "name": "query1"
-              },
-              "transform": [
-                {
-                  "calculate": "floor(datum.open_lo / 1000000000)",
-                  "as": "open_loc"
-                },
-                {
-                  "calculate": "datum.open_lo - datum.open_loc * 1000000000",
-                  "as": "open_lor"
-                },
-                {
-                  "calculate": "datum.open_hi + datum.open_loc",
-                  "as": "open_hit"
-                },
-                {
-                  "calculate": "floor(datum.open_hit / 1000000000)",
-                  "as": "open_hic"
-                },
-                {
-                  "calculate": "datum.open_hit - datum.open_hic * 1000000000",
-                  "as": "open_hir"
-                },
-                {
-                  "calculate": "datum.open_whole + datum.open_hic",
-                  "as": "open_wt"
-                },
-                {
-                  "calculate": "datum.open_wt < 0 && (datum.open_hir > 0 || datum.open_lor > 0)",
-                  "as": "open_neg"
-                },
-                {
-                  "calculate": "datum.open_neg ? -datum.open_wt - 1 : datum.open_wt",
-                  "as": "open_mw"
-                },
-                {
-                  "calculate": "datum.open_neg ? 1000000000 - datum.open_hir - (datum.open_lor > 0 ? 1 : 0) : datum.open_hir",
-                  "as": "open_mh"
-                },
-                {
-                  "calculate": "datum.open_neg ? (datum.open_lor > 0 ? 1000000000 - datum.open_lor : 0) : datum.open_lor",
-                  "as": "open_ml"
-                },
-                {
-                  "calculate": "replace(slice('000000000' + datum.open_mh, -9) + slice('000000000' + datum.open_ml, -9), /0+$/, '')",
-                  "as": "open_frac"
-                },
-                {
-                  "calculate": "(datum.open_neg ? '-' : '') + datum.open_mw + (datum.open_frac ? '.' + datum.open_frac : '')",
-                  "as": "open_text"
-                },
-                {
-                  "calculate": "floor(datum.res_lo / 1000000000)",
-                  "as": "res_loc"
-                },
-                {
-                  "calculate": "datum.res_lo - datum.res_loc * 1000000000",
-                  "as": "res_lor"
-                },
-                {
-                  "calculate": "datum.res_hi + datum.res_loc",
-                  "as": "res_hit"
-                },
-                {
-                  "calculate": "floor(datum.res_hit / 1000000000)",
-                  "as": "res_hic"
-                },
-                {
-                  "calculate": "datum.res_hit - datum.res_hic * 1000000000",
-                  "as": "res_hir"
-                },
-                {
-                  "calculate": "datum.res_whole + datum.res_hic",
-                  "as": "res_wt"
-                },
-                {
-                  "calculate": "datum.res_wt < 0 && (datum.res_hir > 0 || datum.res_lor > 0)",
-                  "as": "res_neg"
-                },
-                {
-                  "calculate": "datum.res_neg ? -datum.res_wt - 1 : datum.res_wt",
-                  "as": "res_mw"
-                },
-                {
-                  "calculate": "datum.res_neg ? 1000000000 - datum.res_hir - (datum.res_lor > 0 ? 1 : 0) : datum.res_hir",
-                  "as": "res_mh"
-                },
-                {
-                  "calculate": "datum.res_neg ? (datum.res_lor > 0 ? 1000000000 - datum.res_lor : 0) : datum.res_lor",
-                  "as": "res_ml"
-                },
-                {
-                  "calculate": "replace(slice('000000000' + datum.res_mh, -9) + slice('000000000' + datum.res_ml, -9), /0+$/, '')",
-                  "as": "res_frac"
-                },
-                {
-                  "calculate": "(datum.res_neg ? '-' : '') + datum.res_mw + (datum.res_frac ? '.' + datum.res_frac : '')",
-                  "as": "res_text"
-                },
-                {
-                  "calculate": "slice(datum.tenant_id, 0, 8)",
-                  "as": "Operator (first 8)"
-                },
-                {
-                  "calculate": "datum.currency",
-                  "as": "Currency"
-                },
-                {
-                  "calculate": "'' + datum.open_discrepancies",
-                  "as": "Open"
-                },
-                {
-                  "calculate": "datum.open_text",
-                  "as": "Open total"
-                },
-                {
-                  "calculate": "'' + datum.resolved_discrepancies",
-                  "as": "Resolved"
-                },
-                {
-                  "calculate": "datum.res_text",
-                  "as": "Resolved total"
-                },
-                {
-                  "calculate": "datum.tenant_id + '|' + datum.currency",
-                  "as": "rk"
-                },
-                {
-                  "fold": [
-                    "Operator (first 8)",
-                    "Currency",
-                    "Open",
-                    "Open total",
-                    "Resolved",
-                    "Resolved total"
-                  ],
-                  "as": [
-                    "col",
-                    "val"
-                  ]
-                }
-              ],
-              "mark": {
-                "type": "text",
-                "align": "left",
-                "baseline": "middle",
-                "fontSize": 13
-              },
-              "encoding": {
-                "x": {
-                  "field": "col",
-                  "type": "ordinal",
-                  "sort": [
-                    "Operator (first 8)",
-                    "Currency",
-                    "Open",
-                    "Open total",
-                    "Resolved",
-                    "Resolved total"
-                  ],
-                  "title": null,
-                  "axis": {
-                    "orient": "top",
-                    "labelAngle": 0,
-                    "labelFontWeight": "bold",
-                    "ticks": false,
-                    "domain": false
-                  },
-                  "scale": {
-                    "paddingOuter": 0
-                  }
-                },
-                "y": {
-                  "field": "rk",
-                  "type": "ordinal",
-                  "sort": {
-                    "field": "rk"
-                  },
-                  "title": null,
-                  "axis": null
-                },
-                "text": {
-                  "field": "val",
-                  "type": "nominal"
-                }
-              }
-            }
-  - height: 260px
-    items:
-      - width: 12
-        custom_chart:
-          metrics_sql:
-            - |
-              SELECT tenant_id, currency, severity, open_discrepancies, resolved_discrepancies, open_whole, open_hi, open_lo, res_whole, res_hi, res_lo FROM recon_state_metrics WHERE row_kind IN ('discrepancy') ORDER BY tenant_id, currency, severity LIMIT 200
-          vega_spec: |
-            {
-              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-              "width": "container",
-              "height": {
-                "step": 24
-              },
-              "autosize": {
-                "type": "pad"
-              },
-              "title": "3b. By severity (operator, currency)",
-              "data": {
-                "name": "query1"
-              },
-              "transform": [
-                {
-                  "calculate": "floor(datum.open_lo / 1000000000)",
-                  "as": "open_loc"
-                },
-                {
-                  "calculate": "datum.open_lo - datum.open_loc * 1000000000",
-                  "as": "open_lor"
-                },
-                {
-                  "calculate": "datum.open_hi + datum.open_loc",
-                  "as": "open_hit"
-                },
-                {
-                  "calculate": "floor(datum.open_hit / 1000000000)",
-                  "as": "open_hic"
-                },
-                {
-                  "calculate": "datum.open_hit - datum.open_hic * 1000000000",
-                  "as": "open_hir"
-                },
-                {
-                  "calculate": "datum.open_whole + datum.open_hic",
-                  "as": "open_wt"
-                },
-                {
-                  "calculate": "datum.open_wt < 0 && (datum.open_hir > 0 || datum.open_lor > 0)",
-                  "as": "open_neg"
-                },
-                {
-                  "calculate": "datum.open_neg ? -datum.open_wt - 1 : datum.open_wt",
-                  "as": "open_mw"
-                },
-                {
-                  "calculate": "datum.open_neg ? 1000000000 - datum.open_hir - (datum.open_lor > 0 ? 1 : 0) : datum.open_hir",
-                  "as": "open_mh"
-                },
-                {
-                  "calculate": "datum.open_neg ? (datum.open_lor > 0 ? 1000000000 - datum.open_lor : 0) : datum.open_lor",
-                  "as": "open_ml"
-                },
-                {
-                  "calculate": "replace(slice('000000000' + datum.open_mh, -9) + slice('000000000' + datum.open_ml, -9), /0+$/, '')",
-                  "as": "open_frac"
-                },
-                {
-                  "calculate": "(datum.open_neg ? '-' : '') + datum.open_mw + (datum.open_frac ? '.' + datum.open_frac : '')",
-                  "as": "open_text"
-                },
-                {
-                  "calculate": "floor(datum.res_lo / 1000000000)",
-                  "as": "res_loc"
-                },
-                {
-                  "calculate": "datum.res_lo - datum.res_loc * 1000000000",
-                  "as": "res_lor"
-                },
-                {
-                  "calculate": "datum.res_hi + datum.res_loc",
-                  "as": "res_hit"
-                },
-                {
-                  "calculate": "floor(datum.res_hit / 1000000000)",
-                  "as": "res_hic"
-                },
-                {
-                  "calculate": "datum.res_hit - datum.res_hic * 1000000000",
-                  "as": "res_hir"
-                },
-                {
-                  "calculate": "datum.res_whole + datum.res_hic",
-                  "as": "res_wt"
-                },
-                {
-                  "calculate": "datum.res_wt < 0 && (datum.res_hir > 0 || datum.res_lor > 0)",
-                  "as": "res_neg"
-                },
-                {
-                  "calculate": "datum.res_neg ? -datum.res_wt - 1 : datum.res_wt",
-                  "as": "res_mw"
-                },
-                {
-                  "calculate": "datum.res_neg ? 1000000000 - datum.res_hir - (datum.res_lor > 0 ? 1 : 0) : datum.res_hir",
-                  "as": "res_mh"
-                },
-                {
-                  "calculate": "datum.res_neg ? (datum.res_lor > 0 ? 1000000000 - datum.res_lor : 0) : datum.res_lor",
-                  "as": "res_ml"
-                },
-                {
-                  "calculate": "replace(slice('000000000' + datum.res_mh, -9) + slice('000000000' + datum.res_ml, -9), /0+$/, '')",
-                  "as": "res_frac"
-                },
-                {
-                  "calculate": "(datum.res_neg ? '-' : '') + datum.res_mw + (datum.res_frac ? '.' + datum.res_frac : '')",
-                  "as": "res_text"
-                },
-                {
-                  "calculate": "slice(datum.tenant_id, 0, 8)",
-                  "as": "Operator (first 8)"
-                },
-                {
-                  "calculate": "datum.currency",
-                  "as": "Currency"
-                },
-                {
-                  "calculate": "datum.severity",
-                  "as": "Severity"
-                },
-                {
-                  "calculate": "'' + datum.open_discrepancies",
-                  "as": "Open"
-                },
-                {
-                  "calculate": "datum.open_text",
-                  "as": "Open total"
-                },
-                {
-                  "calculate": "'' + datum.resolved_discrepancies",
-                  "as": "Resolved"
-                },
-                {
-                  "calculate": "datum.res_text",
-                  "as": "Resolved total"
-                },
-                {
-                  "calculate": "datum.tenant_id + '|' + datum.currency + '|' + datum.severity",
-                  "as": "rk"
-                },
-                {
-                  "fold": [
-                    "Operator (first 8)",
-                    "Currency",
-                    "Severity",
-                    "Open",
-                    "Open total",
-                    "Resolved",
-                    "Resolved total"
-                  ],
-                  "as": [
-                    "col",
-                    "val"
-                  ]
-                }
-              ],
-              "mark": {
-                "type": "text",
-                "align": "left",
-                "baseline": "middle",
-                "fontSize": 13
-              },
-              "encoding": {
-                "x": {
-                  "field": "col",
-                  "type": "ordinal",
-                  "sort": [
-                    "Operator (first 8)",
-                    "Currency",
-                    "Severity",
-                    "Open",
-                    "Open total",
-                    "Resolved",
-                    "Resolved total"
-                  ],
-                  "title": null,
-                  "axis": {
-                    "orient": "top",
-                    "labelAngle": 0,
-                    "labelFontWeight": "bold",
-                    "ticks": false,
-                    "domain": false
-                  },
-                  "scale": {
-                    "paddingOuter": 0
-                  }
-                },
-                "y": {
-                  "field": "rk",
-                  "type": "ordinal",
-                  "sort": {
-                    "field": "rk"
-                  },
-                  "title": null,
-                  "axis": null
-                },
-                "text": {
-                  "field": "val",
-                  "type": "nominal"
-                }
-              }
-            }
-  - height: 260px
-    items:
-      - width: 12
-        custom_chart:
-          metrics_sql:
-            - |
-              SELECT tenant_id, currency, root_cause, open_discrepancies, resolved_discrepancies, open_whole, open_hi, open_lo, res_whole, res_hi, res_lo FROM recon_state_metrics WHERE row_kind IN ('discrepancy') ORDER BY tenant_id, currency, root_cause LIMIT 200
-          vega_spec: |
-            {
-              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-              "width": "container",
-              "height": {
-                "step": 24
-              },
-              "autosize": {
-                "type": "pad"
-              },
-              "title": "3c. By root cause (operator, currency)",
-              "data": {
-                "name": "query1"
-              },
-              "transform": [
-                {
-                  "calculate": "floor(datum.open_lo / 1000000000)",
-                  "as": "open_loc"
-                },
-                {
-                  "calculate": "datum.open_lo - datum.open_loc * 1000000000",
-                  "as": "open_lor"
-                },
-                {
-                  "calculate": "datum.open_hi + datum.open_loc",
-                  "as": "open_hit"
-                },
-                {
-                  "calculate": "floor(datum.open_hit / 1000000000)",
-                  "as": "open_hic"
-                },
-                {
-                  "calculate": "datum.open_hit - datum.open_hic * 1000000000",
-                  "as": "open_hir"
-                },
-                {
-                  "calculate": "datum.open_whole + datum.open_hic",
-                  "as": "open_wt"
-                },
-                {
-                  "calculate": "datum.open_wt < 0 && (datum.open_hir > 0 || datum.open_lor > 0)",
-                  "as": "open_neg"
-                },
-                {
-                  "calculate": "datum.open_neg ? -datum.open_wt - 1 : datum.open_wt",
-                  "as": "open_mw"
-                },
-                {
-                  "calculate": "datum.open_neg ? 1000000000 - datum.open_hir - (datum.open_lor > 0 ? 1 : 0) : datum.open_hir",
-                  "as": "open_mh"
-                },
-                {
-                  "calculate": "datum.open_neg ? (datum.open_lor > 0 ? 1000000000 - datum.open_lor : 0) : datum.open_lor",
-                  "as": "open_ml"
-                },
-                {
-                  "calculate": "replace(slice('000000000' + datum.open_mh, -9) + slice('000000000' + datum.open_ml, -9), /0+$/, '')",
-                  "as": "open_frac"
-                },
-                {
-                  "calculate": "(datum.open_neg ? '-' : '') + datum.open_mw + (datum.open_frac ? '.' + datum.open_frac : '')",
-                  "as": "open_text"
-                },
-                {
-                  "calculate": "floor(datum.res_lo / 1000000000)",
-                  "as": "res_loc"
-                },
-                {
-                  "calculate": "datum.res_lo - datum.res_loc * 1000000000",
-                  "as": "res_lor"
-                },
-                {
-                  "calculate": "datum.res_hi + datum.res_loc",
-                  "as": "res_hit"
-                },
-                {
-                  "calculate": "floor(datum.res_hit / 1000000000)",
-                  "as": "res_hic"
-                },
-                {
-                  "calculate": "datum.res_hit - datum.res_hic * 1000000000",
-                  "as": "res_hir"
-                },
-                {
-                  "calculate": "datum.res_whole + datum.res_hic",
-                  "as": "res_wt"
-                },
-                {
-                  "calculate": "datum.res_wt < 0 && (datum.res_hir > 0 || datum.res_lor > 0)",
-                  "as": "res_neg"
-                },
-                {
-                  "calculate": "datum.res_neg ? -datum.res_wt - 1 : datum.res_wt",
-                  "as": "res_mw"
-                },
-                {
-                  "calculate": "datum.res_neg ? 1000000000 - datum.res_hir - (datum.res_lor > 0 ? 1 : 0) : datum.res_hir",
-                  "as": "res_mh"
-                },
-                {
-                  "calculate": "datum.res_neg ? (datum.res_lor > 0 ? 1000000000 - datum.res_lor : 0) : datum.res_lor",
-                  "as": "res_ml"
-                },
-                {
-                  "calculate": "replace(slice('000000000' + datum.res_mh, -9) + slice('000000000' + datum.res_ml, -9), /0+$/, '')",
-                  "as": "res_frac"
-                },
-                {
-                  "calculate": "(datum.res_neg ? '-' : '') + datum.res_mw + (datum.res_frac ? '.' + datum.res_frac : '')",
-                  "as": "res_text"
-                },
-                {
-                  "calculate": "slice(datum.tenant_id, 0, 8)",
-                  "as": "Operator (first 8)"
-                },
-                {
-                  "calculate": "datum.currency",
-                  "as": "Currency"
-                },
-                {
-                  "calculate": "datum.root_cause",
-                  "as": "Root cause"
-                },
-                {
-                  "calculate": "'' + datum.open_discrepancies",
-                  "as": "Open"
-                },
-                {
-                  "calculate": "datum.open_text",
-                  "as": "Open total"
-                },
-                {
-                  "calculate": "'' + datum.resolved_discrepancies",
-                  "as": "Resolved"
-                },
-                {
-                  "calculate": "datum.res_text",
-                  "as": "Resolved total"
-                },
-                {
-                  "calculate": "datum.tenant_id + '|' + datum.currency + '|' + datum.root_cause",
-                  "as": "rk"
-                },
-                {
-                  "fold": [
-                    "Operator (first 8)",
-                    "Currency",
-                    "Root cause",
-                    "Open",
-                    "Open total",
-                    "Resolved",
-                    "Resolved total"
-                  ],
-                  "as": [
-                    "col",
-                    "val"
-                  ]
-                }
-              ],
-              "mark": {
-                "type": "text",
-                "align": "left",
-                "baseline": "middle",
-                "fontSize": 13
-              },
-              "encoding": {
-                "x": {
-                  "field": "col",
-                  "type": "ordinal",
-                  "sort": [
-                    "Operator (first 8)",
-                    "Currency",
-                    "Root cause",
-                    "Open",
-                    "Open total",
-                    "Resolved",
-                    "Resolved total"
-                  ],
-                  "title": null,
-                  "axis": {
-                    "orient": "top",
-                    "labelAngle": 0,
-                    "labelFontWeight": "bold",
-                    "ticks": false,
-                    "domain": false
-                  },
-                  "scale": {
-                    "paddingOuter": 0
-                  }
-                },
-                "y": {
-                  "field": "rk",
-                  "type": "ordinal",
-                  "sort": {
-                    "field": "rk"
-                  },
-                  "title": null,
-                  "axis": null
-                },
-                "text": {
-                  "field": "val",
-                  "type": "nominal"
-                }
-              }
-            }
-  - height: 460px
-    items:
-      - width: 12
-        table:
-          metrics_view: recon_state_metrics
-          title: "3d. Discrepancies (oldest first)"
-          dimension_filters: row_kind IN ('discrepancy')
-          click_to_filter: false
-          hide_totals_row: true
-          sort_by: opened_when
-          sort_dir: asc
-          columns:
-            - {name: severity, label: "Severity"}
-            - {name: status_class, label: "Open or resolved"}
-            - {name: disc_status, label: "Status"}
-            - {name: tenant_id, label: "Operator"}
-            - {name: user_id, label: "User"}
-            - {name: currency, label: "Currency"}
-            - {name: expected_exact, label: "Expected"}
-            - {name: actual_exact, label: "Actual"}
-            - {name: difference_exact, label: "Difference"}
-            - {name: root_cause, label: "Root cause"}
-            - {name: opened_when, label: "Opened (UTC)"}
-            - {name: days_open, label: "Days open"}
-            - {name: resolved_by, label: "Resolved by"}
-            - {name: resolved_when, label: "Resolved at (UTC)"}
-            - {name: resolution_type, label: "Resolution"}
-            - {name: what_happened, width: 560, wrap: true, label: "What happened"}
-            - {name: wallet_id, label: "Wallet id"}
-            - {name: disc_id, label: "Discrepancy id"}
-  - height: 200px
-    items:
-      - width: 5
-        kpi_grid:
-          metrics_view: recon_check_metrics
-          measures:
-            - seen_by_us
-            - us_not_wallet
-            - seen_by_both
-            - wallet_only
-          comparison: []
-      - width: 7
-        markdown:
-          content: |
-            **4. Check the checker (demo operator, 400 wallets)**
-            - **Seen by us** = the Ledger balance dashboard or the Wallets dashboard marks the wallet 🔴 (ledger balance differs from the wallet balance, or an operation of the wallet is marked Mismatch).
-            - **Seen by us, not seen by the wallet check** = we flag the wallet and the wallet's own check has no open discrepancy for it. Reason: the wallet check compares a wallet's balance with its own events and its locked balance with the active locks; it never reads the ledger and has no notion of our operation checks.
-            - **Seen by both** and **seen by the wallet check only** are the other two cases. The table lists every wallet we flag, with the reason in plain words. Choosing the other operator in the filter empties this section: only the demo operator is checked.
-  - height: 520px
-    items:
-      - width: 12
-        table:
-          metrics_view: recon_check_metrics
-          title: "4a. Wallets we mark 🔴 (or the wallet check marks), with the wallet check's answer"
-          dimension_filters: verdict NOT IN ('⚪ Not flagged by either')
-          click_to_filter: false
-          hide_totals_row: true
-          sort_by: verdict
-          sort_dir: asc
-          columns:
-            - {name: verdict, width: 270, label: "Verdict"}
-            - {name: seen_on, width: 150, label: "Seen on"}
-            - {name: user_id, label: "User"}
-            - {name: currency, label: "Currency"}
-            - {name: ledger_difference_exact, label: "Ledger minus wallet"}
-            - {name: wallet_severity, label: "Wallet check severity"}
-            - {name: why, width: 600, wrap: true, label: "Why"}
-            - {name: wallet_id, label: "Wallet id"}
-            - {name: tenant_id, label: "Operator"}
+            - {name: wallets_checked, width: 110, label: "Checked"}
+            - {name: wallets_divergent, width: 130, label: "Don't add up"}
+            - {name: triggered_by, width: 120, label: "Started by"}

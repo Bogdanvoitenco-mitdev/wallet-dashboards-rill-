@@ -1,4 +1,4 @@
-reconciliation scratch proof 20261202T091749Z, scratch database wallet_e2e_recon_scratch_42454_90d348bd695c
+reconciliation scratch proof 20261202T112120Z, scratch database wallet_e2e_recon_scratch_62278_d0ca9aa7990b
 scratch database created
 baseline: recon_check_data 400 wallets, discrepancies 8
 chosen wallets: red=015994c6-5144-4f40-9cdd-0d46445d4ce7 clean=00b90da8-9089-4bee-b4ad-c38c75435cde clean2=fe86a463-b60f-4f02-bbee-131a79d95ea0
@@ -11,8 +11,8 @@ ok   health: the operator with 3-day-old runs and the operator without runs are 
 ok   no resolution note text appears in any discrepancy column
 ok   the root cause with odd characters is shown as (hidden)
 == independent compare on the COPY
-KPI ledger red / wallets red / wallet check / wallets                                                                       | 125/132/2/400 | 125/132/2/400 | equal
+verdict lines [Wallet test data]                                                          | ✅ The daily balance check is running. Open problems: 7. Wallets the check missed: 0. | ✅ The daily balance check is running. Open problems: 7. Wallets the check missed: 0. | equal
 
-548 numbers compared, 0 different
+593 numbers compared, 0 different
 reconciliation scratch proof OK
-scratch database wallet_e2e_recon_scratch_42454_90d348bd695c removed
+scratch database wallet_e2e_recon_scratch_62278_d0ca9aa7990b removed

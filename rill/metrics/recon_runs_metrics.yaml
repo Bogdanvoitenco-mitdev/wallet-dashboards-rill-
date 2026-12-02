@@ -1,22 +1,23 @@
 version: 1
 type: metrics_view
 display_name: Reconciliation runs
-description: "The wallet's own reconciliation runs (all operators): one row per run, with the number of wallets checked, divergent and skipped. The canvas time range is the run start time."
+description: "The wallet's own daily balance check runs (all casinos): one row per run, with the number of wallets checked, divergent and skipped. The canvas time range is the run start time."
 model: recon_data
 timeseries: op_date
 dimensions:
-  - {name: tenant_id, display_name: Operator, column: tenant_id}
+  - {name: tenant_id, display_name: Casino id, column: tenant_id}
+  - {name: casino, display_name: Casino, expression: "case tenant_id when 'de0de0de-0000-4000-8000-000000000001' then 'Demo casino' when '115ae229-4868-4726-8fbc-94c0b551750f' then 'Wallet test data' else 'Casino ' || left(tenant_id, 8) end"}
   - {name: row_kind, display_name: Row kind, column: row_kind}
   - {name: run_id, display_name: Run id, expression: "coalesce(run_id, '')"}
   - {name: run_status, display_name: Status, expression: "coalesce(run_status, '')"}
   - {name: run_when, display_name: Started (UTC), expression: "coalesce(run_when, '')"}
   - {name: run_label, display_name: Run, expression: "coalesce(run_label, '')"}
   - {name: triggered_by, display_name: Triggered by, expression: "coalesce(triggered_by, '')"}
-  - {name: dimension, display_name: Check, expression: "coalesce(dimension, '')", description: "What the run checks: ledger, cashier or game_provider (the wallet's name for the check)."}
+  - {name: dimension, display_name: Kind of check, expression: "coalesce(dimension, '')", description: "What the run checks: ledger, cashier or game_provider (the wallet's name for the check)."}
   - {name: op_date, display_name: Started, column: op_date}
 measures:
   - {name: runs, display_name: Runs, expression: "count(*) filter (where row_kind = 'run')"}
   - {name: runs_completed, display_name: Completed runs, expression: "count(*) filter (where row_kind = 'run' and run_status = 'completed')"}
   - {name: wallets_checked, display_name: Wallets checked, expression: "coalesce(sum(wallets_checked) filter (where row_kind = 'run'), 0)"}
-  - {name: wallets_divergent, display_name: Wallets divergent, expression: "coalesce(sum(wallets_divergent) filter (where row_kind = 'run'), 0)"}
+  - {name: wallets_divergent, display_name: "Wallets that don't add up", expression: "coalesce(sum(wallets_divergent) filter (where row_kind = 'run'), 0)"}
   - {name: wallets_skipped, display_name: Wallets skipped, expression: "coalesce(sum(wallets_skipped) filter (where row_kind = 'run'), 0)"}
