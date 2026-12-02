@@ -13,156 +13,22 @@ time_ranges:
 defaults:
   time_range: inf
 rows:
-  - height: 150px
+  - height: 120px
     items:
       - width: 12
         markdown:
           content: |
-            **What this page shows:** whether the wallet's own daily balance check is running, what it found, and which wallets it missed.
-            - Healthy: ✅ at the top, no open problems, and no wallets the check missed.
-            - How serious: 🔴 Urgent = emergency, 🟠 Important = critical, ⚪ Minor = warning. 🔴 under "Is the daily check running?" means no check in the last 24 hours (it should run nightly; on the demo stand someone starts it).
-            - The daily check compares each wallet with its own events and locks; it does not read the accounting ledger or our operation checks. The time range only changes the run history.
-            - Updates every 6 minutes. Rows deleted by hand in the source stay until a rebuild.
-  - height: 100px
+            **Does the wallet's daily balance check run, what did it find, and what did it miss?**
+            - ✅ all good · 🔴 no check in the last 24 hours
+            - Problems: 🔴 Urgent · 🟠 Important · ⚪ Minor
+            - Missed = wallets with errors the check cannot see (it does not read the ledger)
+            - Updates every 6 minutes
+  - height: 50px
     items:
       - width: 12
-        custom_chart:
-          metrics_sql:
-            - |
-              SELECT casino, open_discrepancies, overdue_operators FROM recon_state_metrics ORDER BY casino LIMIT 50
-            - |
-              SELECT casino, us_not_wallet, seen_by_both, wallet_only FROM recon_check_metrics ORDER BY casino LIMIT 50
-          vega_spec: |
-            {
-              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-              "width": "container",
-              "height": {
-                "step": 34
-              },
-              "autosize": {
-                "type": "pad"
-              },
-              "data": {
-                "name": "query1"
-              },
-              "transform": [
-                {
-                  "lookup": "casino",
-                  "from": {
-                    "data": {
-                      "name": "query2"
-                    },
-                    "key": "casino",
-                    "fields": [
-                      "us_not_wallet",
-                      "seen_by_both",
-                      "wallet_only"
-                    ]
-                  }
-                },
-                {
-                  "calculate": "datum.us_not_wallet || 0",
-                  "as": "miss"
-                },
-                {
-                  "calculate": "datum.seen_by_both || 0",
-                  "as": "both"
-                },
-                {
-                  "calculate": "datum.wallet_only || 0",
-                  "as": "only"
-                },
-                {
-                  "joinaggregate": [
-                    {
-                      "op": "sum",
-                      "field": "open_discrepancies",
-                      "as": "open_t"
-                    },
-                    {
-                      "op": "sum",
-                      "field": "overdue_operators",
-                      "as": "over_t"
-                    },
-                    {
-                      "op": "sum",
-                      "field": "miss",
-                      "as": "miss_t"
-                    },
-                    {
-                      "op": "sum",
-                      "field": "both",
-                      "as": "both_t"
-                    },
-                    {
-                      "op": "sum",
-                      "field": "only",
-                      "as": "only_t"
-                    }
-                  ]
-                },
-                {
-                  "window": [
-                    {
-                      "op": "row_number",
-                      "as": "rn"
-                    }
-                  ]
-                },
-                {
-                  "filter": "datum.rn === 1"
-                },
-                {
-                  "calculate": "(datum.over_t > 0 ? '🔴 At least one casino has had no daily balance check in the last 24 hours.' : '✅ The daily balance check is running.') + ' Open problems: ' + datum.open_t + '. Wallets the check missed: ' + datum.miss_t + '.'",
-                  "as": "line1"
-                },
-                {
-                  "calculate": "(datum.both_t > 0 || datum.only_t > 0) ? 'Also: problems both we and the check see: ' + datum.both_t + '. Problems only the check sees: ' + datum.only_t + '.' : ''",
-                  "as": "line2"
-                },
-                {
-                  "fold": [
-                    "line1",
-                    "line2"
-                  ],
-                  "as": [
-                    "k",
-                    "val"
-                  ]
-                },
-                {
-                  "filter": "datum.val !== ''"
-                }
-              ],
-              "mark": {
-                "type": "text",
-                "align": "left",
-                "baseline": "middle",
-                "x": 0
-              },
-              "encoding": {
-                "y": {
-                  "field": "k",
-                  "type": "ordinal",
-                  "axis": null,
-                  "sort": [
-                    "line1",
-                    "line2"
-                  ]
-                },
-                "text": {
-                  "field": "val",
-                  "type": "nominal"
-                },
-                "size": {
-                  "condition": {
-                    "test": "datum.k === 'line1'",
-                    "value": 22
-                  },
-                  "value": 15
-                }
-              }
-            }
+        markdown:
+          content: |
+            ### {{ $o := (metrics_sql "select overdue_operators from recon_state_metrics" | float64) }}{{ if gt $o 0.0 }}🔴 At least one casino has had no daily balance check in the last 24 hours.{{ else }}✅ The daily balance check is running.{{ end }} Open problems: {{ metrics_sql "select open_discrepancies from recon_state_metrics" | float64 | int64 }}. Wallets the check missed: {{ metrics_sql "select us_not_wallet from recon_check_metrics" | float64 | int64 }}.
   - height: 40px
     items:
       - width: 12
@@ -189,149 +55,7 @@ rows:
       - width: 12
         markdown:
           content: |
-            ### What did the check find?
-  - height: 200px
-    items:
-      - width: 3
-        kpi_grid:
-          metrics_view: recon_state_metrics
-          measures:
-            - open_discrepancies
-          comparison: []
-      - width: 9
-        custom_chart:
-          metrics_sql:
-            - |
-              SELECT currency, open_discrepancies, open_whole, open_hi, open_lo FROM recon_state_metrics WHERE row_kind IN ('discrepancy') AND status_class IN ('Open') ORDER BY currency LIMIT 50
-          vega_spec: |
-            {
-              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-              "width": "container",
-              "height": {
-                "step": 24
-              },
-              "autosize": {
-                "type": "pad"
-              },
-              "title": "Amount still open, per currency (exact)",
-              "data": {
-                "name": "query1"
-              },
-              "transform": [
-                {
-                  "calculate": "floor(datum.open_lo / 1000000000)",
-                  "as": "open_loc"
-                },
-                {
-                  "calculate": "datum.open_lo - datum.open_loc * 1000000000",
-                  "as": "open_lor"
-                },
-                {
-                  "calculate": "datum.open_hi + datum.open_loc",
-                  "as": "open_hit"
-                },
-                {
-                  "calculate": "floor(datum.open_hit / 1000000000)",
-                  "as": "open_hic"
-                },
-                {
-                  "calculate": "datum.open_hit - datum.open_hic * 1000000000",
-                  "as": "open_hir"
-                },
-                {
-                  "calculate": "datum.open_whole + datum.open_hic",
-                  "as": "open_wt"
-                },
-                {
-                  "calculate": "datum.open_wt < 0 && (datum.open_hir > 0 || datum.open_lor > 0)",
-                  "as": "open_neg"
-                },
-                {
-                  "calculate": "datum.open_neg ? -datum.open_wt - 1 : datum.open_wt",
-                  "as": "open_mw"
-                },
-                {
-                  "calculate": "datum.open_neg ? 1000000000 - datum.open_hir - (datum.open_lor > 0 ? 1 : 0) : datum.open_hir",
-                  "as": "open_mh"
-                },
-                {
-                  "calculate": "datum.open_neg ? (datum.open_lor > 0 ? 1000000000 - datum.open_lor : 0) : datum.open_lor",
-                  "as": "open_ml"
-                },
-                {
-                  "calculate": "replace(slice('000000000' + datum.open_mh, -9) + slice('000000000' + datum.open_ml, -9), /0+$/, '')",
-                  "as": "open_frac"
-                },
-                {
-                  "calculate": "(datum.open_neg ? '-' : '') + datum.open_mw + (datum.open_frac ? '.' + datum.open_frac : '')",
-                  "as": "open_text"
-                },
-                {
-                  "calculate": "datum.currency",
-                  "as": "Currency"
-                },
-                {
-                  "calculate": "'' + datum.open_discrepancies",
-                  "as": "Open problems"
-                },
-                {
-                  "calculate": "datum.open_text",
-                  "as": "Amount"
-                },
-                {
-                  "fold": [
-                    "Currency",
-                    "Open problems",
-                    "Amount"
-                  ],
-                  "as": [
-                    "col",
-                    "val"
-                  ]
-                }
-              ],
-              "mark": {
-                "type": "text",
-                "align": "left",
-                "baseline": "middle",
-                "fontSize": 14
-              },
-              "encoding": {
-                "x": {
-                  "field": "col",
-                  "type": "ordinal",
-                  "sort": [
-                    "Currency",
-                    "Open problems",
-                    "Amount"
-                  ],
-                  "title": null,
-                  "axis": {
-                    "orient": "top",
-                    "labelAngle": 0,
-                    "labelFontWeight": "bold",
-                    "ticks": false,
-                    "domain": false
-                  },
-                  "scale": {
-                    "paddingOuter": 0
-                  }
-                },
-                "y": {
-                  "field": "currency",
-                  "type": "ordinal",
-                  "sort": {
-                    "field": "currency"
-                  },
-                  "title": null,
-                  "axis": null
-                },
-                "text": {
-                  "field": "val",
-                  "type": "nominal"
-                }
-              }
-            }
+            ### What did the check find? — {{ metrics_sql "select open_discrepancies from recon_state_metrics" | float64 | int64 }} open problems
   - height: 380px
     items:
       - width: 12
@@ -356,16 +80,10 @@ rows:
       - width: 12
         markdown:
           content: |
-            ### What did the check miss?
-  - height: 130px
+            ### What did the check miss? — {{ metrics_sql "select us_not_wallet from recon_check_metrics" | float64 | int64 }} wallets
+  - height: 40px
     items:
-      - width: 3
-        kpi_grid:
-          metrics_view: recon_check_metrics
-          measures:
-            - us_not_wallet
-          comparison: []
-      - width: 9
+      - width: 12
         markdown:
           content: |
             The daily check does not look at the accounting ledger, so it cannot see reversals that never reached the ledger.
