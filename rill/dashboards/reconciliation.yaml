@@ -35,21 +35,14 @@ rows:
         markdown:
           content: |
             ### Is the daily check running?
-  - height: 130px
+  # shortcut: one line per known casino (Demo casino, Wallet test data); add a line when a new casino appears
+  - height: 70px
     items:
       - width: 12
-        table:
-          metrics_view: recon_state_metrics
-          dimension_filters: row_kind IN ('operator')
-          click_to_filter: false
-          hide_totals_row: true
-          wrap_headers: true
-          sort_by: casino
-          sort_dir: asc
-          columns:
-            - {name: casino, width: 200, label: "Casino"}
-            - {name: check_status, width: 340, label: "Daily check"}
-            - {name: last_check_result, width: 380, label: "Result of the last check"}
+        markdown:
+          content: |
+            - **Demo casino:** {{ metrics_sql "select check_status from recon_state_metrics where row_kind IN ('operator') and casino IN ('Demo casino')" }} — {{ metrics_sql "select last_check_result from recon_state_metrics where row_kind IN ('operator') and casino IN ('Demo casino')" }}
+            - **Wallet test data:** {{ metrics_sql "select check_status from recon_state_metrics where row_kind IN ('operator') and casino IN ('Wallet test data')" }} — {{ metrics_sql "select last_check_result from recon_state_metrics where row_kind IN ('operator') and casino IN ('Wallet test data')" }}
   - height: 40px
     items:
       - width: 12
