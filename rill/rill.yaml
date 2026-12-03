@@ -1,3 +1,11 @@
 compiler: rillv1
 display_name: Wallet E2E
 olap_connector: duckdb
+# Temporarily hidden (Bogdan 2026-12-02): the six lab dashboards. Remove these lines to show them again.
+ignore_paths:
+  - /dashboards/e2e_runs.yaml
+  - /dashboards/coverage.yaml
+  - /dashboards/wallet_invariants.yaml
+  - /dashboards/money_flow.yaml
+  - /dashboards/gameplay.yaml
+  - /dashboards/refusals.yaml
